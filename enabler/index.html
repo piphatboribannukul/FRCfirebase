@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบติดตามงาน Enabler IM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f9;--panel:#fff;--ink:#10202b;--mute:#5d6e7a;--line:#e1e8ee;--blue:#0b5d8f;--blue2:#e6f1f8;--navy:#0a3b5c;--teal:#14a38b;--teal2:#e3f6f2;--amber:#c27a00;--amber2:#fdf2df;--red:#d7263d;--red2:#fde8eb;--grey:#9aa8b3;--grey2:#eef2f5;--violet:#6b4bc4;--sh:0 1px 2px rgba(16,32,43,.06),0 4px 14px rgba(16,32,43,.05)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif}
+h1,h2,h3,.num{font-family:Anuphan,"IBM Plex Sans Thai",sans-serif;margin:0;line-height:1.2}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(2.5vw,14px)}
+/* app bar */
+.appbar{background:var(--navy);color:#fff}
+.appbar .wrap{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font:700 15px Anuphan}
+.appbar h1{font-size:19px;font-weight:600}
+.appbar .sub{font-size:13px;opacity:.75}
+.sync{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#9fb3c2}
+.sync.ok i{background:#3ddc97}.sync.local i{background:#f5b041}.sync.busy i{background:#7cc4f0}
+.icon-btn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:34px}
+/* workstream tabs */
+.wsbar{background:var(--blue);color:#fff}
+.wstabs{display:flex;gap:4px;overflow-x:auto;padding-top:10px;scrollbar-width:none}
+.wstab{flex:none;border:0;background:transparent;color:#dcecf6;padding:10px 18px 12px;border-radius:12px 12px 0 0;cursor:pointer;white-space:nowrap;font-weight:600;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:52px}
+.wstab small{font-weight:400;font-size:12px;opacity:.8}
+.wstab:hover{background:rgba(255,255,255,.08)}
+.wstab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.wstab[aria-selected=true] small{color:var(--mute);opacity:1}
+.wstab.add{border:1px dashed rgba(255,255,255,.5);margin:4px 0 8px 6px;border-radius:10px;min-height:0;padding:8px 14px;justify-content:center}
+/* header */
+.wshead{padding:20px 0 6px}
+.wshead .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.wshead h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+.code{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);background:var(--blue2);padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.plan{color:var(--mute);font-size:14px;margin-top:4px;max-width:80ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);border:1px solid var(--line)}
+.card .num{font-size:28px;font-weight:700}
+.card .lab{font-size:13px;color:var(--mute);line-height:1.35}
+.card .pbar{height:6px;background:var(--grey2);border-radius:9px;margin-top:8px;overflow:hidden}
+.card .pbar i{display:block;height:100%;background:var(--teal);border-radius:9px}
+.card.bad .num{color:var(--red)}.card.warn .num{color:var(--amber)}.card.good .num{color:var(--teal)}
+.card.kpi{background:linear-gradient(180deg,#fff, #f7fbfd);border-top:3px solid var(--blue)}
+.now{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip b{flex:none;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff;font-size:12px}
+.b-late{background:var(--red)}.b-now{background:var(--blue)}.b-soon{background:var(--amber)}
+/* view nav */
+.views{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:18px 0 14px;overflow-x:auto;box-shadow:var(--sh);position:sticky;top:6px;z-index:5}
+.view{flex:none;border:0;background:transparent;padding:8px 16px;border-radius:9px;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:500;min-height:38px}
+.view[aria-selected=true]{background:var(--blue);color:#fff}
+.view:hover:not([aria-selected=true]){background:var(--grey2)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.toolbar .sp{flex:1}
+.btn{border:0;border-radius:9px;padding:8px 14px;cursor:pointer;background:var(--blue);color:#fff;font-weight:600;min-height:38px}
+.btn.ghost{background:var(--panel);color:var(--blue);border:1px solid var(--line)}
+.btn.warn{background:var(--red)}
+.btn.sm{padding:5px 10px;min-height:30px;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+section.v{display:none;padding-bottom:40px}section.v.on{display:block}
+/* status pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.s-todo{background:var(--grey2);color:var(--mute)}.s-doing{background:var(--blue2);color:var(--blue)}.s-done{background:var(--teal2);color:#0d7a67}.s-block{background:var(--red2);color:var(--red)}.s-late{background:var(--red);color:#fff}
+.d-none{background:var(--grey2);color:var(--mute)}.d-draft{background:var(--amber2);color:var(--amber)}.d-done{background:var(--teal2);color:#0d7a67}
+/* steps */
+.phase{margin-bottom:22px}
+.phase-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.phase-h h3{font-size:18px;font-weight:600}
+.phase-h .w{font-size:13px;color:var(--mute)}
+.phase-h .pp{margin-left:auto;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.mini{width:90px;height:6px;background:var(--grey2);border-radius:9px;overflow:hidden;display:inline-block}
+.mini i{display:block;height:100%;background:var(--teal)}
+.steps{position:relative;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;position:relative}
+.step::before{content:"";position:absolute;left:21px;top:44px;bottom:-12px;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px Anuphan;background:var(--panel);border:2px solid var(--line);color:var(--mute);position:relative;z-index:1}
+.step.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.doing .dot{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px var(--blue2)}
+.step.block .dot,.step.late .dot{border-color:var(--red);color:var(--red)}
+.sbody{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}
+.step.late .sbody{border-color:#f3b5bf}
+.shead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.stitle{font-weight:600;font-size:15.5px;cursor:pointer}
+.stitle:hover{color:var(--blue)}
+.smeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:3px}
+.snote{font-size:13px;color:var(--amber);background:var(--amber2);border-radius:8px;padding:5px 10px;margin-top:8px}
+.sctl{display:flex;gap:6px;align-items:center;flex:none}
+.sctl select{border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--panel);font-size:13px;min-height:32px}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.doc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fbfdfe;border-radius:10px;padding:6px 10px 6px 8px;font-size:13px;cursor:pointer;text-align:left;max-width:100%}
+.doc:hover{border-color:var(--blue);background:var(--blue2)}
+.doc .ic{width:26px;height:30px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#fff;flex:none;position:relative}
+.doc .ic::after{content:"";position:absolute;right:0;top:0;border-width:0 7px 7px 0;border-style:solid;border-color:transparent #fff transparent transparent;opacity:.85}
+.doc .dn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34ch}
+.doc .ds{width:8px;height:8px;border-radius:50%;flex:none}
+.doc .ds.none{background:var(--grey)}.doc .ds.draft{background:var(--amber)}.doc .ds.done{background:var(--teal)}
+.doc.add{border-style:dashed;color:var(--blue);background:transparent}
+/* flow */
+.flowwrap{overflow-x:auto;padding:24px 10px 30px}
+.fcol{display:flex;flex-direction:column;align-items:center;min-width:max-content;margin:0 auto}
+.fn{position:relative;text-align:center;width:250px}
+.arr{width:2px;height:24px;background:#9fb6c6;position:relative;flex:none}
+.arr::after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:7px solid #9fb6c6;border-bottom:0}
+.f-start,.f-end{background:var(--navy);color:#fff;border-radius:99px;padding:9px 18px;font-weight:600;width:auto;min-width:160px}
+.f-end{background:var(--teal)}
+.f-step{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--grey);border-radius:12px;padding:9px 12px;box-shadow:var(--sh);text-align:left;cursor:pointer;font-size:14px;line-height:1.4}
+.f-step:hover{border-color:var(--blue);border-left-color:var(--blue)}
+.f-step.doing{border-left-color:var(--blue);background:#f4f9fd}.f-step.done{border-left-color:var(--teal);background:#f3fbf9}.f-step.block,.f-step.late{border-left-color:var(--red);background:#fff6f7}
+.f-step .fx{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--mute);margin-top:4px}
+.f-step .no{font:700 12px Anuphan;color:var(--blue);margin-right:4px}
+.f-dec{background:var(--amber2);color:#7a4c00;border:1.5px solid #e9b75c;padding:12px 26px;font-weight:600;font-size:14px;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);width:270px}
+.f-note{background:var(--grey2);border:1px dashed #b9c6cf;border-radius:10px;padding:8px 12px;font-size:13px;color:#33444f;width:220px}
+.fsplit{display:flex;align-items:stretch}
+.fpath{display:flex;flex-direction:column;align-items:center;padding:0 14px;position:relative}
+.fpath>.hl{position:absolute;top:0;left:0;right:0;height:2px;background:#9fb6c6}
+.fpath>.hb{position:absolute;bottom:0;left:0;right:0;height:2px;background:#9fb6c6}
+.fpath:first-child>.hl,.fpath:first-child>.hb{left:50%}
+.fpath:last-child>.hl,.fpath:last-child>.hb{right:50%}
+.fpath>.lab{margin-top:14px;font-size:12px;font-weight:600;color:var(--violet);background:#f1ecfb;border-radius:99px;padding:3px 12px;white-space:nowrap}
+.fpath>.stub{width:2px;height:14px;background:#9fb6c6}
+.fpath>.fill{flex:1;width:2px;background:#9fb6c6;min-height:16px}
+.fpath .fcol{margin:0}
+.flegend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);justify-content:center;margin-top:4px}
+.flegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* gantt */
+.gantt{overflow-x:auto}
+.g{min-width:860px}
+.grow{display:grid;grid-template-columns:330px minmax(0,1fr);border-top:1px solid var(--line)}
+.glab{padding:8px 14px;font-size:13.5px;line-height:1.35;border-right:1px solid var(--line);cursor:pointer;display:flex;gap:8px;align-items:center}
+.glab:hover{background:var(--grey2)}
+.glab .gn{color:var(--mute);font-size:12px;width:22px;flex:none}
+.glab .gt{flex:1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gtrack{position:relative;min-height:42px;background-image:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12))}
+.gbar{position:absolute;top:11px;height:20px;border-radius:6px;background:#c9d4dc;font-size:11px;color:#fff;font-weight:600;padding:0 6px;line-height:20px;overflow:hidden;white-space:nowrap;cursor:pointer}
+.gbar.doing{background:#4b9bd0}.gbar.done{background:var(--teal)}.gbar.block{background:var(--red)}.gbar.late{background:var(--red)}
+.gph{background:#f7fafc}
+.gph .glab{font-weight:600;color:var(--navy)}
+.gph .gbar{height:8px;top:17px;background:var(--navy);opacity:.35;border-radius:4px}
+.ghead .glab{font-size:12px;color:var(--mute);cursor:default}
+.gmonths{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--mute);text-align:center}
+.gmonths div{padding:10px 0}
+.gmonths .q{color:var(--blue);font-weight:600}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
+.ghead .today::before{content:"วันนี้";position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:10px;padding:0 6px;border-radius:4px;white-space:nowrap}
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:#eaf0f4;border-radius:14px;padding:10px;min-height:200px}
+.col.over{outline:2px dashed var(--blue)}
+.colh{display:flex;align-items:center;gap:8px;font-weight:600;padding:4px 4px 10px;border-bottom:3px solid var(--grey);margin-bottom:10px}
+.colh span{margin-left:auto;font-size:12px;background:#fff;border-radius:99px;padding:0 8px;color:var(--mute)}
+.col[data-c=doing] .colh{border-color:var(--blue)}.col[data-c=done] .colh{border-color:var(--teal)}.col[data-c=block] .colh{border-color:var(--red)}
+.kc{background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--sh);cursor:grab;font-size:13.5px;border:1px solid var(--line)}
+.kc .tg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.kc .tg span{font-size:11px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--blue2);color:var(--blue)}
+.kc .tg .p1{background:var(--red2);color:var(--red)}
+.kc .kt{font-weight:600;line-height:1.4}
+.kc .kf{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--mute)}
+.kc .kf .late{color:var(--red);font-weight:600}
+/* docs register */
+.dkinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:14px}
+.dk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+.dk[aria-pressed=true]{border-color:var(--blue);background:var(--blue2)}
+.dk .num{font-size:22px}
+.dk div:last-child{font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:500;background:#f8fafc}
+tr.click{cursor:pointer}tr.click:hover td{background:#f6fafd}
+/* overview */
+.ov{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.ov .panel{padding:16px}
+.ov h3{font-size:16px;margin-bottom:10px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.msc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.msc .w{font-size:12px;color:var(--mute)}
+.risk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.risk li{border-left:3px solid var(--amber);background:#fffaf0;border-radius:0 8px 8px 0;padding:8px 12px;font-size:14px}
+.phbars{display:grid;gap:12px}
+.phb .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.phb .bar{height:10px;background:var(--grey2);border-radius:9px;overflow:hidden;display:flex}
+.phb .bar i{height:100%}
+/* dialogs */
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,95vw);max-height:92vh;background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,25,38,.5)}
+.dlg{padding:20px 22px;display:grid;gap:12px}
+.dlg h2{font-size:20px}
+.dlg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.dlg input,.dlg select,.dlg textarea{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-size:15px;min-height:40px;width:100%}
+.dlg textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 120px 110px 34px;gap:6px;align-items:center;margin-bottom:6px}
+.drow input,.drow select{min-height:36px;font-size:14px;padding:5px 8px}
+.x{border:0;background:var(--grey2);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.rowend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.06);border-radius:6px;padding:26px 30px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;font-family:"IBM Plex Sans Thai",sans-serif;max-height:46vh;overflow:auto}
+.paper.edit{white-space:normal;padding:0}
+.paper textarea{width:100%;min-height:40vh;border:0;padding:20px 24px;font-size:14px;line-height:1.7;font-family:inherit}
+.dctx{background:var(--grey2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.note{font-size:12px;color:var(--mute)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media(max-width:900px){.ov{grid-template-columns:1fr}.grow{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:640px){.two,.three{grid-template-columns:1fr}.shead{flex-direction:column}.drow{grid-template-columns:1fr 1fr}.drow input:first-child{grid-column:1/-1}.doc .dn{max-width:24ch}.appbar .sub{display:none}}
+@media print{.appbar,.wsbar,.views,.toolbar,.btn{display:none!important}section.v{display:block!important;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="wrap">
+ <div class="logo">IM</div>
+ <div><h1>ระบบติดตามงาน Enabler IM</h1><div class="sub">กองนวัตกรรม · ปีงบประมาณ 2570 (ต.ค. 69 – ก.ย. 70)</div></div>
+ <div class="sync" id="sync"><i></i><span>กำลังโหลด…</span></div>
+ <button class="icon-btn" id="btnExport" title="ดาวน์โหลดข้อมูลสำรอง">สำรองข้อมูล</button>
+ <button class="icon-btn" id="btnImport" title="นำเข้าข้อมูลสำรอง">นำเข้า</button>
+ <input type="file" id="fileImport" accept=".json" hidden>
+</div></header>
+<nav class="wsbar"><div class="wrap"><div class="wstabs" id="wstabs" role="tablist"></div></div></nav>
+
+<main class="wrap">
+ <div class="wshead">
+  <div class="top"><div><span class="code" id="wsCode"></span><h2 id="wsName"></h2><div class="plan" id="wsPlan"></div></div>
+   <div style="display:flex;gap:8px"><button class="btn ghost" id="btnEditWs">แก้ไขหัวข้อ</button><button class="btn" id="btnAddTask">+ เพิ่มขั้นตอน</button></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="now" id="now"></div>
+ </div>
+ <nav class="views" id="views" role="tablist">
+  <button class="view" data-v="steps">ขั้นตอน & เอกสาร</button>
+  <button class="view" data-v="flow">Flow งาน</button>
+  <button class="view" data-v="gantt">Gantt ทั้งปี</button>
+  <button class="view" data-v="board">บอร์ดงาน</button>
+  <button class="view" data-v="docs">ทะเบียนเอกสาร</button>
+  <button class="view" data-v="ov">ภาพรวม & ความเสี่ยง</button>
+ </nav>
+ <section class="v" id="v-steps"></section>
+ <section class="v" id="v-flow"><div class="panel"><div class="flowwrap" id="flow"></div></div></section>
+ <section class="v" id="v-gantt"><div class="panel gantt" id="gantt"></div>
+  <div class="flegend" style="justify-content:flex-start;margin-top:10px"><span><i style="background:#c9d4dc"></i>ยังไม่เริ่ม</span><span><i style="background:#4b9bd0"></i>กำลังทำ</span><span><i style="background:var(--teal)"></i>เสร็จ</span><span><i style="background:var(--red)"></i>ติดปัญหา/เลยกำหนด</span></div></section>
+ <section class="v" id="v-board"><div class="board" id="board"></div></section>
+ <section class="v" id="v-docs"></section>
+ <section class="v" id="v-ov"></section>
+</main>
+
+<dialog id="dTask"><form class="dlg" id="fTask" method="dialog">
+ <h2 id="dTaskH">แก้ไขขั้นตอน</h2>
+ <label>ชื่อขั้นตอน<input id="f-title" required></label>
+ <div class="three"><label>ผู้รับผิดชอบ<input id="f-owner"></label><label>ข้อในแผน<input id="f-ref"></label><label>กลุ่มขั้นตอน<select id="f-phase"></select></label></div>
+ <div class="two"><label>เริ่ม<input type="date" id="f-start" required></label><label>กำหนดเสร็จ<input type="date" id="f-end" required></label></div>
+ <div class="two"><label>สถานะ<select id="f-status"></select></label><label>ความสำคัญ<select id="f-prio"><option value="1">สูง</option><option value="2">กลาง</option><option value="3">ต่ำ</option></select></label></div>
+ <label>หมายเหตุ / จุดที่ต้องระวัง<textarea id="f-note" rows="2"></textarea></label>
+ <div><div class="note" style="margin-bottom:6px">เอกสารในขั้นตอนนี้ (ชื่อ · ประเภท · สถานะ)</div><div id="f-docs"></div><button type="button" class="btn ghost sm" id="f-adddoc">+ เพิ่มเอกสาร</button></div>
+ <div class="rowend"><button type="button" class="btn warn" id="f-del">ลบขั้นตอนนี้</button><span style="display:flex;gap:8px"><button type="button" class="btn ghost" data-close>ยกเลิก</button><button class="btn">บันทึก</button></span></div>
+</form></dialog>
+
+<dialog id="dDoc"><div class="dlg">
+ <div class="rowend" style="align-items:flex-start"><div><span class="code" id="dd-kind"></span><h2 id="dd-name"></h2></div><button class="x" data-close aria-label="ปิด">✕</button></div>
+ <div class="dctx" id="dd-ctx"></div>
+ <div class="two"><label>สถานะเอกสาร<select id="dd-st"><option value="none">ยังไม่มี</option><option value="draft">ร่าง / รอลงนาม</option><option value="done">เสร็จ / อนุมัติแล้ว</option></select></label>
+  <label>ลิงก์ไฟล์จริง (Google Drive / SharePoint)<input id="dd-url" placeholder="https://..."></label></div>
+ <div class="rowend" style="align-items:center"><b style="font-family:Anuphan">ตัวอย่างเอกสาร</b><span style="display:flex;gap:6px"><a class="btn ghost sm" id="dd-open" target="_blank" rel="noopener">เปิดไฟล์จริง</a><button class="btn ghost sm" id="dd-copy">คัดลอกตัวอย่าง</button><button class="btn ghost sm" id="dd-edit">แก้ตัวอย่าง</button></span></div>
+ <div class="paper" id="dd-paper"></div>
+ <div class="rowend"><span class="note">ตัวอย่างนี้เป็นโครงร่างให้ปรับใช้ ตรวจถ้อยคำและรูปแบบหนังสือราชการก่อนใช้จริง</span><button class="btn" id="dd-save">บันทึก</button></div>
+</div></dialog>
+
+<dialog id="dWs"><form class="dlg" id="fWs" method="dialog">
+ <h2 id="dWsH">เพิ่มหัวข้องาน Enabler</h2>
+ <label>ชื่อหัวข้อ (เช่น นำนวัตกรรมไปใช้จริง)<input id="w-name" required></label>
+ <label>รหัสในแผน (เช่น IMO2-T2.2-P1)<input id="w-code"></label>
+ <label>แผน/รายละเอียด<textarea id="w-plan" rows="2"></textarea></label>
+ <label>กลุ่มขั้นตอน (บรรทัดละ 1 กลุ่ม, ใส่ช่วงเวลาหลัง | ได้)<textarea id="w-phases" rows="3"></textarea></label>
+ <label>ตัวชี้วัด (บรรทัดละ 1 ตัว: ค่า | คำอธิบาย)<textarea id="w-kpis" rows="3"></textarea></label>
+ <label>จุดเสี่ยง (บรรทัดละ 1 ข้อ)<textarea id="w-risks" rows="3"></textarea></label>
+ <div class="rowend"><button type="button" class="btn warn" id="w-del">ลบหัวข้อนี้</button><span style="display:flex;gap:8px"><button type="button" class="btn ghost" data-close>ยกเลิก</button><button class="btn">บันทึก</button></span></div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+<script type="application/json" id="state">{"v":2,"saved":0,"cur":"scaleup","ws":[{"id":"scaleup","name":"Scale Up Innovation","code":"IMO2-T2.1-P2 แผนงาน 3","plan":"Action Plan IM 2570 · โครงการพัฒนานวัตกรรมกระบวนการ · แผนงานที่ 3 (น้ำหนัก 30%) · งบ 1.2 ลบ. (งบทำการ) · ผู้รับผิดชอบหลัก ฝนอ.","phases":[{"id":"p1","name":"3.1 สำรวจและคัดเลือก","w":"20% · ธ.ค.–ม.ค."},{"id":"p2","name":"3.2 ขยายผลการใช้งาน","w":"50% · ต.ค.–ก.ย. (8–9%/เดือน)"},{"id":"p3","name":"3.3 ติดตาม ประเมิน สรุป","w":"30% · ส.ค.–ก.ย."}],"kpis":[{"v":"5/10","l":"ต้นแบบขยายผลสะสม (ปี 69 ได้ 5 · เป้า 10)","bad":true},{"v":"≥80%","l":"ความพึงพอใจผู้ใช้"},{"v":"18","l":"Leading: ต้นแบบจาก KM"}],"tasks":[{"id":"t1","phase":"p1","title":"ยืนยันคณะทำงานย่อย KM&IM สายงาน (9 สายงาน) ว่าแต่งตั้งครบแล้ว","owner":"ฝนอ.","ref":"3.1","start":"2026-12-01","end":"2026-12-10","status":"doing","prio":1,"note":"","docs":[{"n":"คำสั่งแต่งตั้งคณะทำงานย่อย KM&IM สายงาน","k":"คำสั่ง","st":"none","url":"","ex":""}]},{"id":"t2","phase":"p1","title":"จัดทำแนวทางและเกณฑ์คัดเลือก (ความเสี่ยง ความคุ้มค่า ความพร้อมใช้)","owner":"ฝนอ.","ref":"3.1","start":"2026-12-01","end":"2026-12-15","status":"todo","prio":1,"note":"ใช้รายงานความก้าวหน้า 3.2 ช่วง ต.ค.–ม.ค. ได้ด้วย","docs":[{"n":"แนวทางและเกณฑ์คัดเลือกผลงาน Scale Up ปี 70","k":"แนวทาง","st":"none","url":"","ex":""}]},{"id":"t3","phase":"p1","title":"ทำบันทึกถึงคณะทำงานย่อย 9 สายงาน แนบรายชื่อผลงานต้นแบบ (ประกวด, ทุน, 1 ฝ่าย 1 นวัตกรรม) และเกณฑ์","owner":"ฝนอ.","ref":"3.1","start":"2026-12-10","end":"2026-12-20","status":"todo","prio":1,"note":"รวมเป็นฉบับเดียวกับ IMO2-T2.2-P1 แผนงาน 1 (นำนวัตกรรมไปใช้จริง) ซึ่งคัดเลือกภายใน ม.ค. 70 เหมือนกัน","docs":[{"n":"บันทึกถึงคณะทำงานย่อย 9 สายงาน","k":"บันทึก","st":"none","url":"","ex":""},{"n":"รายชื่อผลงานต้นแบบที่เข้าเกณฑ์","k":"ไฟล์แนบ","st":"none","url":"","ex":""}]},{"id":"t4","phase":"p1","title":"คณะทำงานย่อยสายงานคัดเลือกผลงาน แยก 2 กลุ่ม: ต้องการให้ ฝนอ. ขยายผล / หน่วยงานขยายผลเองแล้ว","owner":"คณะทำงานย่อยสายงาน","ref":"3.1 · แผนสายงาน","start":"2026-12-21","end":"2027-01-15","status":"todo","prio":1,"note":"Milestone แผนสายงาน: รวบรวมผลงานที่คณะทำงานย่อยคัดเลือก ภายใน ม.ค. 70","docs":[{"n":"แบบเสนอผลงานขยายผลของสายงาน","k":"แบบฟอร์ม","st":"none","url":"","ex":""}]},{"id":"t5","phase":"p1","title":"ฝนอ. คัดกรองผลงานจาก 9 สายงาน ประเมินความเสี่ยง ความคุ้มค่า และประมาณงบ","owner":"ฝนอ.","ref":"3.1","start":"2027-01-10","end":"2027-01-20","status":"todo","prio":2,"note":"","docs":[{"n":"ตารางคัดกรองผลงาน (ความเสี่ยง ความคุ้มค่า งบ)","k":"ตาราง","st":"none","url":"","ex":""}]},{"id":"t6","phase":"p1","title":"ทำบันทึกสอบถามหน่วยงานผู้ใช้ว่าต้องการใช้ผลงานใด จำนวนเท่าใด","owner":"ฝนอ.","ref":"3.1","start":"2027-01-10","end":"2027-01-25","status":"todo","prio":2,"note":"","docs":[{"n":"บันทึกสอบถามความต้องการหน่วยงานผู้ใช้","k":"บันทึก","st":"none","url":"","ex":""}]},{"id":"t7","phase":"p1","title":"เสนอ KM&IM Committee: เห็นชอบ 3 ผลงานที่ใช้งบ + รับทราบผลงานที่ขยายผลเองแล้ว","owner":"ฝนอ.","ref":"3.1","start":"2027-01-20","end":"2027-01-31","status":"todo","prio":1,"note":"ผลงานที่ขยายผลเองแล้วช่วยนับ KPI สะสม 10 ผลงาน","docs":[{"n":"วาระการประชุม KM&IM Committee ม.ค. 70","k":"วาระ","st":"none","url":"","ex":""},{"n":"รายงานการประชุม KM&IM Committee","k":"รายงาน","st":"none","url":"","ex":""}]},{"id":"t8","phase":"p2","title":"เช็กงบ 1,200,000 บาท อยู่ในแผนจัดซื้อจัดจ้างและงบทำการปี 70","owner":"ฝนอ.","ref":"3.2","start":"2026-12-07","end":"2027-01-15","status":"todo","prio":1,"note":"ช่องงบประมาณแผนงาน 3 ใน Action Plan ยังว่าง","docs":[{"n":"แผนจัดซื้อจัดจ้าง ปี 70 (บรรทัด Scale Up)","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"t9","phase":"p2","title":"ทำบันทึกขออนุมัติ ผวก. ขยายผล Scale Up (1,200,000 บาท)","owner":"ฝนอ.","ref":"3.2","start":"2027-02-01","end":"2027-03-15","status":"todo","prio":1,"note":"","docs":[{"n":"บันทึกขออนุมัติ ผวก. ขยายผล Scale Up","k":"บันทึก","st":"none","url":"","ex":""}]},{"id":"t10","phase":"p2","title":"จัดซื้อจัดจ้าง/จัดทำผลงานตามความต้องการของหน่วยงาน","owner":"ฝนอ.","ref":"3.2","start":"2027-03-15","end":"2027-06-15","status":"todo","prio":1,"note":"ต้องส่งมอบให้ทันประมาณ มิ.ย. ไม่อย่างนั้นผลประเมิน 3 เดือนจะเลยปีงบ","docs":[{"n":"TOR / ขอบเขตงาน","k":"แบบฟอร์ม","st":"none","url":"","ex":""},{"n":"ใบสั่งจ้าง","k":"หลักฐาน","st":"none","url":"","ex":""},{"n":"ใบตรวจรับ","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"t11","phase":"p2","title":"ประชุมแนะนำการใช้งาน (ผลงานที่ไม่ต้องผลิตเพิ่ม)","owner":"ฝนอ./เจ้าของผลงาน","ref":"3.2","start":"2027-03-15","end":"2027-04-30","status":"todo","prio":2,"note":"","docs":[{"n":"รายงานการประชุมแนะนำการใช้งาน","k":"รายงาน","st":"none","url":"","ex":""},{"n":"รายชื่อผู้เข้าร่วม","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"t12","phase":"p2","title":"ส่งมอบ + อบรมการใช้งาน + ทำข่าว + แจ้งในวาระ KM&IM Committee","owner":"ฝนอ.","ref":"3.2","start":"2027-05-01","end":"2027-06-30","status":"todo","prio":2,"note":"","docs":[{"n":"หนังสือส่งมอบผลงาน","k":"บันทึก","st":"none","url":"","ex":""},{"n":"ภาพ/ข่าวประชาสัมพันธ์","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"t13","phase":"p2","title":"บันทึกให้หน่วยงานเก็บผล 1 เดือน และ 3 เดือน (ประสิทธิภาพ ความคุ้มค่า ความพึงพอใจ)","owner":"หน่วยงานผู้ใช้","ref":"3.2 → 3.3","start":"2027-06-01","end":"2027-09-15","status":"todo","prio":1,"note":"KPI 2: ความพึงพอใจ ≥ 80%","docs":[{"n":"บันทึกแจ้งหน่วยงานเก็บผล 1 และ 3 เดือน","k":"บันทึก","st":"none","url":"","ex":""},{"n":"แบบรายงานผลการนำไปใช้","k":"แบบฟอร์ม","st":"none","url":"","ex":""},{"n":"แบบสอบถามความพึงพอใจ","k":"แบบฟอร์ม","st":"none","url":"","ex":""}]},{"id":"t14","phase":"p3","title":"คณะทำงานย่อยรวบรวมผลประเมิน เสนอตัวแทนใน KM&IM Committee","owner":"คณะทำงานย่อยสายงาน","ref":"3.3","start":"2027-08-01","end":"2027-08-31","status":"todo","prio":2,"note":"","docs":[{"n":"สรุปผลประเมินรายสายงาน","k":"รายงาน","st":"none","url":"","ex":""}]},{"id":"t15","phase":"p3","title":"สรุปผลโครงการเสนอผู้บริหาร/KM&IM Committee และเก็บหลักฐาน Enabler 2.1, 7.1","owner":"ฝนอ.","ref":"3.3","start":"2027-08-15","end":"2027-09-30","status":"todo","prio":1,"note":"ได้กี่ชิ้น ขยายผลกี่ชิ้น คุ้มค่าหรือไม่","docs":[{"n":"รายงานสรุปโครงการ Scale Up ปี 70","k":"รายงาน","st":"none","url":"","ex":""},{"n":"แฟ้มหลักฐาน Enabler 2.1 / 7.1","k":"หลักฐาน","st":"none","url":"","ex":""}]}],"flow":[{"t":"start","x":"เริ่ม ธ.ค. 69"},{"t":"step","id":"t1"},{"t":"step","id":"t2"},{"t":"step","id":"t3"},{"t":"step","id":"t4"},{"t":"dec","x":"ผลงานที่สายงานเสนอ เป็นแบบไหน?"},{"t":"split","p":[{"l":"ต้องการให้ ฝนอ. ขยายผล","n":[{"t":"step","id":"t5"},{"t":"step","id":"t6"},{"t":"step","id":"t8"},{"t":"step","id":"t7","x":"KM&IM Committee เห็นชอบ 3 ผลงานที่ใช้งบ"},{"t":"step","id":"t9"},{"t":"dec","x":"ต้องผลิต/จัดซื้อเพิ่มไหม?"},{"t":"split","p":[{"l":"ต้องผลิตเพิ่ม","n":[{"t":"step","id":"t10"}]},{"l":"ไม่ต้องผลิต","n":[{"t":"step","id":"t11"}]}]},{"t":"step","id":"t12"}]},{"l":"หน่วยงานขยายผลเองแล้ว","n":[{"t":"note","x":"เสนอ KM&IM Committee เพื่อทราบ (ม.ค. 70)"},{"t":"note","x":"นับเข้า KPI ต้นแบบขยายผลสะสม 10 ผลงาน"}]}]},{"t":"step","id":"t13"},{"t":"step","id":"t14"},{"t":"step","id":"t15"},{"t":"end","x":"จบปีงบ ก.ย. 70"}],"risks":["KPI สะสม 10 ผลงาน: ปี 69 ได้ 5 + ใช้งบ 3 = 8 ต้องหาเพิ่มจากผลงานที่หน่วยงานขยายผลเอง","ส่งมอบหลัง มิ.ย. ผลประเมิน 3 เดือนจะเลยปีงบ","ต้องมีแบบสอบถามความพึงพอใจ (KPI ≥ 80%)","งบ 1.2 ลบ. ยังไม่เห็นในช่องงบของ Action Plan","ข้อ 3.2 รายงาน 8% ต่อเดือนตั้งแต่ ต.ค. ต้องมีงานเตรียมการไว้รายงาน"],"refs":"Action Plan IM 2570 หน้า 12–15 · แผนสายงาน ปี 2570 กนว. · Flow รูปที่ 9-5 กระบวนการขยายผล (หน้า 224)"},{"id":"onefai","name":"1 ฝ่าย 1 นวัตกรรม","code":"IMO1-T1.2-P2","plan":"Action Plan IM 2570 · โครงการ Innovation in Process (หน้า 5–6) · งบทำการ 0.250 ลบ. · ผู้รับผิดชอบหลัก ฝนอ.","phases":[{"id":"a","name":"ข้อ 1–3 เตรียมและเปิดโครงการ","w":"55% · ต.ค.–ม.ค."},{"id":"b","name":"ข้อ 4 รวบรวมผลงาน","w":"35% · ก.พ.–ก.ค."},{"id":"c","name":"ข้อ 5 ติดตาม ประเมิน สรุป","w":"10% · ส.ค.–ก.ย."}],"kpis":[{"v":"18","l":"ผลงานสร้างมูลค่าเพิ่ม (9 สายงาน × 2)"},{"v":"100%","l":"ฝ่ายส่งผลงาน (65 ฝ่าย)"},{"v":"≥90%","l":"ฝ่ายที่มีนวัตกรรม"}],"tasks":[{"id":"o1","phase":"a","title":"วิเคราะห์ปัจจัยภายใน/ภายนอก ผลการดำเนินงานที่ผ่านมา","owner":"ฝนอ.","ref":"ข้อ 1 (10%)","start":"2026-10-01","end":"2026-10-31","status":"done","prio":2,"note":"","docs":[{"n":"ผลการวิเคราะห์ปัจจัยภายใน/ภายนอก","k":"รายงาน","st":"done","url":"","ex":""}]},{"id":"o2","phase":"a","title":"ประสานหน่วยงานกำหนด KPI ระดับฝ่าย ทำผลงานนวัตกรรมอย่างน้อยฝ่ายละ 1 เรื่อง","owner":"ฝนอ./ฝนย.","ref":"ข้อ 2 (15%)","start":"2026-11-01","end":"2026-11-30","status":"done","prio":1,"note":"จุดระมัดระวัง: KPI ฝ่ายต้องลงครบภายใน ก.พ. 70","docs":[{"n":"ผลสรุปการกำหนด KPI ระดับฝ่าย","k":"รายงาน","st":"done","url":"","ex":""}]},{"id":"o3","phase":"a","title":"ทำบันทึกเริ่มโครงการ 1 ฝ่าย 1 นวัตกรรม พร้อมเอกสารแนบ 1 (กำหนดการ) และสื่อสารให้หน่วยงานทราบ","owner":"ฝนอ.","ref":"ข้อ 3 (30%)","start":"2026-12-01","end":"2027-01-31","status":"doing","prio":1,"note":"","docs":[{"n":"บันทึกเริ่มโครงการ 1 ฝ่าย 1 นวัตกรรม","k":"บันทึก","st":"draft","url":"","ex":""},{"n":"เอกสารแนบ 1 กำหนดการดำเนินโครงการ","k":"ไฟล์แนบ","st":"draft","url":"","ex":""}]},{"id":"o2b","phase":"a","title":"เช็กว่า KPI 1 ฝ่าย 1 นวัตกรรม อยู่ใน KPI ของทั้ง 65 ฝ่ายแล้ว (Trigger Point)","owner":"ฝนอ.","ref":"Trigger Point","start":"2027-01-15","end":"2027-02-28","status":"todo","prio":1,"note":"","docs":[{"n":"รายชื่อฝ่ายที่มี KPI 1 ฝ่าย 1 นวัตกรรม","k":"ตาราง","st":"none","url":"","ex":""}]},{"id":"o4","phase":"b","title":"ฝ่าย/สาขาส่ง Proposal ผ่าน Innovation Hub ฝ่ายละ 1 ผลงาน","owner":"ผอ.ฝ่าย/ผจก.สาขา","ref":"ข้อ 4","start":"2027-01-05","end":"2027-01-29","status":"todo","prio":1,"note":"ใช้วัด Leading KPI 100%: ตามฝ่ายที่ยังไม่ส่งก่อนครบกำหนด","docs":[{"n":"Proposal ใน Innovation Hub","k":"หลักฐาน","st":"none","url":"","ex":""},{"n":"ตารางติดตามฝ่ายที่ส่ง/ยังไม่ส่ง","k":"ตาราง","st":"none","url":"","ex":""}]},{"id":"o5","phase":"b","title":"ฝ่าย/สาขาส่งผลงานฉบับสมบูรณ์ผ่าน Innovation Hub พร้อมหลักฐานมูลค่าเพิ่ม","owner":"ผอ.ฝ่าย/ผจก.สาขา","ref":"ข้อ 4","start":"2027-02-01","end":"2027-05-25","status":"todo","prio":1,"note":"KPI นับผลงานที่สร้างมูลค่าเพิ่ม ต้องมีตัวเลขยืนยัน","docs":[{"n":"ผลงานฉบับสมบูรณ์ + หลักฐานมูลค่าเพิ่ม","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"o6","phase":"b","title":"ผู้ช่วยผู้ว่าการพิจารณาแนวทางนำผลงานไปใช้จริง ผ่าน Innovation Hub","owner":"ผชว.","ref":"ข้อ 4","start":"2027-05-26","end":"2027-05-31","status":"todo","prio":2,"note":"เชื่อมกับ IMO2-T2.2-P1 นำไปใช้จริง และ Scale Up ปีถัดไป","docs":[{"n":"ผลพิจารณาของ ผชว. ในระบบ","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"o7","phase":"b","title":"แต่งตั้งคณะกรรมการตัดสินระดับสายงาน และคัดเลือกอันดับ 1–3 ผ่าน Innovation Hub","owner":"ประธานคณะทำงานย่อยสายงาน","ref":"ข้อ 4","start":"2027-05-26","end":"2027-06-07","status":"todo","prio":1,"note":"ออกคำสั่งแต่งตั้งได้ล่วงหน้าช่วง เม.ย.–พ.ค.","docs":[{"n":"คำสั่งแต่งตั้งคณะกรรมการตัดสินระดับสายงาน","k":"คำสั่ง","st":"none","url":"","ex":""},{"n":"ผลคัดเลือกอันดับ 1–3 รายสายงาน","k":"รายงาน","st":"none","url":"","ex":""}]},{"id":"o8","phase":"b","title":"รอง ผวก./ผชช. ระดับ 10 คัดเลือกผลงานเข้าประกวดนวัตกรรมองค์กร อย่างน้อย 2 ผลงานต่อสายงาน","owner":"รอง ผวก./ผชช.10","ref":"ข้อ 4","start":"2027-06-08","end":"2027-06-11","status":"todo","prio":1,"note":"9 × 2 = 18 พอดีเป้า ไม่มีส่วนเผื่อ","docs":[{"n":"ผลคัดเลือกเข้าประกวด 18 ผลงาน","k":"รายงาน","st":"none","url":"","ex":""}]},{"id":"o9","phase":"b","title":"สรุปผลการดำเนินโครงการ และจัดเก็บผลงานในระบบฐานข้อมูลดิจิทัลขององค์กร","owner":"ฝนอ.","ref":"ข้อ 4 (ก.ค.)","start":"2027-06-12","end":"2027-07-31","status":"todo","prio":2,"note":"ในแผนข้อ 4 ยังมีงานเดือน ก.ค.","docs":[{"n":"สรุปผลการดำเนินโครงการ","k":"รายงาน","st":"none","url":"","ex":""},{"n":"ข้อมูลผลงานใน Innovation Hub/KMINNO","k":"หลักฐาน","st":"none","url":"","ex":""}]},{"id":"o10","phase":"c","title":"ติดตามและประเมินผล ทำรายงานเสนอผู้บริหาร/คณะกรรมการ","owner":"ฝนอ.","ref":"ข้อ 5 (10%)","start":"2027-08-01","end":"2027-09-30","status":"todo","prio":1,"note":"จำนวนฝ่ายที่ส่ง, ผลงานมูลค่าเพิ่ม, ผลงานส่งต่อ Scale Up","docs":[{"n":"รายงานสรุปโครงการปี 70 เสนอผู้บริหาร","k":"รายงาน","st":"none","url":"","ex":""}]}],"flow":[{"t":"start","x":"เริ่ม ต.ค. 69"},{"t":"step","id":"o1"},{"t":"step","id":"o2"},{"t":"step","id":"o3"},{"t":"step","id":"o2b"},{"t":"dec","x":"KPI ครบ 65 ฝ่ายภายใน ก.พ. 70?"},{"t":"split","p":[{"l":"ครบ","n":[{"t":"note","x":"เดินหน้าตามกำหนดการ"}]},{"l":"ยังไม่ครบ","n":[{"t":"note","x":"แจ้ง ฝนย. + ตามฝ่ายที่ขาด"}]}]},{"t":"step","id":"o4"},{"t":"step","id":"o5"},{"t":"split","p":[{"l":"ทางนำไปใช้","n":[{"t":"step","id":"o6"},{"t":"note","x":"ส่งต่อ นำไปใช้จริง (IMO2-T2.2-P1) / Scale Up ปีหน้า"}]},{"l":"ทางประกวด","n":[{"t":"step","id":"o7"},{"t":"step","id":"o8"},{"t":"note","x":"ประกวดนวัตกรรมองค์กร"}]}]},{"t":"step","id":"o9"},{"t":"step","id":"o10"},{"t":"end","x":"จบปีงบ ก.ย. 70"}],"risks":["เป้า 18 = 9 × 2 พอดี ถ้าสายงานใดส่งได้ 1 จะไม่ถึง","ต้องให้ฝ่ายแนบตัวเลขมูลค่าเพิ่มตั้งแต่ฉบับสมบูรณ์ (25 พ.ค.)","Leading KPI 100%: ตามฝ่ายที่ยังไม่ส่ง Proposal ก่อน 29 ม.ค.","Trigger Point: KPI ระดับฝ่ายต้องครบภายใน ก.พ. 70","ข้อ 4 ในแผนมีงานถึง ก.ค. แต่กำหนดการจบ 11 มิ.ย."],"refs":"Action Plan IM 2570 หน้า 5–6 · เอกสารแนบ 1 กำหนดการ 1 ฝ่าย 1 นวัตกรรม ปีงบ 2570 · แผนสายงาน ปี 2570 กนว."}]}
+</script>
+<script>
+/* ===== ตั้งค่า Firebase Realtime Database (เหมือนระบบ FRC) ===== */
+const FB_DB='https://frc-contour-default-rtdb.asia-southeast1.firebasedatabase.app';
+const FB_PATH='enabler_im/state';
+const LS='enablerIM_v2';
+/* ================================================================ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF=JSON.parse($('#state').textContent);
+let S=structuredClone(DEF);
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.saved>(S.saved||0))S=l}catch(e){}
+let VIEW=localStorage.getItem(LS+'_view')||'steps';
+const ST={todo:'ยังไม่เริ่ม',doing:'กำลังทำ',done:'เสร็จ',block:'ติดปัญหา'};
+const DST={none:'ยังไม่มี',draft:'ร่าง',done:'เสร็จ'};
+const KINDS={'บันทึก':'#0b5d8f','คำสั่ง':'#6b4bc4','แนวทาง':'#14a38b','แบบฟอร์ม':'#c27a00','ตาราง':'#2f7d32','วาระ':'#0a3b5c','รายงาน':'#d14b6b','หลักฐาน':'#5d6e7a','ไฟล์แนบ':'#8a6d3b'};
+const PR={1:'สูง',2:'กลาง',3:'ต่ำ'};
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const FYM=['ต.ค. 69','พ.ย.','ธ.ค.','ม.ค. 70','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const t0=new Date(),today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+const FY0=new Date(2026,9,1),FY1=new Date(2027,9,1);
+const pos=d=>Math.max(0,Math.min(100,(d-FY0)/(FY1-FY0)*100));
+const th=s=>{if(!s)return'-';const d=pd(s);return d.getDate()+' '+MO[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2)};
+const dd=d=>Math.round((d-today)/864e5);
+const ws=()=>S.ws.find(w=>w.id===S.cur)||S.ws[0];
+const late=t=>t.status!=='done'&&pd(t.end)<today;
+const cls=t=>t.status+(late(t)?' late':'');
+const ordered=w=>w.phases.flatMap(p=>w.tasks.filter(t=>t.phase===p.id).sort((a,b)=>pd(a.start)-pd(b.start)||pd(a.end)-pd(b.end)));
+const numOf=w=>{const m={};ordered(w).forEach((t,i)=>m[t.id]=i+1);return m};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
+const pill=t=>late(t)?`<span class="pill s-late">เลยกำหนด ${-dd(pd(t.end))} วัน</span>`:`<span class="pill s-${t.status}">${ST[t.status]}</span>`;
+
+/* ---------- sync ---------- */
+let timer=null,fbOK=null;
+function setSync(c,m){const s=$('#sync');s.className='sync '+c;s.querySelector('span').textContent=m}
+function save(msg){S.saved=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ setSync('busy','กำลังบันทึก…');clearTimeout(timer);timer=setTimeout(push,900);if(msg)toast(msg)}
+async function push(){try{const r=await fetch(`${FB_DB}/${FB_PATH}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
+ if(!r.ok)throw new Error(r.status);fbOK=true;setSync('ok','บันทึกขึ้น Firebase แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){fbOK=false;setSync('local','บันทึกในเครื่องนี้ (ต่อ Firebase ไม่ได้)')}}
+async function pull(){try{const r=await fetch(`${FB_DB}/${FB_PATH}.json`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+ const R=await r.json();fbOK=true;
+ if(R&&R.ws&&(R.saved||0)>(S.saved||0)){S=R;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render()}
+ else if(!R||(S.saved||0)>(R.saved||0)){push();return}
+ setSync('ok','ซิงก์กับ Firebase แล้ว')}catch(e){fbOK=false;setSync('local','บันทึกในเครื่องนี้ (ต่อ Firebase ไม่ได้)')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+/* ---------- header ---------- */
+function tabs(){const nu=w=>w.tasks.filter(t=>t.status==='done').length+'/'+w.tasks.length;
+ $('#wstabs').innerHTML=S.ws.map(w=>`<button class="wstab" role="tab" aria-selected="${w.id===S.cur}" data-ws="${esc(w.id)}">${esc(w.name)}<small>${esc(w.code||'')} · เสร็จ ${nu(w)}</small></button>`).join('')+'<button class="wstab add" id="addWs">+ เพิ่มหัวข้อ</button>'}
+function head(){const w=ws(),T=w.tasks,done=T.filter(t=>t.status==='done').length,lt=T.filter(late).length,
+ D=T.flatMap(t=>t.docs||[]),dok=D.filter(d=>d.st==='done').length,pct=T.length?Math.round(done/T.length*100):0;
+ $('#wsCode').textContent=w.code||'Enabler';$('#wsName').textContent=w.name;$('#wsPlan').textContent=w.plan||'';
+ const cur=T.filter(t=>t.status==='doing').length;
+ let h=`<div class="card good"><div class="num">${done}/${T.length}</div><div class="lab">ขั้นตอนเสร็จ (${pct}%)</div><div class="pbar"><i style="width:${pct}%"></i></div></div>
+ <div class="card"><div class="num" style="color:var(--blue)">${cur}</div><div class="lab">กำลังทำ</div></div>
+ <div class="card ${lt?'bad':''}"><div class="num">${lt}</div><div class="lab">เลยกำหนด</div></div>
+ <div class="card ${dok<D.length?'warn':'good'}"><div class="num">${dok}/${D.length}</div><div class="lab">เอกสารเสร็จ</div><div class="pbar"><i style="width:${D.length?dok/D.length*100:0}%;background:var(--amber)"></i></div></div>`;
+ h+=(w.kpis||[]).map(k=>`<div class="card kpi ${k.bad?'bad':''}"><div class="num">${esc(k.v)}</div><div class="lab">${esc(k.l)}</div></div>`).join('');
+ $('#cards').innerHTML=h;
+ const A=[];for(const t of T){if(t.status==='done')continue;const s=pd(t.start),e=pd(t.end);
+  if(e<today)A.push({c:'b-late',l:'เลยกำหนด',t,o:0});else if(s<=today)A.push({c:'b-now',l:'ทำตอนนี้',t,o:1});else if(dd(s)<=21)A.push({c:'b-soon',l:'อีก '+dd(s)+' วัน',t,o:2})}
+ A.sort((a,b)=>a.o-b.o||a.t.prio-b.t.prio||pd(a.t.end)-pd(b.t.end));
+ $('#now').innerHTML=A.slice(0,8).map(a=>`<span class="chip" data-task="${esc(a.t.id)}"><b class="${a.c}">${a.l}</b>${esc(a.t.title.length>46?a.t.title.slice(0,46)+'…':a.t.title)}<span class="note">ถึง ${th(a.t.end)}</span></span>`).join('')}
+
+/* ---------- steps ---------- */
+function docBtn(t,d,i){const c=KINDS[d.k]||'#5d6e7a';return `<button class="doc" data-doc="${esc(t.id)}:${i}" title="${esc(d.n)}"><span class="ic" style="background:${c}">${esc((d.k||'').slice(0,3))}</span><span class="dn">${esc(d.n)}</span><span class="ds ${d.st}" title="${DST[d.st]}"></span></button>`}
+function steps(){const w=ws(),N=numOf(w);
+ $('#v-steps').innerHTML=`<div class="toolbar"><span class="note">กดชื่อขั้นตอนเพื่อแก้ไข · กดเอกสารเพื่อดูตัวอย่างและใส่ลิงก์ไฟล์จริง · จุดสี: <span style="color:var(--grey)">●</span> ยังไม่มี <span style="color:var(--amber)">●</span> ร่าง <span style="color:var(--teal)">●</span> เสร็จ</span></div>`+
+ w.phases.map(p=>{const T=ordered(w).filter(t=>t.phase===p.id),dn=T.filter(t=>t.status==='done').length;
+  return `<div class="phase"><div class="phase-h"><h3>${esc(p.name)}</h3><span class="w">${esc(p.w||'')}</span><span class="pp">${dn}/${T.length}<span class="mini"><i style="width:${T.length?dn/T.length*100:0}%"></i></span></span></div><div class="steps">`+
+  (T.map(t=>`<div class="step ${cls(t)}" id="st-${esc(t.id)}"><div class="dot">${t.status==='done'?'✓':N[t.id]}</div><div class="sbody">
+   <div class="shead"><div><div class="stitle" data-task="${esc(t.id)}">${esc(t.title)}</div>
+   <div class="smeta"><span>📅 ${th(t.start)} – ${th(t.end)}</span><span>👤 ${esc(t.owner||'-')}</span><span>ข้อ ${esc(t.ref||'-')}</span><span>ความสำคัญ${PR[t.prio]}</span></div></div>
+   <div class="sctl">${pill(t)}<select data-st="${esc(t.id)}" aria-label="สถานะ">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===t.status?'selected':''}>${v}</option>`).join('')}</select></div></div>
+   ${t.note?`<div class="snote">⚠ ${esc(t.note)}</div>`:''}
+   <div class="docs">${(t.docs||[]).map((d,i)=>docBtn(t,d,i)).join('')}<button class="doc add" data-adddoc="${esc(t.id)}">+ เอกสาร</button></div>
+  </div></div>`).join('')||'<p class="note">ยังไม่มีขั้นตอน</p>')+'</div></div>'}).join('')}
+
+/* ---------- flow ---------- */
+function autoFlow(w){return [{t:'start',x:'เริ่ม'},...ordered(w).map(t=>({t:'step',id:t.id})),{t:'end',x:'จบ'}]}
+function fnode(n,w,N){const t=n.id&&w.tasks.find(x=>x.id===n.id);
+ if(n.t==='step'&&t){const D=t.docs||[];return `<div class="fn f-step ${cls(t)}" data-task="${esc(t.id)}"><span class="no">${N[t.id]}.</span>${esc(n.x||t.title)}<div class="fx"><span>${esc(t.owner||'')}</span><span>${th(t.start)}–${th(t.end)}</span></div>${D.length?`<div class="fx"><span>📄 เอกสาร ${D.filter(d=>d.st==='done').length}/${D.length}</span><span>${ST[t.status]}${late(t)?' · เลยกำหนด':''}</span></div>`:''}</div>`}
+ if(n.t==='step')return `<div class="fn f-note">${esc(n.x||'(ขั้นตอนถูกลบ)')}</div>`;
+ if(n.t==='dec')return `<div class="fn f-dec">${esc(n.x)}</div>`;
+ if(n.t==='note')return `<div class="fn f-note">${esc(n.x)}</div>`;
+ return `<div class="fn f-${n.t}">${esc(n.x)}</div>`}
+function fcol(nodes,w,N){return '<div class="fcol">'+nodes.map((n,i)=>{const a=i?'<div class="arr"></div>':'';
+ if(n.t==='split')return a+'<div class="fsplit">'+n.p.map(p=>`<div class="fpath"><i class="hl"></i><span class="lab">${esc(p.l)}</span><div class="stub"></div>${fcol(p.n,w,N)}<div class="fill"></div><i class="hb"></i></div>`).join('')+'</div>';
+ return a+fnode(n,w,N)}).join('')+'</div>'}
+function flow(){const w=ws(),N=numOf(w);
+ $('#flow').innerHTML=fcol(w.flow&&w.flow.length?w.flow:autoFlow(w),w,N)+`<div class="flegend" style="margin-top:22px"><span><i style="background:var(--navy)"></i>เริ่ม/จบ</span><span><i style="background:#fff;border:1px solid var(--line);border-left:4px solid var(--grey)"></i>ขั้นตอน (กดเพื่อแก้ไข)</span><span><i style="background:var(--amber2);border:1px solid #e9b75c"></i>จุดตัดสินใจ</span><span><i style="background:var(--grey2);border:1px dashed #b9c6cf"></i>หมายเหตุ/ผลลัพธ์</span><span><i style="background:#f1ecfb"></i>ทางแยก</span><span><i style="background:var(--teal)"></i>เสร็จ</span><span><i style="background:var(--blue)"></i>กำลังทำ</span><span><i style="background:var(--red)"></i>ติดปัญหา/เลยกำหนด</span></div>${w.flow&&w.flow.length?'':'<p class="note" style="text-align:center">หัวข้อนี้ยังไม่มี flow ที่ออกแบบเฉพาะ จึงแสดงตามลำดับขั้นตอน</p>'}`}
+
+/* ---------- gantt ---------- */
+function gantt(){const w=ws(),N=numOf(w),tp=pos(today),line=today>=FY0&&today<FY1?`<div class="today" style="left:${tp}%"></div>`:'';
+ const qm=new Set([0,3,6,9]);
+ let h=`<div class="g"><div class="grow ghead"><div class="glab">ขั้นตอน</div><div class="gtrack" style="min-height:0">${line}<div class="gmonths">${FYM.map((m,i)=>`<div class="${qm.has(i)?'q':''}">${m}</div>`).join('')}</div></div></div>`;
+ for(const p of w.phases){const T=ordered(w).filter(t=>t.phase===p.id);if(!T.length)continue;
+  const s=Math.min(...T.map(t=>pd(t.start))),e=Math.max(...T.map(t=>pd(t.end)+864e5)),l=pos(new Date(s)),r=pos(new Date(e));
+  h+=`<div class="grow gph"><div class="glab" style="cursor:default">${esc(p.name)}</div><div class="gtrack">${line}<div class="gbar" style="left:${l}%;width:${Math.max(.6,r-l)}%;cursor:default"></div></div></div>`;
+  h+=T.map(t=>{const l=pos(pd(t.start)),r=pos(new Date(pd(t.end).getTime()+864e5));
+   return `<div class="grow"><div class="glab" data-task="${esc(t.id)}"><span class="gn">${N[t.id]}</span><span class="gt">${esc(t.title)}</span>${pill(t).replace('pill','pill" style="font-size:10px;padding:1px 6px')}</div><div class="gtrack">${line}<div class="gbar ${cls(t)}" data-task="${esc(t.id)}" style="left:${l}%;width:${Math.max(.6,r-l)}%" title="${esc(t.title)} · ${th(t.start)}–${th(t.end)}">${r-l>9?th(t.start)+'–'+th(t.end):''}</div></div></div>`}).join('')}
+ $('#gantt').innerHTML=h+'</div>'}
+
+/* ---------- board ---------- */
+function board(){const w=ws(),N=numOf(w),ph=Object.fromEntries(w.phases.map(p=>[p.id,p.name.split(' ')[0]]));
+ $('#board').innerHTML=['todo','doing','block','done'].map(k=>[k,ST[k]]).map(([k,v])=>{const T=ordered(w).filter(t=>t.status===k);
+  return `<div class="col" data-c="${k}"><div class="colh">${v}<span>${T.length}</span></div>${T.map(t=>{const D=t.docs||[];return `<div class="kc" draggable="true" data-drag="${esc(t.id)}" data-task="${esc(t.id)}">
+  <div class="tg"><span>${esc(ph[t.phase]||'')}</span>${t.prio==1?'<span class="p1">สำคัญ</span>':''}</div><div class="kt">${N[t.id]}. ${esc(t.title)}</div>
+  <div class="kf"><span class="${late(t)?'late':''}">📅 ${th(t.end)}${late(t)?' เลยกำหนด':''}</span><span>📄 ${D.filter(d=>d.st==='done').length}/${D.length}</span><span>${esc((t.owner||'').split('/')[0])}</span></div></div>`}).join('')}</div>`}).join('')}
+let drag=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-drag]');if(c){drag=c.dataset.drag;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();$$('.col').forEach(x=>x.classList.toggle('over',x===c))}});
+document.addEventListener('drop',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();const t=ws().tasks.find(x=>x.id===drag);if(t&&t.status!==c.dataset.c){t.status=c.dataset.c;render();save('ย้ายไป "'+ST[t.status]+'" แล้ว')}}drag=null;$$('.col').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragend',()=>{drag=null;$$('.col').forEach(x=>x.classList.remove('over'))});
+
+/* ---------- docs register ---------- */
+let DK='';
+function docsView(){const w=ws(),N=numOf(w),all=ordered(w).flatMap(t=>(t.docs||[]).map((d,i)=>({t,d,i})));
+ const cnt={};all.forEach(x=>cnt[x.d.k]=(cnt[x.d.k]||0)+1);
+ const L=DK?all.filter(x=>x.d.k===DK):all;
+ $('#v-docs').innerHTML=`<div class="dkinds"><div class="dk" data-dk="" aria-pressed="${!DK}"><div class="num">${all.length}</div><div>ทั้งหมด</div></div>${Object.entries(cnt).map(([k,n])=>`<div class="dk" data-dk="${esc(k)}" aria-pressed="${DK===k}"><div class="num" style="color:${KINDS[k]||'inherit'}">${n}</div><div>${esc(k)}</div></div>`).join('')}</div>
+ <div class="panel" style="overflow-x:auto"><table><thead><tr><th>เอกสาร</th><th>ประเภท</th><th>ขั้นตอน</th><th>กำหนด</th><th>สถานะ</th><th>ไฟล์จริง</th></tr></thead><tbody>
+ ${L.map(({t,d,i})=>`<tr class="click" data-doc="${esc(t.id)}:${i}"><td><b style="font-weight:600">${esc(d.n)}</b></td><td><span class="pill" style="background:${KINDS[d.k]||'#5d6e7a'}22;color:${KINDS[d.k]||'#5d6e7a'}">${esc(d.k)}</span></td><td>${N[t.id]}. ${esc(t.title.length>40?t.title.slice(0,40)+'…':t.title)}</td><td style="white-space:nowrap">${th(t.end)}</td><td><span class="pill d-${d.st}">${DST[d.st]}</span></td><td>${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">เปิด ↗</a>`:'<span class="note">-</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- overview ---------- */
+function ov(){const w=ws(),N=numOf(w);
+ const nx=ordered(w).filter(t=>t.status!=='done').sort((a,b)=>pd(a.end)-pd(b.end)).slice(0,6);
+ $('#v-ov').innerHTML=`<div class="ov"><div class="panel"><h3>ความคืบหน้ารายกลุ่ม</h3><div class="phbars">${w.phases.map(p=>{const T=w.tasks.filter(t=>t.phase===p.id),n=T.length||1,c=k=>T.filter(t=>t.status===k).length;
+  return `<div class="phb"><div class="t"><span>${esc(p.name)}</span><span class="note">${c('done')}/${T.length} เสร็จ</span></div><div class="bar"><i style="width:${c('done')/n*100}%;background:var(--teal)"></i><i style="width:${c('doing')/n*100}%;background:#4b9bd0"></i><i style="width:${c('block')/n*100}%;background:var(--red)"></i></div></div>`}).join('')}</div>
+  <h3 style="margin-top:20px">กำหนดส่งถัดไป</h3><div class="ms">${nx.map(t=>`<div class="msc" data-task="${esc(t.id)}">${pill(t)}<div style="font-weight:600;margin-top:6px;font-size:14px">${N[t.id]}. ${esc(t.title)}</div><div class="w">ถึง ${th(t.end)} · ${esc(t.owner||'')}</div></div>`).join('')||'<p class="note">ไม่มีงานค้าง</p>'}</div></div>
+ <div class="panel"><h3>จุดเสี่ยงที่ต้องคุม</h3><ul class="risk">${(w.risks||[]).map(r=>`<li>${esc(r)}</li>`).join('')||'<li>ยังไม่มี</li>'}</ul>
+  <h3 style="margin-top:20px">แหล่งอ้างอิง</h3><p class="note" style="font-size:14px">${esc(w.refs||'-')}</p></div></div>`}
+
+/* ---------- render ---------- */
+function setView(v){VIEW=v;localStorage.setItem(LS+'_view',v);$$('.view').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));$$('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+v))}
+function render(){tabs();head();steps();flow();gantt();board();docsView();ov();setView(VIEW)}
+
+/* ---------- task dialog ---------- */
+let ET=null,EDOCS=[];
+function drows(){$('#f-docs').innerHTML=EDOCS.map((d,i)=>`<div class="drow"><input data-di="${i}" data-f="n" value="${esc(d.n)}" placeholder="ชื่อเอกสาร"><select data-di="${i}" data-f="k">${Object.keys(KINDS).map(k=>`<option ${k===d.k?'selected':''}>${k}</option>`).join('')}</select><select data-di="${i}" data-f="st">${Object.entries(DST).map(([k,v])=>`<option value="${k}" ${k===d.st?'selected':''}>${v}</option>`).join('')}</select><button type="button" class="x" data-rmdoc="${i}" aria-label="ลบ">✕</button></div>`).join('')||'<p class="note">ยังไม่มีเอกสาร</p>'}
+function openTask(id){const w=ws();ET=id?w.tasks.find(t=>t.id===id):null;const t=ET||{title:'',owner:'ฝนอ.',ref:'',start:'',end:'',status:'todo',prio:2,phase:w.phases[0]?.id,note:'',docs:[]};
+ $('#dTaskH').textContent=ET?'แก้ไขขั้นตอน':'เพิ่มขั้นตอน';const del=$('#f-del');del.style.visibility=ET?'visible':'hidden';del.textContent='ลบขั้นตอนนี้';del.dataset.c='';
+ $('#f-status').innerHTML=Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('#f-phase').innerHTML=w.phases.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+ for(const k of ['title','owner','ref','start','end','status','prio','phase','note'])$('#f-'+k).value=t[k]??'';
+ EDOCS=structuredClone(t.docs||[]);drows();$('#dTask').showModal()}
+$('#f-docs').addEventListener('input',e=>{const x=e.target.closest('[data-di]');if(x)EDOCS[+x.dataset.di][x.dataset.f]=x.value});
+$('#f-docs').addEventListener('click',e=>{const x=e.target.closest('[data-rmdoc]');if(x){EDOCS.splice(+x.dataset.rmdoc,1);drows()}});
+$('#f-adddoc').onclick=()=>{EDOCS.push({n:'',k:'บันทึก',st:'none',url:'',ex:''});drows();$$('#f-docs input[data-f=n]').pop()?.focus()};
+$('#f-del').onclick=()=>{const b=$('#f-del');if(!b.dataset.c){b.dataset.c='1';b.textContent='กดอีกครั้งเพื่อยืนยันลบ';return}
+ const w=ws();w.tasks=w.tasks.filter(t=>t!==ET);$('#dTask').close();render();save('ลบขั้นตอนแล้ว')};
+$('#fTask').onsubmit=e=>{e.preventDefault();const w=ws(),v={};for(const k of ['title','owner','ref','start','end','status','phase','note'])v[k]=$('#f-'+k).value.trim();
+ v.prio=+$('#f-prio').value;if(v.end<v.start)v.end=v.start;v.docs=EDOCS.filter(d=>d.n.trim()).map(d=>({...d,n:d.n.trim()}));
+ if(ET)Object.assign(ET,v);else w.tasks.push({id:'t'+Date.now().toString(36),...v});$('#dTask').close();render();save('บันทึกแล้ว')};
+
+/* ---------- doc dialog ---------- */
+let ED=null,EDT=null,EDIT=false;
+function exampleFor(d,t,w){if(d.ex)return d.ex;const k=d.k,n=d.n,yr='2570';
+ const memo=(to,subj,body)=>`บันทึกข้อความ\nส่วนงาน  ฝ่ายนวัตกรรมองค์กร (ฝนอ.) กองนวัตกรรม  โทร. ....\nที่  ฝนอ. ......../${yr}          วันที่  ........................\nเรื่อง  ${subj}\nเรียน  ${to}\n\n${body}\n\n                    จึงเรียนมาเพื่อโปรดพิจารณา\n\n                              (......................................)\n                              ตำแหน่ง ..................................`;
+ const X=TPL.find(x=>n.includes(x.m));if(X)return X.f({d,t,w,memo,yr});
+ if(k==='บันทึก')return memo('........................',n,`1. เรื่องเดิม\n   ตามแผนปฏิบัติการด้านการจัดการนวัตกรรม ปี ${yr} (${w.code||w.name}) กำหนดให้ ${t.title}\n\n2. ข้อเท็จจริง\n   ........................................................\n\n3. ข้อพิจารณา / ข้อเสนอ\n   ........................................................`);
+ if(k==='คำสั่ง')return `คำสั่งการประปานครหลวง\nที่ ......../${yr}\nเรื่อง  ${n}\n\nเพื่อให้การดำเนินงาน ${w.name} เป็นไปตามแผนปฏิบัติการด้านการจัดการนวัตกรรม ปี ${yr} จึงแต่งตั้งคณะ............ ดังนี้\n\n1. ......................  ประธาน\n2. ......................  กรรมการ\n3. ......................  กรรมการและเลขานุการ\n\nหน้าที่\n1) ........................................\n2) ........................................\n\nทั้งนี้ ตั้งแต่บัดนี้เป็นต้นไป\n\n          สั่ง ณ วันที่ ....................\n\n                    (......................................)\n                    ผู้ว่าการการประปานครหลวง`;
+ if(k==='วาระ')return `ระเบียบวาระการประชุม KM&IM Committee ครั้งที่ ..../${yr}\nวันที่ ........ เวลา ........ ณ ........\n\nวาระที่ 1  เรื่องที่ประธานแจ้งให้ที่ประชุมทราบ\nวาระที่ 2  รับรองรายงานการประชุมครั้งที่ผ่านมา\nวาระที่ 3  เรื่องเพื่อพิจารณา\n           3.1 ${t.title}\n                - ความเป็นมา\n                - ข้อเท็จจริง / ผลการคัดเลือก\n                - ข้อเสนอเพื่อพิจารณา\nวาระที่ 4  เรื่องเพื่อทราบ\nวาระที่ 5  เรื่องอื่น ๆ`;
+ if(k==='รายงาน')return `${n}\n${w.name} ปีงบประมาณ ${yr}\n\n1. ความเป็นมาและวัตถุประสงค์\n2. ขอบเขต / ช่วงเวลาที่รายงาน (${th(t.start)} – ${th(t.end)})\n3. ผลการดำเนินงาน\n   3.1 ผลเทียบตัวชี้วัด\n${(w.kpis||[]).map(q=>'       - '+q.l+' : เป้า '+q.v+' / ผล ....').join('\n')}\n   3.2 ผลงาน/กิจกรรมที่ทำ\n4. ปัญหา อุปสรรค และแนวทางแก้ไข\n5. ข้อเสนอแนะสำหรับปีถัดไป\n\nภาคผนวก: หลักฐานประกอบ`;
+ if(k==='แบบฟอร์ม')return `${n}\n\nส่วนที่ 1 ข้อมูลผู้กรอก\n  หน่วยงาน/ฝ่าย ..................  สายงาน ..................\n  ผู้ประสานงาน .................. โทร. ..........\n\nส่วนที่ 2 รายละเอียด\n  1) ชื่อผลงาน/รายการ ..............................\n  2) รายละเอียด ..............................\n  3) จำนวน / ระยะเวลา ..............................\n\nส่วนที่ 3 ความเห็น / ลงนาม\n  ..............................  ผู้เสนอ\n  ..............................  ผู้บังคับบัญชา`;
+ if(k==='ตาราง')return `${n}\n\n| ลำดับ | รายการ | สายงาน/ฝ่าย | สถานะ | หมายเหตุ |\n|---|---|---|---|---|\n| 1 | | | | |\n| 2 | | | | |\n| 3 | | | | |\n\nสรุป: ทั้งหมด .... รายการ  ผ่าน .... รายการ`;
+ if(k==='แนวทาง')return `${n}\n\n1. วัตถุประสงค์\n2. ขอบเขต / กลุ่มเป้าหมาย\n3. ขั้นตอนดำเนินการและกำหนดเวลา\n4. เกณฑ์การพิจารณา\n5. ผู้รับผิดชอบ\n6. การติดตามและรายงานผล`;
+ return `${n}\n\nใช้เป็นหลักฐานประกอบขั้นตอน: ${t.title}\n\nสิ่งที่ควรมีในไฟล์\n- วันที่ / ผู้จัดทำ / ผู้อนุมัติ\n- เนื้อหาหรือภาพที่ยืนยันว่าทำขั้นตอนนี้แล้ว\n- เลขที่หนังสือหรือลิงก์อ้างอิง (ถ้ามี)\n\nตั้งชื่อไฟล์: ${(w.code||'IM').replace(/\s+/g,'')}_${n.replace(/\s+/g,'')}_${yr}.pdf`}
+const TPL=[
+ {m:'บันทึกถึงคณะทำงานย่อย 9 สายงาน',f:({memo,yr})=>memo('ประธานคณะทำงานย่อย KM&IM สายงาน (9 สายงาน)','ขอให้คัดเลือกผลงานนวัตกรรมเพื่อขยายผล (Scale Up) และนำไปใช้จริง ปีงบประมาณ '+yr,`1. เรื่องเดิม\n   ตามแผนปฏิบัติการด้านการจัดการนวัตกรรม ปี ${yr} โครงการพัฒนานวัตกรรมกระบวนการ (IMO2-T2.1-P2) แผนงานที่ 3 การขยายผลนวัตกรรม (Scale Up) และ IMO2-T2.2-P1 การนำนวัตกรรมไปใช้จริง กำหนดให้รวบรวมผลงานที่คณะทำงานย่อยคัดเลือก ภายในเดือนมกราคม ${yr}\n\n2. ข้อเท็จจริง\n   ฝนอ. ได้รวบรวมรายชื่อผลงานต้นแบบ จากการประกวดนวัตกรรม ทุนวิจัย และโครงการ 1 ฝ่าย 1 นวัตกรรม (รายละเอียดตามสิ่งที่ส่งมาด้วย 1) พร้อมแนวทางและเกณฑ์คัดเลือก (สิ่งที่ส่งมาด้วย 2)\n\n3. ข้อพิจารณา\n   ขอให้คณะทำงานย่อยฯ พิจารณาคัดเลือกผลงาน แยกเป็น 2 กลุ่ม\n   ก. ผลงานที่ต้องการให้ ฝนอ. ขยายผล (ใช้งบประมาณ)\n   ข. ผลงานที่หน่วยงานขยายผลเองแล้ว (เพื่อรายงานคณะกรรมการ KM&IM ทราบ)\n   และส่งแบบเสนอผลงานให้ ฝนอ. ภายในวันที่ 15 มกราคม ${yr}\n\nสิ่งที่ส่งมาด้วย  1. รายชื่อผลงานต้นแบบ  2. แนวทางและเกณฑ์คัดเลือก  3. แบบเสนอผลงาน`)},
+ {m:'แนวทางและเกณฑ์คัดเลือก',f:({yr})=>`แนวทางและเกณฑ์คัดเลือกผลงานนวัตกรรมเพื่อขยายผล (Scale Up) ปีงบประมาณ ${yr}\n\n1. ผลงานที่มีสิทธิ์\n   - ผลงานที่ได้รับรางวัลประกวดนวัตกรรม / ได้รับทุน / ผลงาน 1 ฝ่าย 1 นวัตกรรม\n   - มีต้นแบบใช้งานได้จริงอย่างน้อย 1 หน่วยงาน\n\n2. เกณฑ์ให้คะแนน (100 คะแนน)\n   2.1 ความพร้อมใช้งาน / ความเสี่ยงในการขยายผล   30\n   2.2 ความคุ้มค่า (ลดต้นทุน เพิ่มรายได้ ลดเวลา)    30\n   2.3 จำนวนหน่วยงานที่นำไปใช้ได้                  20\n   2.4 งบประมาณต่อหน่วยที่ต้องใช้                    20\n\n3. การแบ่งกลุ่ม\n   ก. ต้องการให้ ฝนอ. ขยายผล  ข. หน่วยงานขยายผลเองแล้ว\n\n4. กำหนดเวลา\n   ส่งผลการคัดเลือกภายใน 15 ม.ค. ${yr} · เสนอ KM&IM Committee ม.ค. ${yr}`},
+ {m:'วาระการประชุม KM&IM Committee',f:({yr})=>`ระเบียบวาระการประชุม KM&IM Committee ครั้งที่ 1/${yr}\n\nวาระที่ 3  เรื่องเพื่อพิจารณา\n  3.1 ผลการคัดเลือกผลงานนวัตกรรมเพื่อขยายผล (Scale Up) ปี ${yr}\n      ความเป็นมา: แผนปฏิบัติการ IM ${yr} IMO2-T2.1-P2 แผนงาน 3\n      ผลการคัดเลือกจาก 9 สายงาน: ทั้งหมด .... ผลงาน\n      ข้อเสนอ: เห็นชอบ 3 ผลงานเพื่อขยายผลโดยใช้งบทำการ 1,200,000 บาท\n        1) ................ หน่วยงานผู้ใช้ .... งบ ....\n        2) ................\n        3) ................\n\nวาระที่ 4  เรื่องเพื่อทราบ\n  4.1 ผลงานที่หน่วยงานขยายผลเองแล้ว .... ผลงาน (นับเข้า KPI สะสม)`},
+ {m:'บันทึกขออนุมัติ ผวก.',f:({memo,yr})=>memo('ผู้ว่าการ (ผ่าน รอง ผวก. สายงาน....)','ขออนุมัติดำเนินการขยายผลนวัตกรรม (Scale Up) ปีงบประมาณ '+yr,`1. เรื่องเดิม\n   คณะกรรมการ KM&IM ในการประชุมครั้งที่ 1/${yr} มีมติเห็นชอบผลงานนวัตกรรมเพื่อขยายผล จำนวน 3 ผลงาน\n\n2. ข้อเท็จจริง\n   ผลงานที่ได้รับความเห็นชอบ และหน่วยงานที่ต้องการใช้ ดังนี้\n   1) ................ จำนวน .... หน่วย ประมาณ .... บาท\n   2) ................\n   3) ................\n   รวมงบประมาณ 1,200,000 บาท (งบทำการ ปี ${yr})\n\n3. ข้อพิจารณา\n   เพื่อให้บรรลุตัวชี้วัดต้นแบบนวัตกรรมเข้าสู่การขยายผลสะสม 10 ผลงาน จึงเห็นควรอนุมัติ\n   3.1 ดำเนินการขยายผลตามรายการข้างต้น\n   3.2 ให้ ฝนอ. ดำเนินการจัดซื้อจัดจ้างตามระเบียบ`)},
+ {m:'แบบสอบถามความพึงพอใจ',f:()=>`แบบสอบถามความพึงพอใจการใช้งานผลงานนวัตกรรม (Scale Up)\n\nผลงาน ..................  หน่วยงานผู้ใช้ ..................\n\nให้คะแนน 1 (น้อยที่สุด) – 5 (มากที่สุด)\n 1. ใช้งานง่าย                          1 2 3 4 5\n 2. ช่วยลดเวลา/ขั้นตอนการทำงาน           1 2 3 4 5\n 3. ช่วยลดค่าใช้จ่าย/ความเสียหาย         1 2 3 4 5\n 4. ความเหมาะสมกับงานของหน่วยงาน       1 2 3 4 5\n 5. ความพึงพอใจโดยรวม                   1 2 3 4 5\n\nข้อเสนอแนะ ........................................\n\nเกณฑ์: คะแนนเฉลี่ย ≥ 4.00 (80%) ผ่าน KPI`},
+ {m:'แบบรายงานผลการนำไปใช้',f:()=>`แบบรายงานผลการนำผลงานนวัตกรรมไปใช้ (รอบ 1 เดือน / 3 เดือน)\n\nผลงาน ..................  หน่วยงาน ..................  วันที่เริ่มใช้ ........\n\n1. ประสิทธิภาพ\n   ก่อนใช้ ........ หลังใช้ ........ (เวลา/จำนวนครั้ง/ความผิดพลาด)\n2. ความคุ้มค่า\n   ลดค่าใช้จ่าย ........ บาท/เดือน · เพิ่มรายได้ ........ บาท/เดือน\n3. ปัญหาที่พบและการแก้ไข\n4. ความพึงพอใจของผู้ใช้ (แนบแบบสอบถาม)\n\nผู้รายงาน ..................  ผู้บังคับบัญชา ..................`},
+ {m:'บันทึกเริ่มโครงการ 1 ฝ่าย 1 นวัตกรรม',f:({memo,yr})=>memo('ผู้อำนวยการฝ่าย / ผู้จัดการสำนักงานประปาสาขา ทุกหน่วยงาน','การดำเนินโครงการ 1 ฝ่าย 1 นวัตกรรม ปีงบประมาณ '+yr,`1. เรื่องเดิม\n   แผนปฏิบัติการด้านการจัดการนวัตกรรม ปี ${yr} โครงการ Innovation in Process (IMO1-T1.2-P2) กำหนดให้ทุกฝ่ายมีผลงานนวัตกรรมอย่างน้อยฝ่ายละ 1 ผลงาน และได้กำหนดเป็น KPI ระดับฝ่ายแล้ว\n\n2. กำหนดการ (รายละเอียดตามเอกสารแนบ 1)\n   - ส่ง Proposal ผ่าน Innovation Hub ภายใน 29 ม.ค. ${yr}\n   - ส่งผลงานฉบับสมบูรณ์พร้อมหลักฐานมูลค่าเพิ่ม ภายใน 25 พ.ค. ${yr}\n   - ผชว. พิจารณาแนวทางนำไปใช้จริง ภายใน 31 พ.ค. ${yr}\n   - คณะกรรมการระดับสายงานคัดเลือกอันดับ 1–3 ภายใน 7 มิ.ย. ${yr}\n   - รอง ผวก./ผชช.10 คัดเลือกเข้าประกวด ≥ 2 ผลงาน/สายงาน ภายใน 11 มิ.ย. ${yr}\n\n3. ข้อพิจารณา\n   ขอให้หน่วยงานมอบหมายผู้ประสานงาน และส่งผลงานตามกำหนด ผลงานฉบับสมบูรณ์ต้องแสดงตัวเลขเพิ่มรายได้หรือลดค่าใช้จ่าย`)},
+ {m:'เอกสารแนบ 1',f:({yr})=>`เอกสารแนบ 1 กำหนดการดำเนินโครงการ 1 ฝ่าย 1 นวัตกรรม ปีงบประมาณ ${yr}\n\n| ลำดับ | กิจกรรม | ผู้รับผิดชอบ | กำหนด |\n|---|---|---|---|\n| 1 | ส่ง Proposal ผ่าน Innovation Hub | ผอ.ฝ่าย/ผจก.สาขา | 29 ม.ค. ${yr.slice(2)} |\n| 2 | ส่งผลงานฉบับสมบูรณ์ | ผอ.ฝ่าย/ผจก.สาขา | 25 พ.ค. ${yr.slice(2)} |\n| 3 | พิจารณาแนวทางนำไปใช้จริง | ผชว. | 31 พ.ค. ${yr.slice(2)} |\n| 4 | คัดเลือกอันดับ 1–3 ระดับสายงาน | คณะกรรมการสายงาน | 7 มิ.ย. ${yr.slice(2)} |\n| 5 | คัดเลือกเข้าประกวด ≥2/สายงาน | รอง ผวก./ผชช.10 | 11 มิ.ย. ${yr.slice(2)} |`},
+];
+function openDoc(key){const[tid,i]=key.split(':');const w=ws();EDT=w.tasks.find(t=>t.id===tid);if(!EDT)return;ED=EDT.docs[+i];EDIT=false;const N=numOf(w);
+ $('#dd-kind').textContent=ED.k;$('#dd-kind').style.cssText=`color:${KINDS[ED.k]};background:${KINDS[ED.k]}1a`;$('#dd-name').textContent=ED.n;
+ $('#dd-ctx').innerHTML=`ใช้ในขั้นตอนที่ <b>${N[EDT.id]}</b>: ${esc(EDT.title)}<br>กำหนด ${th(EDT.start)} – ${th(EDT.end)} · ผู้รับผิดชอบ ${esc(EDT.owner||'-')} · ${esc(w.name)}`;
+ $('#dd-st').value=ED.st||'none';$('#dd-url').value=ED.url||'';paper();$('#dDoc').showModal()}
+function paper(){const p=$('#dd-paper'),tx=exampleFor(ED,EDT,ws());p.classList.toggle('edit',EDIT);
+ if(EDIT){p.innerHTML='<textarea id="dd-ex"></textarea>';$('#dd-ex').value=tx;$('#dd-ex').focus()}else p.textContent=tx;
+ $('#dd-edit').textContent=EDIT?'เลิกแก้':'แก้ตัวอย่าง';const u=$('#dd-url').value.trim();const o=$('#dd-open');o.style.display=u?'':'none';o.href=u||'#'}
+$('#dd-url').oninput=()=>{const u=$('#dd-url').value.trim(),o=$('#dd-open');o.style.display=u?'':'none';o.href=u||'#'};
+$('#dd-edit').onclick=()=>{if(EDIT){ED._tmp=$('#dd-ex').value}EDIT=!EDIT;if(!EDIT&&ED._tmp!=null){ED.ex=ED._tmp;delete ED._tmp}paper()};
+$('#dd-copy').onclick=async()=>{const tx=EDIT?$('#dd-ex').value:exampleFor(ED,EDT,ws());try{await navigator.clipboard.writeText(tx);toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง')}};
+$('#dd-save').onclick=()=>{if(EDIT)ED.ex=$('#dd-ex').value;delete ED._tmp;ED.st=$('#dd-st').value;let u=$('#dd-url').value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;ED.url=u;$('#dDoc').close();render();save('บันทึกเอกสารแล้ว')};
+
+/* ---------- workstream dialog ---------- */
+let EW=null;
+function openWs(edit){EW=edit?ws():null;$('#dWsH').textContent=EW?'แก้ไขหัวข้อ':'เพิ่มหัวข้องาน Enabler';const d=$('#w-del');d.style.visibility=EW&&S.ws.length>1?'visible':'hidden';d.textContent='ลบหัวข้อนี้';d.dataset.c='';
+ const w=EW||{name:'',code:'',plan:'',phases:[{name:'วางแผน',w:''},{name:'ดำเนินการ',w:''},{name:'ติดตามและสรุป',w:''}],kpis:[],risks:[]};
+ $('#w-name').value=w.name;$('#w-code').value=w.code||'';$('#w-plan').value=w.plan||'';
+ $('#w-phases').value=w.phases.map(p=>p.name+(p.w?' | '+p.w:'')).join('\n');$('#w-kpis').value=(w.kpis||[]).map(k=>k.v+' | '+k.l).join('\n');$('#w-risks').value=(w.risks||[]).join('\n');$('#dWs').showModal()}
+$('#w-del').onclick=()=>{const b=$('#w-del');if(!b.dataset.c){b.dataset.c='1';b.textContent='กดอีกครั้งเพื่อยืนยันลบทั้งหัวข้อ';return}S.ws=S.ws.filter(w=>w!==EW);S.cur=S.ws[0].id;$('#dWs').close();render();save('ลบหัวข้อแล้ว')};
+$('#fWs').onsubmit=e=>{e.preventDefault();const lines=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
+ const old=EW?EW.phases:[];const phases=lines('#w-phases').map((l,i)=>{const[a,b]=l.split('|').map(s=>s.trim());return{id:old[i]?.id||'ph'+i+Date.now().toString(36),name:a,w:b||''}});
+ const v={name:$('#w-name').value.trim(),code:$('#w-code').value.trim(),plan:$('#w-plan').value.trim(),phases:phases.length?phases:[{id:'a',name:'ขั้นตอน',w:''}],
+  kpis:lines('#w-kpis').map(l=>{const[a,...b]=l.split('|');return{v:a.trim(),l:b.join('|').trim()}}),risks:lines('#w-risks')};
+ if(EW){Object.assign(EW,v);const ids=new Set(v.phases.map(p=>p.id));EW.tasks.forEach(t=>{if(!ids.has(t.phase))t.phase=v.phases[0].id})}
+ else{const id='w'+Date.now().toString(36);S.ws.push({id,...v,tasks:[],flow:[],refs:''});S.cur=id}
+ $('#dWs').close();render();save('บันทึกหัวข้อแล้ว')};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-close]');if(c){c.closest('dialog').close();return}
+ const d=e.target.closest('[data-doc]');if(d){e.preventDefault();openDoc(d.dataset.doc);return}
+ const ad=e.target.closest('[data-adddoc]');if(ad){openTask(ad.dataset.adddoc);setTimeout(()=>$('#f-adddoc').click(),30);return}
+ const t=e.target.closest('[data-task]');if(t){openTask(t.dataset.task);return}
+ const w=e.target.closest('[data-ws]');if(w){S.cur=w.dataset.ws;render();localStorage.setItem(LS,JSON.stringify(S));return}
+ const v=e.target.closest('[data-v]');if(v){setView(v.dataset.v);return}
+ const k=e.target.closest('[data-dk]');if(k){DK=k.dataset.dk;docsView();return}
+ if(e.target.id==='addWs')openWs(false)});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(!s)return;const t=ws().tasks.find(x=>x.id===s.dataset.st);if(t){t.status=s.value;render();save('อัปเดตสถานะแล้ว')}});
+$('#btnAddTask').onclick=()=>openTask(null);$('#btnEditWs').onclick=()=>openWs(true);
+$('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='enabler-im-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+$('#btnImport').onclick=()=>$('#fileImport').click();
+$('#fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const R=JSON.parse(await f.text());if(!R.ws)throw 0;S=R;render();save('นำเข้าข้อมูลแล้ว')}catch(x){toast('ไฟล์ไม่ถูกต้อง')}e.target.value=''};
+render();setSync('busy','กำลังเชื่อม Firebase…');pull();
+</script>
+</body>
+</html>
