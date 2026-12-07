@@ -295,6 +295,25 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 .mbar{display:none}
 @media(max-width:1000px){.app{grid-template-columns:1fr}.side{display:none}.mbar{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:60px;z-index:19}.mbar .nav{flex:none;width:auto;padding:6px 10px}.mbar .nav::before{display:none}.ov{grid-template-columns:1fr}.content{padding:14px}.top{padding:10px 14px}}
 @media(max-width:640px){.sync span{display:none}.top h1{font-size:15px}.two,.three,.four{grid-template-columns:1fr}.shead{flex-direction:column}.drow{grid-template-columns:1fr 1fr}.drow input:first-child{grid-column:1/-1}.doc .dn{max-width:22ch}.crumb,.top .hide-s{display:none}.cards{grid-template-columns:1fr 1fr}.card .spark{display:none}}
+.sync{cursor:pointer}.sync:hover{border-color:#9cbcf3}
+.dtab{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe;overflow:hidden}
+.dth,.dtr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:7px 10px}
+.dth{font:600 10.5px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;background:#f3f6fb;border-bottom:1px solid var(--line)}
+.dtr+.dtr{border-top:1px dashed var(--line)}
+.dtr .doc{width:100%}.dtr em,.c2 em,.c3 em{display:none}
+.c2,.c3{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+.lk{display:inline-flex;align-items:center;gap:4px;font:600 11.5px var(--sans,inherit);border-radius:8px;padding:4px 9px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;background:none}
+.lk.pv{color:var(--purple);background:var(--purple2);border-color:#ddd0fb}.lk.pv:hover{background:#e6dcfd}
+.lk.cur{color:var(--green);background:var(--green2);border-color:#bfe8cc}.lk.cur:hover{background:#d3f2de}
+.lk.need{color:var(--amber);border:1px dashed #f3c46b;background:#fffaf0}.lk.need:hover{background:var(--orange2)}
+.lk.add{color:var(--mute);border:1px dashed var(--line)}.lk.add:hover{color:var(--purple);border-color:#ddd0fb}
+.lk.ed{color:var(--mute);padding:4px 6px}
+.inl{display:flex;gap:5px;width:100%}.inl input{flex:1;min-width:0;border:1px solid #9cbcf3;border-radius:8px;padding:5px 9px;font-size:12.5px}
+.dtf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--line);background:#fff}
+.dtf .close{font:600 11px var(--mono);color:var(--amber);background:var(--orange2);border-radius:7px;padding:3px 9px}
+.dtf .close.ok{color:var(--green);background:var(--green2)}
+#v-docs td .c2,#v-docs td .c3{min-width:170px}
+@media(max-width:820px){.dth{display:none}.dtr{grid-template-columns:1fr;gap:6px}.dtr em{display:inline;font:600 10.5px var(--mono);color:var(--mute);font-style:normal;width:44px}}
 @media print{.side,.top,.mbar,.wsrow,.btn{display:none!important}.app{display:block}section.v{display:block!important}}
 </style>
 </head>
@@ -314,7 +333,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
  <header class="top">
   <div><h1 id="pgTitle">ขั้นตอน & เอกสาร</h1><div class="crumb">Enabler IM / <em id="crWs"></em> · <span id="crDate"></span></div></div>
   <div class="sp"></div>
-  <div class="sync" id="sync"><i></i><span>กำลังโหลด…</span></div>
+  <button class="sync" id="sync" title="สถานะการบันทึก · กดเพื่อเข้าสู่ระบบ"><i></i><span>กำลังโหลด…</span></button>
   <button class="btn ghost hide-s" id="btnEditWs">แก้ไขหัวข้อ</button>
   <button class="btn or" id="btnAddTask">+ ขั้นตอน</button>
  </header>
@@ -338,6 +357,17 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 </div>
 <div class="tip" id="tip"></div>
 
+<dialog id="dLogin" style="width:min(420px,95vw)"><div class="dlg">
+ <h3 style="margin:0 0 4px">บันทึกขึ้น Firebase</h3>
+ <p class="note" style="margin:0 0 12px">ใช้บัญชีเดียวกับระบบ FRC (frc-contour) ถ้าเข้าระบบ FRC ไว้แล้วในเบราว์เซอร์นี้ จะเข้าให้อัตโนมัติ</p>
+ <div id="lg-in" style="display:grid;gap:10px">
+  <label>อีเมล<input id="lg-em" type="email" autocomplete="username"></label>
+  <label>รหัสผ่าน<input id="lg-pw" type="password" autocomplete="current-password"></label>
+  <div class="rowend"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn" id="lg-go">เข้าสู่ระบบ</button></div>
+ </div>
+ <div id="lg-out" hidden><p>เข้าสู่ระบบอยู่: <b id="lg-who"></b></p><div class="rowend"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn warn" id="lg-bye">ออกจากระบบ</button></div></div>
+ <p id="lg-err" class="note" style="color:var(--red);margin:8px 0 0"></p>
+</div></dialog>
 <dialog id="dTask"><form class="dlg" id="fTask" method="dialog">
  <div class="rowend"><h2 id="dTaskH">แก้ไขขั้นตอน</h2><button type="button" class="x" data-close aria-label="ปิด">✕</button></div>
  <label>ชื่อขั้นตอน<input id="f-title" required></label>
@@ -411,20 +441,44 @@ const numOf=w=>{const m={};ordered(w).forEach((t,i)=>m[t.id]=i+1);return m};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)};
 const pill=t=>late(t)?`<span class="pill s-late">เลยกำหนด ${-dd(pd(t.end))} วัน</span>`:`<span class="pill s-${t.status}">${ST[t.status]}</span>`;
 
-/* ---------- sync ---------- */
-let timer=null,fbOK=null;
-function setSync(c,m){const s=$('#sync');s.className='sync '+c;s.querySelector('span').textContent=m}
+/* ---------- sync (Firebase SDK + Auth + App Check, same as FRC) ---------- */
+const SDK='https://www.gstatic.com/firebasejs/10.12.0/';
+const FBCFG={apiKey:"AIzaSyC0iyNwGCOIh-kbp6xDfijWBWKiE4iI_Lk",authDomain:"frc-contour.firebaseapp.com",databaseURL:FB_DB,projectId:"frc-contour",storageBucket:"frc-contour.firebasestorage.app",messagingSenderId:"772799472029",appId:"1:772799472029:web:8e6862082d8252a6d04f74"};
+const RCK='6Ld9pJwsAAAAAItyisV1yWOV9OCZ_9qktus0adIX';
+let timer=null,FB=null,USER=null,UNSUB=null,SYNCST='';
+function setSync(c,m){SYNCST=c;const s=$('#sync');s.className='sync '+c;s.querySelector('span').textContent=m}
+function fbFail(e){const m=String(e&&(e.code||e.message)||e);console.warn('[enabler] firebase',m);
+ if(/permission|denied/i.test(m))setSync('local','Firebase ยังไม่อนุญาต path นี้ (ต้องเพิ่ม Rules) · บันทึกในเครื่อง');
+ else setSync('local','ต่อ Firebase ไม่ได้ · บันทึกในเครื่องนี้')}
 function save(msg){S.saved=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
- setSync('busy','กำลังบันทึก…');clearTimeout(timer);timer=setTimeout(push,900);if(msg)toast(msg)}
-async function push(){try{const r=await fetch(`${FB_DB}/${FB_PATH}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S)});
- if(!r.ok)throw new Error(r.status);fbOK=true;setSync('ok','บันทึกขึ้น Firebase แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))}
- catch(e){fbOK=false;setSync('local','บันทึกในเครื่องนี้ (ต่อ Firebase ไม่ได้)')}}
-async function pull(){try{const r=await fetch(`${FB_DB}/${FB_PATH}.json`,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
- const R=await r.json();fbOK=true;
- if(R&&R.ws&&(R.saved||0)>(S.saved||0)){S=migrate(R);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render()}
- else if(!R||(S.saved||0)>(R.saved||0)){push();return}
- setSync('ok','ซิงก์กับ Firebase แล้ว')}catch(e){fbOK=false;setSync('local','บันทึกในเครื่องนี้ (ต่อ Firebase ไม่ได้)')}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+ if(msg)toast(msg);
+ if(!FB){setSync('local','บันทึกในเครื่องนี้ (กำลังเชื่อม Firebase)');return}
+ if(!USER){setSync('local','บันทึกในเครื่องนี้ · กดที่นี่เพื่อเข้าสู่ระบบ');return}
+ setSync('busy','กำลังบันทึกขึ้น Firebase…');clearTimeout(timer);timer=setTimeout(push,700)}
+async function push(){if(!FB||!USER)return;
+ try{await FB.set(FB.ref(FB.db,FB_PATH),JSON.parse(JSON.stringify(S)));setSync('ok','บันทึกขึ้น Firebase แล้ว '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))}
+ catch(e){fbFail(e)}}
+function listen(){if(UNSUB){UNSUB();UNSUB=null}
+ if(!USER){setSync('local','ยังไม่เข้าสู่ระบบ · บันทึกในเครื่องนี้ (กดเพื่อเข้าสู่ระบบ)');return}
+ setSync('busy','กำลังโหลดจาก Firebase…');
+ UNSUB=FB.onValue(FB.ref(FB.db,FB_PATH),snap=>{const R=snap.val();
+  if(R&&R.ws&&(R.saved||0)>(S.saved||0)){S=migrate(R);try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(!document.querySelector('dialog[open]'))render();setSync('ok','ซิงก์กับ Firebase แล้ว')}
+  else if(!R||(S.saved||0)>(R.saved||0))push();
+  else setSync('ok','ซิงก์กับ Firebase แล้ว')},fbFail)}
+async function fbInit(){try{
+ const[A,D,U,C]=await Promise.race([Promise.all(['app','database','auth','app-check'].map(n=>import(SDK+'firebase-'+n+'.js'))),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),15000))]);
+ const app=A.getApps().length?A.getApp():A.initializeApp(FBCFG);
+ try{C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RCK),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('[AppCheck]',e.message)}
+ FB={db:D.getDatabase(app),auth:U.getAuth(app),ref:D.ref,set:D.set,onValue:D.onValue,signIn:U.signInWithEmailAndPassword,signOut:U.signOut};
+ U.onAuthStateChanged(FB.auth,u=>{USER=u;$('#lg-who').textContent=u?u.email:'';listen()});
+}catch(e){fbFail(e)}}
+$('#sync').onclick=()=>{const L=$('#dLogin');$('#lg-in').hidden=!!USER;$('#lg-out').hidden=!USER;$('#lg-err').textContent='';L.showModal()};
+$('#lg-go').onclick=async()=>{if(!FB){$('#lg-err').textContent='ยังโหลด Firebase ไม่ได้ ลองรีเฟรชหน้า';return}
+ const em=$('#lg-em').value.trim(),pw=$('#lg-pw').value;if(!em||!pw){$('#lg-err').textContent='กรอกอีเมลและรหัสผ่าน';return}
+ $('#lg-go').disabled=true;try{await FB.signIn(FB.auth,em,pw);$('#dLogin').close();toast('เข้าสู่ระบบแล้ว ข้อมูลจะบันทึกขึ้น Firebase')}
+ catch(e){$('#lg-err').textContent='เข้าสู่ระบบไม่สำเร็จ: '+(e.code||e.message)}finally{$('#lg-go').disabled=false}};
+$('#lg-pw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#lg-go').click()}};
+$('#lg-bye').onclick=async()=>{try{await FB.signOut(FB.auth)}catch(e){}$('#dLogin').close();toast('ออกจากระบบแล้ว')};
 
 /* ---------- palette ---------- */
 const PAL=[['#1f6feb','#e8f0fe'],['#f59e0b','#fff4dd'],['#16a34a','#e5f7ec'],['#8b5cf6','#f1ebfe'],['#06b6d4','#e0f7fb'],['#e11d48','#fde7ec']];
@@ -466,6 +520,23 @@ function head(){const w=ws(),T=w.tasks,done=T.filter(t=>t.status==='done').lengt
  A.sort((a,b)=>a.o-b.o||a.t.prio-b.t.prio||pd(a.t.end)-pd(b.t.end));
  $('#now').innerHTML=A.slice(0,8).map(a=>{const e=pd(a.t.end);return `<div class="dl" data-task="${esc(a.t.id)}" style="--c:${a.c}"><div class="dd"><b style="color:${a.c}">${e.getDate()}</b><small>${MOS[e.getMonth()]}</small></div><div style="min-width:0"><div class="tt">${esc(a.t.title)}</div><div class="ss" style="color:${a.c}">● ${a.l}</div></div></div>`}).join('')}
 
+const DRV=id=>'https://drive.google.com/file/d/'+id+'/view',DPV=id=>'https://drive.google.com/file/d/'+id+'/preview';
+const pvHref=p=>p.url||DRV(p.id);
+const normUrl=u=>{u=String(u||'').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return u};
+function prevLinks(t,d,i){const P=d.prev||[];return (P.map((p,j)=>`<a class="lk pv" href="${esc(pvHref(p))}" target="_blank" rel="noopener" data-stop title="${esc(p.n)}">📎 ${P.length>1?'ตัวอย่าง '+(j+1):'ตัวอย่างปีก่อน'} ↗</a>`).join(''))+`<button class="lk add" data-inl="${esc(t.id)}:${i}:prev" title="เพิ่มลิงก์ไฟล์ปีก่อน">${P.length?'+':'+ ใส่ลิงก์ปีก่อน'}</button>`}
+function curLink(t,d,i){return d.url?`<a class="lk cur" href="${esc(d.url)}" target="_blank" rel="noopener" data-stop>✓ เอกสารปีนี้ ↗</a><button class="lk ed" data-inl="${esc(t.id)}:${i}:cur" title="เปลี่ยนลิงก์">✎</button>`:`<button class="lk need" data-inl="${esc(t.id)}:${i}:cur">+ ใส่ลิงก์ปีนี้ (ปิดจ็อบ)</button>`}
+const closeCnt=t=>{const D=t.docs||[];return[D.filter(d=>d.url).length,D.length]};
+function docTable(t){const D=t.docs||[],[ok,n]=closeCnt(t),full=n&&ok===n;
+ return `<div class="dtab"><div class="dth"><span>เอกสาร</span><span>ตัวอย่างปีก่อน (2568–69)</span><span>เอกสารปีนี้ 2570 · ใช้ปิดจ็อบ</span></div>${D.map((d,i)=>`<div class="dtr"><div class="c1">${docBtn(t,d,i)}</div><div class="c2"><em>ปีก่อน</em>${prevLinks(t,d,i)}</div><div class="c3"><em>ปีนี้</em>${curLink(t,d,i)}</div></div>`).join('')}<div class="dtf"><button class="doc add" data-adddoc="${esc(t.id)}">+ เอกสาร</button><span class="close ${full?'ok':''}">${full?'✓ เอกสารปิดจ็อบครบ':'ปิดจ็อบ: ลิงก์ปีนี้'} ${ok}/${n}</span></div></div>`}
+function inlOpen(key,btn){const[tid,i,kind]=key.split(':'),t=ws().tasks.find(x=>x.id===tid),d=t&&t.docs[+i];if(!d)return;const cell=btn.parentElement;
+ cell.innerHTML=`<em>${kind==='cur'?'ปีนี้':'ปีก่อน'}</em><span class="inl"><input placeholder="${kind==='cur'?'วางลิงก์เอกสารปีนี้ (Google Drive / ไฟล์ที่ออกแล้ว)':'วางลิงก์ไฟล์ตัวอย่างปีก่อน'}"><button class="btn sm" data-inlsave="${esc(key)}">บันทึก</button><button class="btn ghost sm" data-inlx>ยกเลิก</button></span>`;
+ const inp=cell.querySelector('input');if(kind==='cur')inp.value=d.url||'';inp.focus();
+ inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inlSave(key,inp.value)}if(e.key==='Escape')render()}}
+function inlSave(key,v){const[tid,i,kind]=key.split(':'),t=ws().tasks.find(x=>x.id===tid),d=t&&t.docs[+i];if(!d)return;v=normUrl(v);
+ if(kind==='cur'){d.url=v;if(v&&d.st!=='done')d.st='done';if(!v&&d.st==='done')d.st='draft';
+  const[ok,n]=closeCnt(t);render();save(v?(ok===n&&t.status!=='done'?'ลิงก์ครบแล้ว เปลี่ยนสถานะขั้นนี้เป็น "เสร็จ" ได้':'บันทึกลิงก์ปีนี้แล้ว'):'ลบลิงก์ปีนี้แล้ว');return}
+ if(!v){render();return}const m=v.match(/\/d\/([-\w]{20,})|[?&]id=([-\w]{20,})/);
+ d.prev=[...(d.prev||[]),m?{id:m[1]||m[2],n:'ตัวอย่างที่เพิ่มเอง',w:''}:{url:v,n:'ตัวอย่างที่เพิ่มเอง',w:''}];render();save('เพิ่มตัวอย่างปีก่อนแล้ว')}
 /* ---------- steps ---------- */
 function docBtn(t,d,i){const c=KINDS[d.k]||'#64748b',pv=(d.prev||[]).length;return `<button class="doc" data-doc="${esc(t.id)}:${i}" title="${esc(d.n)}" style="--c:${c}"><span class="fi">${esc((d.k||'').slice(0,3))}</span><span class="dn">${esc(d.n)}</span>${pv?`<span class="pv">ปีก่อน ${pv}</span>`:''}<span class="ds ${d.st}" title="${DST[d.st]}"></span></button>`}
 function steps(){const w=ws(),N=numOf(w);
@@ -477,13 +548,13 @@ function steps(){const w=ws(),N=numOf(w);
    <div class="smeta"><span class="dch">📅 ${th(t.start)} → ${th(t.end)}</span><span class="dch">👤 ${esc(t.owner||'-')}</span><span style="display:flex;align-items:center;gap:6px">${pctOf(t)}%<span class="prog" style="width:70px;--c:${late(t)?'#e11d48':c}"><i style="width:${pctOf(t)}%"></i></span></span></div></div>
    <div class="sctl">${pill(t)}<select data-st="${esc(t.id)}" aria-label="สถานะ">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${k===t.status?'selected':''}>${v}</option>`).join('')}</select></div></div>
    ${t.note?`<div class="snote">⚠ ${esc(t.note)}</div>`:''}
-   <div class="docs">${(t.docs||[]).map((d,i)=>docBtn(t,d,i)).join('')}<button class="doc add" data-adddoc="${esc(t.id)}">+ เอกสาร</button></div>
+   ${docTable(t)}
   </div></div>`).join('')||'<p class="note">ยังไม่มีขั้นตอน</p>')+'</div></div>'}).join('')}
 
 /* ---------- flow ---------- */
 function autoFlow(w){return [{t:'start',x:'เริ่ม'},...ordered(w).map(t=>({t:'step',id:t.id})),{t:'end',x:'จบ'}]}
 function fnode(n,w,N){const t=n.id&&w.tasks.find(x=>x.id===n.id);
- if(n.t==='step'&&t){const D=t.docs||[];return `<div class="fn f-step ${cls(t)}" data-task="${esc(t.id)}"><span class="no">${String(N[t.id]).padStart(2,'0')}</span>${esc(n.x||t.title)}<div class="fx"><span>${esc(t.owner||'')}</span><span>${th(t.start)} → ${th(t.end)}</span></div>${D.length?`<div class="fx"><span>📄 ${D.filter(d=>d.st==='done').length}/${D.length} เอกสาร</span><span>${ST[t.status]}${late(t)?' · เลยกำหนด':''}</span></div>`:''}</div>`}
+ if(n.t==='step'&&t){const D=t.docs||[];return `<div class="fn f-step ${cls(t)}" data-task="${esc(t.id)}"><span class="no">${String(N[t.id]).padStart(2,'0')}</span>${esc(n.x||t.title)}<div class="fx"><span>${esc(t.owner||'')}</span><span>${th(t.start)} → ${th(t.end)}</span></div>${D.length?`<div class="fx"><span>📎 ปีก่อน ${D.filter(d=>(d.prev||[]).length).length}/${D.length} · 🔗 ปีนี้ ${D.filter(d=>d.url).length}/${D.length}</span><span>${ST[t.status]}${late(t)?' · เลยกำหนด':''}</span></div>`:''}</div>`}
  if(n.t==='step')return `<div class="fn f-note">${esc(n.x||'(ขั้นตอนถูกลบ)')}</div>`;
  if(n.t==='dec')return `<div class="fn f-dec">◆ ${esc(n.x)}</div>`;
  if(n.t==='note')return `<div class="fn f-note">${esc(n.x)}</div>`;
@@ -517,7 +588,7 @@ function board(){const w=ws(),N=numOf(w),tot=w.tasks.length||1;
   <div class="km"><span class="tag" style="--c:${late(t)?'#e11d48':'#16a34a'};--t:${late(t)?'#fde7ec':'#e5f7ec'}">📅 ${th(t.end)}</span></div>
   ${k==='doing'||pr>0&&pr<100?`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--mute)"><span>Progress</span><b style="color:#d97706">${pr}%</b></div><div class="prog" style="--c:#f59e0b"><i style="width:${pr}%"></i></div></div>`:''}
   ${D.length?`<div class="dl2">${D.slice(0,3).map(d=>`<span class="${d.st==='done'?'ok':''}">${esc(d.n.length>34?d.n.slice(0,34)+'…':d.n)}</span>`).join('')}</div>`:''}
-  <div class="kf"><span class="av" style="background:${pc}">${esc(ini(t.owner))}</span><span>${N[t.id].toString().padStart(2,'0')} · 📄 ${D.filter(d=>d.st==='done').length}/${D.length}</span></div></div>`}).join('')}</div>`}).join('')}
+  <div class="kf"><span class="av" style="background:${pc}">${esc(ini(t.owner))}</span><span>${N[t.id].toString().padStart(2,'0')} · 📄 ${D.filter(d=>d.st==='done').length}/${D.length} · 🔗 ปีนี้ ${D.filter(d=>d.url).length}/${D.length} · 📎 ปีก่อน ${D.filter(d=>(d.prev||[]).length).length}</span></div></div>`}).join('')}</div>`}).join('')}
 let drag=null;
 document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-drag]');if(c){drag=c.dataset.drag;e.dataTransfer.effectAllowed='move'}});
 document.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&drag){e.preventDefault();$$('.col').forEach(x=>x.classList.toggle('over',x===c))}});
@@ -530,8 +601,8 @@ function docsView(){const w=ws(),N=numOf(w),all=ordered(w).flatMap(t=>(t.docs||[
  const cnt={};all.forEach(x=>cnt[x.d.k]=(cnt[x.d.k]||0)+1);
  const L=DK?all.filter(x=>x.d.k===DK):all;
  $('#v-docs').innerHTML=`<div class="dkinds"><div class="dk" data-dk="" aria-pressed="${!DK}" style="--c:#0f1b2d"><div class="fi" style="background:#334155"></div><b>${all.length}</b><span>ทั้งหมด</span></div>${Object.entries(cnt).map(([k,n])=>`<div class="dk" data-dk="${esc(k)}" aria-pressed="${DK===k}" style="--c:${KINDS[k]||'#64748b'}"><div class="fi"></div><b>${n}</b><span>${esc(k)}</span></div>`).join('')}</div>
- <div class="panel" style="overflow-x:auto"><div class="ph"><div><h3>ทะเบียนเอกสาร</h3><small>เอกสารปีนี้ทุกขั้นตอน พร้อมตัวอย่างจากปีก่อน · กดแถวเพื่อเปิด</small></div></div><table><thead><tr><th>เอกสาร</th><th>ประเภท</th><th>ขั้นตอน</th><th>กำหนด</th><th>สถานะ</th><th>ตัวอย่างปีก่อน</th><th>ไฟล์ปีนี้</th></tr></thead><tbody>
- ${L.map(({t,d,i})=>{const c=KINDS[d.k]||'#64748b';return `<tr class="click" data-doc="${esc(t.id)}:${i}"><td><b style="font-weight:600">${esc(d.n)}</b></td><td><span class="tag" style="--c:${c};--t:${c}1a">${esc(d.k)}</span></td><td class="note" style="font-size:12.5px">${String(N[t.id]).padStart(2,'0')} · ${esc(t.title.length>38?t.title.slice(0,38)+'…':t.title)}</td><td class="mono" style="white-space:nowrap;font-size:12px">${th(t.end)}</td><td><span class="pill d-${d.st}">${DST[d.st]}</span></td><td>${(d.prev||[]).length?`<span class="tag" style="--c:#8b5cf6;--t:#f1ebfe">${d.prev.length} ไฟล์</span>`:'<span class="note">-</span>'}</td><td>${d.url?`<a href="${esc(d.url)}" target="_blank" rel="noopener" data-stop>เปิด ↗</a>`:'<span class="note">-</span>'}</td></tr>`}).join('')}</tbody></table></div>`}
+ <div class="panel" style="overflow-x:auto"><div class="ph"><div><h3>ทะเบียนเอกสาร</h3><small>เอกสารปีนี้ทุกขั้นตอน พร้อมตัวอย่างจากปีก่อน · กดแถวเพื่อเปิด</small></div></div><table><thead><tr><th>เอกสาร</th><th>ประเภท</th><th>ขั้นตอน</th><th>กำหนด</th><th>สถานะ</th><th>ตัวอย่างปีก่อน</th><th>เอกสารปีนี้ (ปิดจ็อบ)</th></tr></thead><tbody>
+ ${L.map(({t,d,i})=>{const c=KINDS[d.k]||'#64748b';return `<tr class="click" data-doc="${esc(t.id)}:${i}"><td><b style="font-weight:600">${esc(d.n)}</b></td><td><span class="tag" style="--c:${c};--t:${c}1a">${esc(d.k)}</span></td><td class="note" style="font-size:12.5px">${String(N[t.id]).padStart(2,'0')} · ${esc(t.title.length>38?t.title.slice(0,38)+'…':t.title)}</td><td class="mono" style="white-space:nowrap;font-size:12px">${th(t.end)}</td><td><span class="pill d-${d.st}">${DST[d.st]}</span></td><td><div class="c2">${prevLinks(t,d,i)}</div></td><td><div class="c3">${curLink(t,d,i)}</div></td></tr>`}).join('')}</tbody></table></div>`}
 
 /* ---------- overview ---------- */
 function ov(){const w=ws(),N=numOf(w);
@@ -587,12 +658,12 @@ const TPL=[
  {m:'บันทึกเริ่มโครงการ 1 ฝ่าย 1 นวัตกรรม',f:({memo,yr})=>memo('ผู้อำนวยการฝ่าย / ผู้จัดการสำนักงานประปาสาขา ทุกหน่วยงาน','การดำเนินโครงการ 1 ฝ่าย 1 นวัตกรรม ปีงบประมาณ '+yr,`1. เรื่องเดิม\n   แผนปฏิบัติการด้านการจัดการนวัตกรรม ปี ${yr} โครงการ Innovation in Process (IMO1-T1.2-P2) กำหนดให้ทุกฝ่ายมีผลงานนวัตกรรมอย่างน้อยฝ่ายละ 1 ผลงาน และได้กำหนดเป็น KPI ระดับฝ่ายแล้ว\n\n2. กำหนดการ (รายละเอียดตามเอกสารแนบ 1)\n   - ส่ง Proposal ผ่าน Innovation Hub ภายใน 29 ม.ค. ${yr}\n   - ส่งผลงานฉบับสมบูรณ์พร้อมหลักฐานมูลค่าเพิ่ม ภายใน 25 พ.ค. ${yr}\n   - ผชว. พิจารณาแนวทางนำไปใช้จริง ภายใน 31 พ.ค. ${yr}\n   - คณะกรรมการระดับสายงานคัดเลือกอันดับ 1–3 ภายใน 7 มิ.ย. ${yr}\n   - รอง ผวก./ผชช.10 คัดเลือกเข้าประกวด ≥ 2 ผลงาน/สายงาน ภายใน 11 มิ.ย. ${yr}\n\n3. ข้อพิจารณา\n   ขอให้หน่วยงานมอบหมายผู้ประสานงาน และส่งผลงานตามกำหนด ผลงานฉบับสมบูรณ์ต้องแสดงตัวเลขเพิ่มรายได้หรือลดค่าใช้จ่าย`)},
  {m:'เอกสารแนบ 1',f:({yr})=>`เอกสารแนบ 1 กำหนดการดำเนินโครงการ 1 ฝ่าย 1 นวัตกรรม ปีงบประมาณ ${yr}\n\n| ลำดับ | กิจกรรม | ผู้รับผิดชอบ | กำหนด |\n|---|---|---|---|\n| 1 | ส่ง Proposal ผ่าน Innovation Hub | ผอ.ฝ่าย/ผจก.สาขา | 29 ม.ค. ${yr.slice(2)} |\n| 2 | ส่งผลงานฉบับสมบูรณ์ | ผอ.ฝ่าย/ผจก.สาขา | 25 พ.ค. ${yr.slice(2)} |\n| 3 | พิจารณาแนวทางนำไปใช้จริง | ผชว. | 31 พ.ค. ${yr.slice(2)} |\n| 4 | คัดเลือกอันดับ 1–3 ระดับสายงาน | คณะกรรมการสายงาน | 7 มิ.ย. ${yr.slice(2)} |\n| 5 | คัดเลือกเข้าประกวด ≥2/สายงาน | รอง ผวก./ผชช.10 | 11 มิ.ย. ${yr.slice(2)} |`},
 ];
-const DRV=id=>'https://drive.google.com/file/d/'+id+'/view',DPV=id=>'https://drive.google.com/file/d/'+id+'/preview';
+
 let PVOPEN=null;
 const ADDPREV='<div style="display:flex;gap:6px;margin-top:8px"><input id="dd-addprev" placeholder="เพิ่มลิงก์ไฟล์ปีก่อน (Google Drive)" style="flex:1;border:1px solid var(--line);border-radius:9px;padding:6px 10px"><button class="btn ghost sm" id="dd-addprevb">เพิ่ม</button></div>';
 function prevList(){const P=ED.prev||[];$('#dd-pc').textContent=P.length?'('+P.length+')':'';
  if(!P.length){$('#dd-prev').innerHTML='<div class="dctx">ยังไม่มีไฟล์ตัวอย่างจากปีก่อนที่ตรงกับเอกสารนี้ ใช้แท็บ "โครงร่างให้พิมพ์" แทนได้ หรือวางลิงก์ไฟล์ปีก่อนด้านล่าง'+ADDPREV+'</div>';return}
- $('#dd-prev').innerHTML='<div class="prevlist">'+P.map((p,i)=>`<div class="pv"><span class="fi">PDF</span><div class="nm">${esc(p.n)}<small>ปีงบ 2568–2569 · Google Drive</small>${p.w?`<span class="why">ใช้ดูเรื่อง: ${esc(p.w)}</span>`:''}</div><button class="btn ghost sm" data-pvopen="${i}">${PVOPEN===i?'ซ่อน':'ดูในหน้านี้'}</button><a class="btn sm" href="${DRV(p.id)}" target="_blank" rel="noopener">เปิดใน Drive ↗</a></div>${PVOPEN===i?`<iframe class="pvframe" src="${DPV(p.id)}" loading="lazy"></iframe><div class="note">ถ้าตัวอย่างไม่ขึ้น ให้ลงชื่อเข้า Google ด้วยบัญชีเจ้าของไฟล์ หรือกด "เปิดใน Drive"</div>`:''}`).join('')+'</div>'+ADDPREV}
+ $('#dd-prev').innerHTML='<div class="prevlist">'+P.map((p,i)=>`<div class="pv"><span class="fi">PDF</span><div class="nm">${esc(p.n)}<small>ปีงบ 2568–2569 · Google Drive</small>${p.w?`<span class="why">ใช้ดูเรื่อง: ${esc(p.w)}</span>`:''}</div><button class="btn ghost sm" data-pvopen="${i}">${PVOPEN===i?'ซ่อน':'ดูในหน้านี้'}</button><a class="btn sm" href="${esc(pvHref(p))}" target="_blank" rel="noopener">เปิดใน Drive ↗</a></div>${PVOPEN===i&&p.id?`<iframe class="pvframe" src="${DPV(p.id)}" loading="lazy"></iframe><div class="note">ถ้าตัวอย่างไม่ขึ้น ให้ลงชื่อเข้า Google ด้วยบัญชีเจ้าของไฟล์ หรือกด "เปิดใน Drive"</div>`:''}`).join('')+'</div>'+ADDPREV}
 function ddTab(t){$$('#dd-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.dt===t));$('#dd-prev').hidden=t!=='prev';$('#dd-tpl').hidden=t!=='tpl'}
 function openDoc(key){const[tid,i]=key.split(':');const w=ws();EDT=w.tasks.find(t=>t.id===tid);if(!EDT)return;ED=EDT.docs[+i];EDIT=false;PVOPEN=null;const N=numOf(w),c=KINDS[ED.k]||'#64748b';
  $('#dd-kind').textContent=ED.k;$('#dd-kind').style.cssText=`color:${c};background:${c}1a`;$('#dd-name').textContent=ED.n;
@@ -604,7 +675,7 @@ function paper(){const p=$('#dd-paper'),tx=exampleFor(ED,EDT,ws());p.classList.t
 $('#dd-url').oninput=()=>{const u=$('#dd-url').value.trim(),o=$('#dd-open');o.style.visibility=u?'visible':'hidden';o.href=u||'#'};
 $('#dd-tabs').onclick=e=>{const b=e.target.closest('[data-dt]');if(b)ddTab(b.dataset.dt)};
 $('#dd-prev').addEventListener('click',e=>{const b=e.target.closest('[data-pvopen]');if(b){const i=+b.dataset.pvopen;PVOPEN=PVOPEN===i?null:i;prevList();return}
- if(e.target.id==='dd-addprevb'){const v=$('#dd-addprev').value.trim(),m=v.match(/[-\w]{25,}/);if(!m){toast('วางลิงก์ Google Drive ของไฟล์');return}ED.prev=[...(ED.prev||[]),{id:m[0],n:'ไฟล์ตัวอย่างที่เพิ่มเอง',w:''}];prevList();toast('เพิ่มแล้ว กดบันทึกเพื่อเก็บ')}});
+ if(e.target.id==='dd-addprevb'){const v=normUrl($('#dd-addprev').value),m=v.match(/\/d\/([-\w]{20,})|[?&]id=([-\w]{20,})/);if(!v){toast('วางลิงก์ไฟล์ก่อน');return}ED.prev=[...(ED.prev||[]),m?{id:m[1]||m[2],n:'ไฟล์ตัวอย่างที่เพิ่มเอง',w:''}:{url:v,n:'ไฟล์ตัวอย่างที่เพิ่มเอง',w:''}];prevList();toast('เพิ่มแล้ว กดบันทึกเพื่อเก็บ')}});
 $('#dd-edit').onclick=()=>{if(EDIT){ED._tmp=$('#dd-ex').value}EDIT=!EDIT;if(!EDIT&&ED._tmp!=null){ED.ex=ED._tmp;delete ED._tmp}paper()};
 $('#dd-copy').onclick=async()=>{const tx=EDIT?$('#dd-ex').value:exampleFor(ED,EDT,ws());try{await navigator.clipboard.writeText(tx);toast('คัดลอกแล้ว')}catch(e){toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง')}};
 $('#dd-save').onclick=()=>{if(EDIT)ED.ex=$('#dd-ex').value;delete ED._tmp;ED.st=$('#dd-st').value;let u=$('#dd-url').value.trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;ED.url=u;$('#dDoc').close();render();save('บันทึกเอกสารแล้ว')};
@@ -628,6 +699,10 @@ $('#fWs').onsubmit=e=>{e.preventDefault();const lines=id=>$(id).value.split('\n'
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-close]');if(c){c.closest('dialog').close();return}
  if(e.target.closest('[data-stop]'))return;
+ const il=e.target.closest('[data-inl]');if(il){e.preventDefault();e.stopPropagation();inlOpen(il.dataset.inl,il);return}
+ const is=e.target.closest('[data-inlsave]');if(is){e.preventDefault();inlSave(is.dataset.inlsave,is.parentElement.querySelector('input').value);return}
+ if(e.target.closest('[data-inlx]')){e.preventDefault();render();return}
+ if(e.target.closest('.inl'))return;
  const d=e.target.closest('[data-doc]');if(d){e.preventDefault();openDoc(d.dataset.doc);return}
  const ad=e.target.closest('[data-adddoc]');if(ad){openTask(ad.dataset.adddoc);setTimeout(()=>$('#f-adddoc').click(),30);return}
  const t=e.target.closest('[data-task]');if(t){openTask(t.dataset.task);return}
@@ -640,7 +715,7 @@ $('#btnAddTask').onclick=()=>openTask(null);$('#btnEditWs').onclick=()=>openWs(t
 $('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='enabler-im-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
 $('#btnImport').onclick=()=>$('#fileImport').click();
 $('#fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const R=JSON.parse(await f.text());if(!R.ws)throw 0;S=migrate(R);render();save('นำเข้าข้อมูลแล้ว')}catch(x){toast('ไฟล์ไม่ถูกต้อง')}e.target.value=''};
-render();setSync('busy','กำลังเชื่อม Firebase…');pull();
+render();setSync('busy','กำลังเชื่อม Firebase…');fbInit();
 </script>
 </body>
 </html>
