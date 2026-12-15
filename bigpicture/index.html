@@ -128,7 +128,6 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
     </div>
   </div>
   <div class="cards" id="cards"></div>
-  <div class="upnext" id="now" hidden></div>
 </section>
 
 <style>
@@ -157,13 +156,13 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
 </style>
 <div class="wsrow">
   <div class="seg" role="tablist" aria-label="รูปแบบการแสดงผล" id="tabs">
-    <button class="wstab" role="tab" type="button" data-v="timeline" aria-selected="true">แบบ 1 · เส้นเวลาแนวนอน<small>ตามภาพร่างของผู้บริหาร</small></button>
-    <button class="wstab" role="tab" type="button" data-v="quarters" aria-selected="false">แบบ 2 · แกนเดือนแบ่งไตรมาส<small>แนวเดียวกับที่หน่วยงานอื่นทำ</small></button>
+    <button class="wstab" role="tab" type="button" data-v="quarters" aria-selected="true">แบบ 1 · แกนเดือนแบ่งไตรมาส<small>แนวเดียวกับที่หน่วยงานอื่นทำ</small></button>
+    <button class="wstab" role="tab" type="button" data-v="timeline" aria-selected="false">แบบ 2 · เส้นเวลาแนวนอน<small>ตามภาพร่างของผู้บริหาร</small></button>
     <button class="wstab" role="tab" type="button" data-v="board" aria-selected="false">แบบ 3 · กระดานรายเดือน<small>อ่านเป็นรายการทีละเดือน</small></button>
   </div>
   <div class="flt">
     <label class="chk" for="f-star-only"><input type="checkbox" id="f-star-only">เฉพาะกิจกรรมเด่น ★</label>
-    <select id="f-st" aria-label="กรองตามสถานะ"><option value="all">ทุกสถานะ</option><option value="plan">ตามแผน</option><option value="doing">กำลังทำ</option><option value="done">เสร็จแล้ว</option><option value="late">เลยกำหนด</option></select>
+    <select id="f-st" aria-label="กรองตามสถานะ"><option value="all">ทุกสถานะ</option><option value="doing">กำลังดำเนินการ</option><option value="done">เสร็จแล้ว</option><option value="late">เลยกำหนด</option></select>
   </div>
 </div>
 <div class="demo" id="skip" role="status" hidden></div>
@@ -286,8 +285,8 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
 @media (max-width:640px){.v3{grid-template-columns:1fr}.ag .r{grid-template-columns:1fr}.content{padding:14px 14px 36px}.top{padding:10px 14px}.flt{margin-left:0}}
 </style>
 <section class="panel">
-  <div class="ph"><div><h3 id="v-title">แบบ 1 · เส้นเวลาแนวนอน</h3><small id="v-sub"></small></div>
-    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-plan"></i>ตามแผน</span><span><i class="k-doing"></i>กำลังทำ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
+  <div class="ph"><div><h3 id="v-title">แบบ 1 · แกนเดือนแบ่งไตรมาส</h3><small id="v-sub"></small></div>
+    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
   </div>
   <div class="vwrap" id="view"></div>
 </section>
@@ -325,7 +324,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 @media (max-width:520px){.fg{grid-template-columns:1fr}}
 </style>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.0 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.1 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-exp">สำรองข้อมูล (JSON)</button>
@@ -334,6 +333,54 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
   </div>
 </footer>
 </main>
+
+<style>
+/* รุ่น 2.1: ตัวอักษรใหญ่ขึ้น แถบสีแยกกอง แถบเดือนเข้ม */
+body{font-size:15px}
+.content{max-width:1800px}
+.top h1{font-size:19px}.crumb{font-size:12.5px}.sync{font-size:13px}.fychip{font-size:12.5px}.btn{font-size:15px}.btn.sm{font-size:13.5px}
+.hero h2{font-size:clamp(24px,2.4vw,30px)}.plan{font-size:14.5px}.cmp-l{font-size:13.5px}.cmp-v{font-size:13px}
+.card .lab{font-size:14.5px}.card .num{font-size:30px}.card .num small{font-size:14px}.card .tg{font-size:12.5px}.mix{font-size:12.5px}
+.m-late i,.seg3 i.m-late{background:var(--red)}
+.wstab{font-size:15px}.wstab small{font-size:12px}.chk,.flt select{font-size:14.5px}
+.keys{font-size:13px}.ph h3{font-size:17px}.ph small{font-size:13.5px}
+.pill{font-size:12px}.late-t{font-size:12px}.foot{font-size:13px}.ver{font-size:12px}
+.dlg h2{font-size:20px}.fld label,.fld .lbl{font-size:12.5px}
+/* แบบ 1 แกนเดือนแบ่งไตรมาส */
+.v2{--lab:200px;min-width:1560px;padding:12px 14px 36px}
+.qs div{margin:0 4px;padding:8px 12px 8px 14px;font-size:13.5px;background:#f3f6fa;border:1px solid var(--line2);border-radius:10px}
+.qn{font-size:12px}
+.lane{margin:8px 0;border-radius:14px;background:color-mix(in srgb,var(--t) 42%,#fff);border:1px solid color-mix(in srgb,var(--c) 20%,#fff)}
+.lane+.lane{border-top:1px solid color-mix(in srgb,var(--c) 20%,#fff)}
+.lb{margin:7px 8px 7px 7px;padding:11px 10px 11px 17px;border-color:color-mix(in srgb,var(--c) 22%,#fff);box-shadow:inset 7px 0 0 var(--c),var(--sh1)}
+.lb b{font-size:15px;font-weight:700;color:color-mix(in srgb,var(--c) 62%,var(--ink))}
+.lb small{font-size:12px}.mini{font-size:13px}
+.tk{position:relative;row-gap:6px;padding:11px 0;min-height:92px;
+ background-image:linear-gradient(to right,color-mix(in srgb,var(--c) 30%,#fff) 1.5px,transparent 1.5px),linear-gradient(to right,color-mix(in srgb,var(--c) 13%,#fff) 1px,transparent 1px);background-size:25% 100%,calc(100%/12) 100%}
+.nowl{position:absolute;top:0;bottom:0;width:0;border-left:2px solid color-mix(in srgb,var(--blue) 75%,#fff);z-index:0;pointer-events:none}
+.chip{z-index:1;font-size:14px;line-height:1.4;padding:7px 10px}
+.chip.s-doing{padding-left:13px}.chip.s-done{padding-right:22px}
+.ch-d{font-size:12px}.lane-e{font-size:13.5px;color:var(--mute)}
+.spine{margin:10px 0}
+.spine .sl{font-size:12.5px;color:var(--mute);letter-spacing:.04em}
+.ms{background:var(--ink);border-radius:13px;padding:5px 0;box-shadow:0 8px 18px -10px rgba(15,27,45,.6)}
+.ms::before{display:none}
+.mo{background:transparent;font-size:15.5px;font-weight:600;letter-spacing:.01em;border-radius:9px;margin:0 5px;padding:8px 2px}
+.mo:hover{background:rgba(255,255,255,.12)}
+.mo:nth-child(3n+1):not(:first-child)::before{content:"";position:absolute;left:-6px;top:5px;bottom:5px;border-left:1px solid rgba(255,255,255,.3)}
+.mo.now{background:linear-gradient(180deg,#3b82f6,#1f6feb);box-shadow:0 0 0 3px rgba(255,255,255,.22)}
+.mo[aria-pressed=true]:not(.now){background:rgba(255,255,255,.18);box-shadow:none}
+.nl{top:44px;border-left-color:color-mix(in srgb,var(--blue) 75%,#fff)}
+.nl span{font-size:12px;padding:3px 10px}
+/* แบบ 2 เส้นเวลา */
+.v1{min-width:1500px}.c1{padding:9px 11px 9px 13px}.c1 .when{font-size:12px}.c1 b{font-size:14.5px}.c1 .by{font-size:12.5px}
+.mp{font-size:15px;padding:5px 14px}.mp small{font-size:12px}
+/* แบบ 3 กระดาน และงานประจำเดือน */
+.qh{font-size:12.5px}.mc-h b{font-size:19px}.mc-h small,.mc-h .cnt,.mc-h .tg{font-size:12px}
+.r b{font-size:14.5px}.r small{font-size:12.5px}.r .n{font-size:12.5px}
+.ag .r{grid-template-columns:190px minmax(0,1fr) auto}.ag .r .n{font-size:13.5px}
+</style>
+
 
 <dialog id="dlg" aria-labelledby="dlg-t">
   <form class="dlg" id="frm" novalidate>
@@ -348,7 +395,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
       <div class="fld"><label for="f-type">ประเภท</label>
         <select id="f-type"><option value="meet">ประชุม</option><option value="due">กำหนดส่ง / หมุดหมาย</option><option value="event">กิจกรรม</option><option value="work">งานต่อเนื่อง</option></select></div>
       <div class="fld"><label for="f-status">สถานะ</label>
-        <select id="f-status"><option value="plan">ตามแผน (ยังไม่เริ่ม)</option><option value="doing">กำลังทำ</option><option value="done">เสร็จแล้ว</option></select></div>
+        <select id="f-status"><option value="doing">กำลังดำเนินการ</option><option value="done">เสร็จแล้ว</option></select></div>
       <div class="fld full"><label class="chk" for="f-star"><input type="checkbox" id="f-star">กิจกรรมเด่น ★ (อยากให้ผู้บริหารเห็นก่อน)</label></div>
       <div class="fld full"><label for="f-note">หมายเหตุสำหรับผู้บริหาร</label><textarea id="f-note" maxlength="400" placeholder="เช่น เลขที่หนังสือ ผู้รับผิดชอบ สิ่งที่รออยู่"></textarea></div>
     </div>
@@ -395,9 +442,9 @@ var MONF=['ตุลาคม','พฤศจิกายน','ธันวาค
 var DIVS=[{id:'std',name:'กองมาตรฐานวิชาชีพประปา'},{id:'intl',name:'กองความร่วมมือระหว่างประเทศ'},{id:'inno',name:'กองนวัตกรรมและพัฒนา'},{id:'km',name:'กองบริหารจัดการองค์ความรู้'}];
 var DIVMAP={};DIVS.forEach(function(d){DIVMAP[d.id]=d;d.short=d.name.replace(/^กอง/,'');});
 var TYPES={meet:'ประชุม',due:'กำหนดส่ง',event:'กิจกรรม',work:'งานต่อเนื่อง'};
-var STAT={plan:'ตามแผน',doing:'กำลังทำ',done:'เสร็จแล้ว',late:'เลยกำหนด'};
-var VIEWS={timeline:['แบบ 1 · เส้นเวลาแนวนอน','เดือนเรียงบนเส้นเดียว งานของแต่ละเดือนสลับอยู่บนและล่างเส้น สีบอกกอง'],
-  quarters:['แบบ 2 · แกนเดือนแบ่งไตรมาส','แกนเดือนอยู่กลาง แบ่งพื้นเป็น 4 ไตรมาส กองละแถว เห็นช่วงเวลาของงานต่อเนื่อง'],
+var STAT={plan:'กำลังดำเนินการ',doing:'กำลังดำเนินการ',done:'เสร็จแล้ว',late:'เลยกำหนด'};
+var VIEWS={timeline:['แบบ 2 · เส้นเวลาแนวนอน','เดือนเรียงบนเส้นเดียว งานของแต่ละเดือนสลับอยู่บนและล่างเส้น สีบอกกอง'],
+  quarters:['แบบ 1 · แกนเดือนแบ่งไตรมาส','แกนเดือนอยู่กลาง กองละแถบสี เห็นช่วงเวลาของงานต่อเนื่อง'],
   board:['แบบ 3 · กระดานรายเดือน','การ์ดเดือนละใบ เรียงตามไตรมาส อ่านเป็นรายการลำดับ 1 2 3 ของแต่ละเดือน']};
 /* รายการตัวอย่าง: แสดงเฉพาะกองที่ยังไม่มีข้อมูลจริง ไม่ถูกบันทึก */
 var SAMPLE_SRC=[
@@ -420,7 +467,7 @@ function h(tag,attrs){var e=document.createElement(tag),k;if(attrs)for(k in attr
 var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var nowIdx=(now.getFullYear()-Y0)*12+now.getMonth()-9,inFY=nowIdx>=0&&nowIdx<=11;
 var nowFrac=inFY?(nowIdx+(now.getDate()-0.5)/mdays(nowIdx))/12:(nowIdx<0?0:1);
-var ST={items:new Map(),loaded:false,canWrite:true,view:'timeline',divOn:{std:true,intl:true,inno:true,km:true},st:'all',starOnly:false,selMonth:inFY?nowIdx:0,samples:false,editing:null,busy:false,delArmed:false};
+var ST={items:new Map(),loaded:false,canWrite:true,view:'quarters',divOn:{std:true,intl:true,inno:true,km:true},st:'all',starOnly:false,selMonth:inFY?nowIdx:0,samples:false,editing:null,busy:false,delArmed:false};
 var store=null;
 
 function endDate(it){var d=it.de||(it.ms===it.me&&it.ds?it.ds:mdays(it.me)),c=ce(it.me);return new Date(c.y,c.m,d);}
@@ -433,7 +480,7 @@ function norm(id,d){
   var ds=int(d.ds,1,mdays(ms)),de=int(d.de,1,mdays(me));
   if(ms===me&&ds&&de&&de<=ds)de=null;
   return {id:id,div:d.div,title:String(d.title==null?'':d.title).slice(0,200)||'(ไม่มีชื่อ)',type:TYPES[d.type]?d.type:'work',ms:ms,me:me,ds:ds,de:de,
-    status:(d.status==='doing'||d.status==='done')?d.status:'plan',star:d.star===true,note:String(d.note==null?'':d.note).slice(0,500),updatedAt:typeof d.updatedAt==='string'?d.updatedAt:''};
+    status:d.status==='done'?'done':'doing',star:d.star===true,note:String(d.note==null?'':d.note).slice(0,500),updatedAt:typeof d.updatedAt==='string'?d.updatedAt:''};
 }
 function lead(it){if(it.ms!==it.me||!it.ds)return '';return it.de?it.ds+'–'+it.de:String(it.ds);}
 function when(it){
@@ -468,23 +515,14 @@ function renderHero(){
     c.addEventListener('click',function(){ST.divOn[d.id]=!ST.divOn[d.id];renderAll();});box.appendChild(c);});
   box.appendChild(h('div',{class:'card c-mute'},h('span',{class:'lab',text:inFY?'งานในเดือนนี้ ('+MON[nowIdx]+' '+yy(nowIdx)+')':'งานในเดือนนี้'}),h('span',{class:'num'},ST.loaded?String(mo):'–',h('small',{text:' รายการ'})),h('span',{class:'tg',text:'ทุกกองรวมกัน'})));
   box.appendChild(h('div',{class:'card '+(late?'c-red':'c-mute')},h('span',{class:'lab',text:'เลยกำหนดและยังไม่เสร็จ'}),h('span',{class:'num'},ST.loaded?String(late):'–',h('small',{text:' รายการ'})),h('span',{class:'tg',text:late?'ควรติดตาม':'ไม่มีงานค้าง'})));
-  /* งานถัดไป */
-  var up=[],row=$('now');ST.items.forEach(function(it){if(it.status!=='done')up.push(it);});
-  up.sort(function(a,b){return endDate(a)-endDate(b);});up=up.slice(0,6);row.textContent='';row.hidden=!up.length;
-  if(up.length)row.appendChild(h('span',{class:'upnext-l',text:'ถึงกำหนดถัดไป'}));
-  up.forEach(function(it){var e=endDate(it),days=Math.round((e-t0)/864e5),s=eff(it),hasDay=!!(it.de||(it.ms===it.me&&it.ds));
-    var b=h('button',{type:'button',class:'dl d-'+it.div+(s==='late'?' late':'')},
-      h('span',{class:'dd'},h('b',{text:hasDay?String(e.getDate()):'สิ้น'}),h('small',{text:MON[it.me]})),
-      h('span',null,h('span',{class:'tt',text:it.title}),h('span',{class:'ss',text:DIVMAP[it.div].short+' · '+(days<0?'เลยมา '+(-days)+' วัน':days===0?'ครบกำหนดวันนี้':'อีก '+days+' วัน')})));
-    b.addEventListener('click',function(){openDlg(it);});row.appendChild(b);});
 }
 
 /* ---------- องค์ประกอบรายการ ---------- */
-function tally(){var per={};DIVS.forEach(function(d){per[d.id]={n:0,done:0,doing:0,plan:0,late:0};});
-  ST.items.forEach(function(it){var p=per[it.div];p.n++;p[it.status]++;if(eff(it)==='late')p.late++;});return per;}
-function mixEl(p){var m=h('span',{class:'mix'});[['done','เสร็จ'],['doing','กำลังทำ'],['plan','ตามแผน']].forEach(function(k){m.appendChild(h('span',{class:'mx m-'+k[0]},h('i'),k[1]+' '+p[k[0]]));});
+function tally(){var per={};DIVS.forEach(function(d){per[d.id]={n:0,done:0,doing:0,late:0};});
+  ST.items.forEach(function(it){var p=per[it.div];p.n++;p[eff(it)]++;});return per;}
+function mixEl(p){var m=h('span',{class:'mix'});[['done','เสร็จแล้ว'],['doing','กำลังดำเนินการ']].forEach(function(k){m.appendChild(h('span',{class:'mx m-'+k[0]},h('i'),k[1]+' '+p[k[0]]));});
   if(p.late)m.appendChild(h('span',{class:'mx m-late',text:'เลยกำหนด '+p.late}));return m;}
-function segEl(p){var s=h('span',{class:'seg3'});['done','doing','plan'].forEach(function(k){var i=h('i',{class:'m-'+k});i.style.flexGrow=String(p[k]);s.appendChild(i);});return s;}
+function segEl(p){var s=h('span',{class:'seg3'});['done','doing','late'].forEach(function(k){var i=h('i',{class:'m-'+k});i.style.flexGrow=String(p[k]);s.appendChild(i);});return s;}
 function shortWhen(it){if(!it.ds&&!it.de)return '';
   if(it.ms===it.me)return (it.de?it.ds+'–'+it.de:it.ds)+' '+MON[it.ms];
   return (it.ds?it.ds+' ':'')+MON[it.ms]+' – '+(it.de?it.de+' ':'')+MON[it.me];}
@@ -492,7 +530,7 @@ function cardEl(it){var s=eff(it);
   var b=h('button',{type:'button',class:'it c1 s-'+it.status+' d-'+it.div+(s==='late'?' late':'')+(it.sample?' sample':''),'data-id':it.id});
   var w=h('span',{class:'when',text:when(it)});marks(w,it);b.appendChild(w);
   b.appendChild(h('b',{text:it.title}));
-  b.appendChild(h('span',{class:'by',text:DIVMAP[it.div].short+' · '+STAT[s]}));
+  b.appendChild(h('span',{class:'by',text:DIVMAP[it.div].name+' · '+STAT[s]}));
   return clickable(b,it);}
 function chipEl(it){var s=eff(it);
   var b=h('button',{type:'button',class:'it chip s-'+it.status+' d-'+it.div+(s==='late'?' late':'')+(it.sample?' sample':''),'data-id':it.id,title:when(it)+' · '+it.title+' · '+STAT[s]});
@@ -504,7 +542,7 @@ function chipEl(it){var s=eff(it);
   return clickable(b,it);}
 function rowEl(it,num,opt){var s=eff(it),o=opt||{};
   var body=h('span',null),t=h('b',{text:it.title});marks(t,it);body.appendChild(t);
-  body.appendChild(h('small',{text:(o.cont?'ต่อเนื่อง · ':'')+(o.wide?DIVMAP[it.div].name+' · '+TYPES[it.type]:when(it)+' · '+DIVMAP[it.div].short)}));
+  body.appendChild(h('small',{text:(o.cont?'ต่อเนื่อง · ':'')+(o.wide?DIVMAP[it.div].name+' · '+TYPES[it.type]:when(it)+' · '+DIVMAP[it.div].name)}));
   if(o.wide&&it.note)body.appendChild(h('small',{class:'nt',text:it.note}));
   var b=h('button',{type:'button',class:'r d-'+it.div+(o.cont?' cont':'')+(it.sample?' sample':'')},h('span',{class:'n',text:o.wide?when(it):(num?String(num):'·')}),body,h('span',{class:'pill p-'+s,text:STAT[s]}));
   return h('li',null,clickable(b,it));}
@@ -528,7 +566,6 @@ function renderV1(list){
 /* ---------- แบบ 2 ---------- */
 function renderV2(list){
   var w=h('div',{class:'v2'}),inn=h('div',{class:'v2-in'}),q,i;
-  for(q=0;q<4;q++){var p=h('div',{class:'qp'});p.style.left='calc(var(--lab) + (100% - var(--lab)) * '+(q/4)+' + 3px)';p.style.width='calc((100% - var(--lab)) / 4 - 6px)';inn.appendChild(p);}
   var qs=h('div',{class:'qs'});for(q=0;q<4;q++){var qn=list.filter(function(it){return it.ms>=q*3&&it.ms<=q*3+2;}).length;qs.appendChild(h('div',null,'ไตรมาสที่ '+(q+1)+'/'+FY,h('small',{text:MON[q*3]+'–'+MON[q*3+2]+' '+yy(q*3+2)}),h('span',{class:'qn',text:qn+' งาน'})));}
   inn.appendChild(h('div',{class:'v2-qh'},h('div'),qs));
   function lane(d,up){
@@ -537,6 +574,7 @@ function renderV2(list){
     if(real)lb.appendChild(segEl(pd));
     if(writable())lb.appendChild(addBtn('+ เพิ่ม',d.id));
     var tk=h('div',{class:'tk'});
+    if(inFY){var nw=h('i',{class:'nowl'});nw.style.left=(nowFrac*100).toFixed(2)+'%';tk.appendChild(nw);}
     if(!mine.length)tk.appendChild(h('p',{class:'lane-e',text:ST.loaded?'ยังไม่มีรายการ':''}));
     mine.forEach(function(it){tk.appendChild(chipEl(it));});
     inn.appendChild(h('div',{class:'lane d-'+d.id+(up?' up':'')},lb,tk));
@@ -615,7 +653,7 @@ function openDlg(it,presetDiv,presetMonth){
   $('dlg-t').textContent=ro?'รายละเอียดรายการ':(it?'แก้ไขรายการ':'เพิ่มรายการ');
   $('f-div').value=it?it.div:(presetDiv||'inno');$('f-title').value=it?it.title:'';
   $('f-ms').value=it?it.ms:m;$('f-me').value=it?it.me:m;$('f-ds').value=it&&it.ds?it.ds:'';$('f-de').value=it&&it.de?it.de:'';
-  $('f-type').value=it?it.type:'meet';$('f-status').value=it?it.status:'plan';$('f-star').checked=!!(it&&it.star);$('f-note').value=it?it.note:'';
+  $('f-type').value=it?it.type:'meet';$('f-status').value=it?it.status:'doing';$('f-star').checked=!!(it&&it.star);$('f-note').value=it?it.note:'';
   FIELDS.forEach(function(id){$(id).disabled=ro;});
   $('f-save').hidden=ro;$('f-del').hidden=ro||!it;$('f-del').textContent='ลบรายการ';
   var meta=$('f-meta'),d=it&&it.updatedAt?new Date(it.updatedAt):null;meta.hidden=!d||isNaN(d);
