@@ -47,6 +47,8 @@ button{cursor:pointer}
 .who i{width:9px;height:9px;border-radius:50%;background:var(--mute2);flex:none}
 .who.in i{background:var(--c,var(--blue))}
 .who b{font-weight:500;font-size:12.5px;color:var(--blue);background:var(--blue2,#e8f0fe);border-radius:7px;padding:3px 8px}
+.lg-r{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--ink2)}
+.lg-r .bad{color:var(--red)}.lg-r .sum{list-style:none;margin-left:-18px;font-weight:600;color:var(--ink)}
 .lg-alt{border:0;background:none;padding:0;color:var(--mute);font-size:12.5px;text-decoration:underline;justify-self:start}
 .sync{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:10px;color:var(--ink2);box-shadow:var(--sh1);text-align:left}
 .sync:disabled{cursor:default;opacity:1}
@@ -330,7 +332,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 @media (max-width:520px){.fg{grid-template-columns:1fr}}
 </style>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.2 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.3 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-exp">สำรองข้อมูล (JSON)</button>
@@ -427,6 +429,14 @@ body{font-size:15px}
       <div class="rowend"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn" id="lg-go">เข้าใช้งาน</button></div>
     </div>
     <div id="lg-out" hidden><p class="note">กำลังใช้งานในชื่อ <b id="lg-who"></b> <span id="lg-scope"></span></p><div class="rowend" style="margin-top:12px"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn warn" id="lg-bye">ออกจากระบบ</button></div></div>
+    <div id="lg-setup" hidden>
+      <p class="note" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">สำหรับผู้ดูแลระบบ ทำครั้งเดียว: สร้างบัญชีของผู้ใช้ทั้ง 7 ชื่อใน Firebase ด้วยรหัสผ่านที่ตั้งตรงนี้ บัญชีที่มีอยู่แล้วจะไม่ถูกแก้</p>
+      <div class="fg" style="grid-template-columns:1fr auto;align-items:end;margin-top:8px">
+        <div class="fld"><label for="lg-mk-pw">รหัสผ่านที่จะให้ผู้ใช้พิมพ์</label><input id="lg-mk-pw" type="text" inputmode="numeric" autocomplete="off" maxlength="30"></div>
+        <button type="button" class="btn ghost" id="lg-mk">สร้างบัญชีผู้ใช้ทั้ง 7 ชื่อ</button>
+      </div>
+      <ul class="lg-r" id="lg-mk-r" hidden></ul>
+    </div>
     <p class="err" id="lg-err" role="alert" hidden></p>
   </div>
 </dialog>
@@ -727,7 +737,7 @@ function artifactStore(db){
 }
 /* ข. เปิดเป็นไฟล์ HTML บน intranet หรือเว็บ: เก็บในเครื่อง และซิงก์กับ Firebase เมื่อเข้าสู่ระบบ */
 function fileStore(){
-  var L={items:{},pending:{},synced:false},FB=null,USER=null,UNSUB=null,first=true,remoteOK=false;
+  var L={items:{},pending:{},synced:false},FB=null,USER=null,UNSUB=null,first=true,remoteOK=false,SETUP=false;
   try{var raw=localStorage.getItem(LS);if(raw){var p=JSON.parse(raw);if(p&&p.items&&typeof p.items==='object')L={items:p.items,pending:p.pending||{},synced:!!p.synced};}
     else L.items=JSON.parse($('seed').textContent);}catch(e){try{L.items=JSON.parse($('seed').textContent);}catch(e2){}}
   function persist(){try{localStorage.setItem(LS,JSON.stringify(L));}catch(e){}}
@@ -759,8 +769,8 @@ function fileStore(){
     Promise.race([Promise.all(['app','database','auth','app-check'].map(function(n){return import(SDK+'firebase-'+n+'.js');})),new Promise(function(_,j){setTimeout(function(){j(new Error('timeout'));},15000);})])
     .then(function(M){var A=M[0],D=M[1],U=M[2],C=M[3],app=A.getApps().length?A.getApp():A.initializeApp(FBCFG);
       try{C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RCK),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('[AppCheck]',e.message);}
-      FB={db:D.getDatabase(app),auth:U.getAuth(app),ref:D.ref,set:D.set,update:D.update,remove:D.remove,onValue:D.onValue,signIn:U.signInWithEmailAndPassword,signOut:U.signOut};
-      U.onAuthStateChanged(FB.auth,function(u){USER=u;setWho(u);listen();});
+      FB={db:D.getDatabase(app),auth:U.getAuth(app),ref:D.ref,set:D.set,update:D.update,remove:D.remove,onValue:D.onValue,signIn:U.signInWithEmailAndPassword,signOut:U.signOut,create:U.createUserWithEmailAndPassword};
+      U.onAuthStateChanged(FB.auth,function(u){if(SETUP)return;USER=u;setWho(u);listen();});
     }).catch(fbFail);
   }
   function write(id,data){
@@ -786,7 +796,8 @@ function fileStore(){
   function lgErr(t){$('lg-err').textContent=t||'';$('lg-err').hidden=!t;}
   function lgMode(){var g=!byMail&&$('lg-id').value==='guest';$('lg-idw').hidden=byMail;$('lg-emw').hidden=!byMail;$('lg-pww').hidden=g;
     $('lg-alt').textContent=byMail?'กลับไปเลือกชื่อผู้ใช้':'ผู้ดูแลระบบ เข้าด้วยอีเมล';$('lg-go').textContent=g?'ดูอย่างเดียว':'เข้าใช้งาน';}
-  function openLogin(){$('lg-in').hidden=!!USER;$('lg-out').hidden=!USER;lgErr('');$('lg-pw').value='';lgMode();if(LD.showModal)LD.showModal();else LD.setAttribute('open','');}
+  function openLogin(){$('lg-in').hidden=!!USER;$('lg-out').hidden=!USER;lgErr('');$('lg-pw').value='';lgMode();
+    $('lg-setup').hidden=!(ST.who&&ST.who.id==='admin');$('lg-mk-r').hidden=true;$('lg-mk-r').textContent='';if(LD.showModal)LD.showModal();else LD.setAttribute('open','');}
   sy.addEventListener('click',openLogin);WB.addEventListener('click',openLogin);
   $('lg-id').addEventListener('change',function(){lgErr('');lgMode();if(!$('lg-pww').hidden)$('lg-pw').focus();});
   $('lg-alt').addEventListener('click',function(){byMail=!byMail;lgErr('');lgMode();});
@@ -798,6 +809,27 @@ function fileStore(){
     if(!em||!typed){lgErr(byMail?'กรอกอีเมลและรหัสผ่าน':'กรอกรหัสผ่าน');return;}
     $('lg-go').disabled=true;FB.signIn(FB.auth,em,pw).then(function(){$('lg-go').disabled=false;closeDlg(LD);},function(e){$('lg-go').disabled=false;var c=String(e&&(e.code||e.message)||'');
       lgErr(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?(byMail?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':'รหัสผ่านไม่ถูกต้อง หรือยังไม่ได้สร้างบัญชีของผู้ใช้นี้ใน Firebase'):/too-many-requests/.test(c)?'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่':'เข้าใช้งานไม่สำเร็จ: '+c);});
+  });
+  /* ผู้ดูแลระบบ: สร้างบัญชีของผู้ใช้ทุกชื่อในครั้งเดียว (ระหว่างสร้าง Firebase จะสลับผู้ใช้ไปมา จึงพักการฟังสถานะไว้ แล้วออกจากระบบเมื่อเสร็จ) */
+  $('lg-mk').addEventListener('click',function(){
+    if(!FB||SETUP||!ST.who||ST.who.id!=='admin')return;
+    var typed=$('lg-mk-pw').value.trim(),box=$('lg-mk-r'),list=IDS.filter(function(d){return d.id!=='guest';}),i=0,made=0,had=0,bad=0;
+    if((PW_PRE+typed).length<6||!typed){lgErr('ตั้งรหัสผ่านอย่างน้อย 3 ตัว');$('lg-mk-pw').focus();return;}
+    lgErr('');SETUP=true;$('lg-mk').disabled=true;box.textContent='';box.hidden=false;
+    function line(t,c){box.appendChild(h('li',{class:c||'',text:t}));}
+    function fin(){SETUP=false;$('lg-mk').disabled=false;USER=FB.auth.currentUser||null;setWho(USER);listen();
+      line('สร้างใหม่ '+made+' · มีอยู่แล้ว '+had+' · ไม่สำเร็จ '+bad+(made?' · ออกจากระบบผู้ดูแลแล้ว เลือกชื่อผู้ใช้ด้านบนเพื่อลองเข้าได้เลย':''),'sum');
+      $('lg-in').hidden=!!USER;$('lg-out').hidden=!USER;byMail=false;lgMode();}
+    function next(){
+      if(i>=list.length){if(made)FB.signOut(FB.auth).then(fin,fin);else fin();return;}
+      var d=list[i++];
+      FB.create(FB.auth,'bp-'+d.id+'@'+AUTH_DOM,PW_PRE+typed).then(function(){made++;line(d.name+' · สร้างแล้ว');next();},function(e){var c=String(e&&(e.code||e.message)||'');
+        if(/email-already-in-use/.test(c)){had++;line(d.name+' · มีบัญชีอยู่แล้ว ไม่ได้แก้รหัส');next();return;}
+        bad++;line(d.name+' · สร้างไม่ได้: '+c,'bad');
+        if(/operation-not-allowed|admin-restricted/.test(c)){line('Firebase ของโปรเจกต์นี้ปิดการสมัครบัญชีจากหน้าเว็บ ต้องสร้างในคอนโซล Authentication แทน','bad');bad+=list.length-i;i=list.length;}
+        next();});
+    }
+    next();
   });
   ['lg-pw','lg-em'].forEach(function(k){$(k).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('lg-go').click();}});});
   $('lg-bye').addEventListener('click',function(){var done=function(){closeDlg(LD);};FB.signOut(FB.auth).then(done,done);});
