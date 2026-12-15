@@ -43,6 +43,11 @@ button{cursor:pointer}
 .crumb{font:500 11.5px var(--mono);color:var(--mute)}
 .crumb em{font-style:normal;color:var(--blue)}
 .top .sp{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;border:1px solid var(--line);background:#fff;padding:6px 8px 6px 12px;border-radius:10px;color:var(--ink);box-shadow:var(--sh1)}
+.who i{width:9px;height:9px;border-radius:50%;background:var(--mute2);flex:none}
+.who.in i{background:var(--c,var(--blue))}
+.who b{font-weight:500;font-size:12.5px;color:var(--blue);background:var(--blue2,#e8f0fe);border-radius:7px;padding:3px 8px}
+.lg-alt{border:0;background:none;padding:0;color:var(--mute);font-size:12.5px;text-decoration:underline;justify-self:start}
 .sync{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:10px;color:var(--ink2);box-shadow:var(--sh1);text-align:left}
 .sync:disabled{cursor:default;opacity:1}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--mute2);box-shadow:0 0 0 3px rgba(148,163,184,.2);flex:none}
@@ -63,6 +68,7 @@ button{cursor:pointer}
   </div>
   <span class="sp"></span>
   <span class="fychip" id="fychip" hidden></span>
+  <button class="who" id="who" type="button" hidden><i></i><span>ผู้เยี่ยมชมทั่วไป</span><b>เปลี่ยน</b></button>
   <button class="sync busy" id="sync" type="button" disabled><i></i><span>กำลังโหลดข้อมูล…</span></button>
   <button class="btn" id="btn-add" type="button" disabled>+ เพิ่มรายการ</button>
 </header>
@@ -324,7 +330,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 @media (max-width:520px){.fg{grid-template-columns:1fr}}
 </style>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.1 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.2 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-exp">สำรองข้อมูล (JSON)</button>
@@ -409,16 +415,18 @@ body{font-size:15px}
   </form>
 </dialog>
 
-<dialog id="dLogin" aria-labelledby="lg-t" style="width:min(420px,calc(100vw - 28px))">
+<dialog id="dLogin" aria-labelledby="lg-t" style="width:min(440px,calc(100vw - 28px))">
   <div class="dlg">
-    <h2 id="lg-t">บันทึกขึ้น Firebase</h2>
-    <p class="note">ใช้บัญชีเดียวกับระบบ FRC และระบบติดตามงาน Enabler IM เมื่อเข้าสู่ระบบแล้ว ทุกกองจะเห็นและบันทึกข้อมูลชุดเดียวกัน</p>
+    <h2 id="lg-t">เข้าใช้งาน Big Picture</h2>
+    <p class="note">เลือกชื่อผู้ใช้ของหน่วยงาน ทุกรายการที่เพิ่มหรือแก้ไขจะบันทึกชื่อนี้เป็นผู้ทำ ผู้เยี่ยมชมทั่วไปดูได้อย่างเดียว ไม่ต้องใช้รหัสผ่าน</p>
     <div id="lg-in" class="fg" style="grid-template-columns:1fr">
-      <div class="fld"><label for="lg-em">อีเมล</label><input id="lg-em" type="email" autocomplete="username"></div>
-      <div class="fld"><label for="lg-pw">รหัสผ่าน</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
-      <div class="rowend"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn" id="lg-go">เข้าสู่ระบบ</button></div>
+      <div class="fld" id="lg-idw"><label for="lg-id">ผู้ใช้</label><select id="lg-id"></select></div>
+      <div class="fld" id="lg-emw" hidden><label for="lg-em">อีเมลผู้ดูแลระบบ</label><input id="lg-em" type="email" autocomplete="username"></div>
+      <div class="fld" id="lg-pww"><label for="lg-pw">รหัสผ่าน</label><input id="lg-pw" type="password" autocomplete="current-password" inputmode="numeric"></div>
+      <button type="button" class="lg-alt" id="lg-alt">ผู้ดูแลระบบ เข้าด้วยอีเมล</button>
+      <div class="rowend"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn" id="lg-go">เข้าใช้งาน</button></div>
     </div>
-    <div id="lg-out" hidden><p class="note">เข้าสู่ระบบอยู่: <b id="lg-who"></b></p><div class="rowend" style="margin-top:12px"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn warn" id="lg-bye">ออกจากระบบ</button></div></div>
+    <div id="lg-out" hidden><p class="note">กำลังใช้งานในชื่อ <b id="lg-who"></b> <span id="lg-scope"></span></p><div class="rowend" style="margin-top:12px"><button type="button" class="btn ghost" data-close>ปิด</button><button type="button" class="btn warn" id="lg-bye">ออกจากระบบ</button></div></div>
     <p class="err" id="lg-err" role="alert" hidden></p>
   </div>
 </dialog>
@@ -435,6 +443,9 @@ var FBCFG={apiKey:"AIzaSyC0iyNwGCOIh-kbp6xDfijWBWKiE4iI_Lk",authDomain:"frc-cont
 var RCK='6Ld9pJwsAAAAAItyisV1yWOV9OCZ_9qktus0adIX';
 var SDK='https://www.gstatic.com/firebasejs/10.12.0/';
 var LS='bigPictureFY2570_v1';
+/* ผู้ใช้ของหน้า: แต่ละชื่อคือบัญชี Firebase หนึ่งบัญชี อีเมล bp-<id>@<AUTH_DOM> รหัสผ่านใน Firebase คือ PW_PRE ตามด้วยรหัสที่ผู้ใช้พิมพ์ (Firebase บังคับอย่างน้อย 6 ตัว) */
+var AUTH_DOM='frc-contour.firebaseapp.com',PW_PRE='bp-';
+var IDS=[{id:'guest',name:'ผู้เยี่ยมชมทั่วไป'},{id:'dept',name:'ฝ่ายนวัตกรรมองค์กร',all:true},{id:'std',name:'กองมาตรฐานวิชาชีพประปา',div:'std'},{id:'intl',name:'กองความร่วมมือระหว่างประเทศ',div:'intl'},{id:'inno',name:'กองนวัตกรรมและพัฒนา',div:'inno'},{id:'km',name:'กองบริหารจัดการองค์ความรู้',div:'km'},{id:'rwk',name:'รวก.(พ)',all:true},{id:'chwk',name:'ชวก.(ธ)',all:true}];
 /* ================================================================ */
 var FY=2570,Y0=FY-544;
 var MON=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
@@ -480,7 +491,8 @@ function norm(id,d){
   var ds=int(d.ds,1,mdays(ms)),de=int(d.de,1,mdays(me));
   if(ms===me&&ds&&de&&de<=ds)de=null;
   return {id:id,div:d.div,title:String(d.title==null?'':d.title).slice(0,200)||'(ไม่มีชื่อ)',type:TYPES[d.type]?d.type:'work',ms:ms,me:me,ds:ds,de:de,
-    status:d.status==='done'?'done':'doing',star:d.star===true,note:String(d.note==null?'':d.note).slice(0,500),updatedAt:typeof d.updatedAt==='string'?d.updatedAt:''};
+    status:d.status==='done'?'done':'doing',star:d.star===true,note:String(d.note==null?'':d.note).slice(0,500),updatedAt:typeof d.updatedAt==='string'?d.updatedAt:'',
+    updatedBy:typeof d.updatedBy==='string'?d.updatedBy.slice(0,80):'',createdAt:typeof d.createdAt==='string'?d.createdAt:'',createdBy:typeof d.createdBy==='string'?d.createdBy.slice(0,80):''};
 }
 function lead(it){if(it.ms!==it.me||!it.ds)return '';return it.de?it.ds+'–'+it.de:String(it.ds);}
 function when(it){
@@ -548,6 +560,7 @@ function rowEl(it,num,opt){var s=eff(it),o=opt||{};
   return h('li',null,clickable(b,it));}
 function addBtn(label,div,month){var b=h('button',{type:'button',class:'mini',text:label});b.addEventListener('click',function(){openDlg(null,div,month);});return b;}
 function writable(){return !!store&&ST.canWrite&&ST.loaded;}
+function mayDiv(div){var w=ST.who;return !w||w.all||w.div===div;}
 function pickMonth(i){ST.selMonth=i;renderView();renderAgenda();}
 
 /* ---------- แบบ 1 ---------- */
@@ -572,7 +585,7 @@ function renderV2(list){
     var mine=list.filter(function(it){return it.div===d.id;}).sort(byTime),pd=tally()[d.id],real=pd.n,done=pd.done;
     var lb=h('div',{class:'lb'},h('b',{text:d.name}),h('small',{text:!ST.loaded?'กำลังโหลด…':(real?real+' รายการ · เสร็จ '+done:'ยังไม่มีข้อมูล')}));
     if(real)lb.appendChild(segEl(pd));
-    if(writable())lb.appendChild(addBtn('+ เพิ่ม',d.id));
+    if(writable()&&mayDiv(d.id))lb.appendChild(addBtn('+ เพิ่ม',d.id));
     var tk=h('div',{class:'tk'});
     if(inFY){var nw=h('i',{class:'nowl'});nw.style.left=(nowFrac*100).toFixed(2)+'%';tk.appendChild(nw);}
     if(!mine.length)tk.appendChild(h('p',{class:'lane-e',text:ST.loaded?'ยังไม่มีรายการ':''}));
@@ -649,15 +662,17 @@ var dlg=$('dlg'),FIELDS=['f-div','f-title','f-ms','f-ds','f-me','f-de','f-type',
 function showErr(t){$('f-err').textContent=t||'';$('f-err').hidden=!t;}
 function openDlg(it,presetDiv,presetMonth){
   ST.editing=it||null;ST.delArmed=false;showErr('');
-  var ro=!store||!ST.canWrite,m=presetMonth==null?ST.selMonth:presetMonth;
+  var ro=!store||!ST.canWrite||!!(it&&!mayDiv(it.div)),m=presetMonth==null?ST.selMonth:presetMonth,own=ST.who&&!ST.who.all?ST.who.div:null;
   $('dlg-t').textContent=ro?'รายละเอียดรายการ':(it?'แก้ไขรายการ':'เพิ่มรายการ');
-  $('f-div').value=it?it.div:(presetDiv||'inno');$('f-title').value=it?it.title:'';
+  $('f-div').value=it?it.div:(own||presetDiv||'inno');$('f-title').value=it?it.title:'';
   $('f-ms').value=it?it.ms:m;$('f-me').value=it?it.me:m;$('f-ds').value=it&&it.ds?it.ds:'';$('f-de').value=it&&it.de?it.de:'';
   $('f-type').value=it?it.type:'meet';$('f-status').value=it?it.status:'doing';$('f-star').checked=!!(it&&it.star);$('f-note').value=it?it.note:'';
-  FIELDS.forEach(function(id){$(id).disabled=ro;});
+  FIELDS.forEach(function(id){$(id).disabled=ro;});if(own)$('f-div').disabled=true;
   $('f-save').hidden=ro;$('f-del').hidden=ro||!it;$('f-del').textContent='ลบรายการ';
-  var meta=$('f-meta'),d=it&&it.updatedAt?new Date(it.updatedAt):null;meta.hidden=!d||isNaN(d);
-  if(d&&!isNaN(d))meta.textContent='แก้ไขล่าสุด '+d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
+  var meta=$('f-meta'),parts=[];
+  function stamp(lab,by,at){var d=at?new Date(at):null,ok=d&&!isNaN(d);if(!by&&!ok)return;parts.push(lab+(by?'โดย '+by:'')+(ok?(by?' · ':'')+d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''));}
+  if(it){stamp('สร้าง',it.createdBy,it.createdAt);stamp('แก้ไขล่าสุด',it.updatedBy,it.updatedAt);}
+  meta.hidden=!parts.length;meta.textContent=parts.join('  |  ');
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
   if(!ro)$('f-title').focus();
 }
@@ -671,6 +686,7 @@ function writeFail(e){var code=e&&e.code;
   return 'บันทึกไม่สำเร็จ ลองกดบันทึกอีกครั้ง';}
 $('frm').addEventListener('submit',function(e){
   e.preventDefault();if(ST.busy||!store||!ST.canWrite)return;
+  if(!mayDiv($('f-div').value)||(ST.editing&&!mayDiv(ST.editing.div))){showErr('ผู้ใช้นี้แก้ไขได้เฉพาะรายการของกองตัวเอง');return;}
   var title=$('f-title').value.trim(),ms=+$('f-ms').value,me=+$('f-me').value,dsRaw=$('f-ds').value.trim(),deRaw=$('f-de').value.trim();
   if(!title){showErr('กรอกชื่องานหรือกำหนดการ');$('f-title').focus();return;}
   if(me<ms){showErr('เดือนสิ้นสุดต้องไม่มาก่อนเดือนเริ่ม');$('f-me').focus();return;}
@@ -681,11 +697,14 @@ $('frm').addEventListener('submit',function(e){
   if(ms===me&&ds&&de===ds)de=null;
   var id=ST.editing?ST.editing.id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   var data={div:$('f-div').value,title:title,type:$('f-type').value,ms:ms,me:me,ds:ds,de:de,status:$('f-status').value,star:$('f-star').checked,note:$('f-note').value.trim(),updatedAt:new Date().toISOString()};
+  var me_=ST.who?ST.who.name:'',old=ST.editing;
+  if(me_)data.updatedBy=me_;
+  if(old){if(old.createdAt)data.createdAt=old.createdAt;if(old.createdBy)data.createdBy=old.createdBy;}else{data.createdAt=data.updatedAt;if(me_)data.createdBy=me_;}
   ST.busy=true;$('f-save').disabled=true;showErr('');
   store.save(id,data).then(function(){ST.busy=false;$('f-save').disabled=false;closeDlg();},function(err){ST.busy=false;$('f-save').disabled=false;showErr(writeFail(err));});
 });
 $('f-del').addEventListener('click',function(){
-  if(!ST.editing||ST.busy||!store)return;
+  if(!ST.editing||ST.busy||!store||!ST.canWrite||!mayDiv(ST.editing.div))return;
   if(!ST.delArmed){ST.delArmed=true;$('f-del').textContent='กดอีกครั้งเพื่อยืนยันการลบ';return;}
   ST.busy=true;store.remove(ST.editing.id).then(function(){ST.busy=false;closeDlg();},function(err){ST.busy=false;showErr(writeFail(err));});
 });
@@ -715,7 +734,7 @@ function fileStore(){
   function emit(){onData(toMap(L.items));}
   function clock(){return new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});}
   function fbFail(e){var m=String(e&&(e.code||e.message)||e);console.warn('[bigpicture] firebase',m);remoteOK=false;
-    if(/permission|denied/i.test(m))setSync('local',USER?'Firebase ยังไม่อนุญาต path นี้ (ต้องเพิ่ม Rules) · บันทึกในเครื่องนี้':'บันทึกในเครื่องนี้ · กดที่นี่เพื่อเข้าสู่ระบบ');
+    if(/permission|denied/i.test(m))setSync('local',USER?'Firebase ไม่อนุญาตให้ผู้ใช้นี้บันทึกรายการนี้ · เก็บไว้ในเครื่องนี้':'อ่าน Firebase ไม่ได้ · แสดงข้อมูลในเครื่องนี้');
     else setSync('local','ต่อ Firebase ไม่ได้ · บันทึกในเครื่องนี้');}
   function listen(){
     if(UNSUB){UNSUB();UNSUB=null;}first=true;remoteOK=false;
@@ -729,11 +748,11 @@ function fileStore(){
           if(n){FB.update(FB.ref(FB.db,FB_PATH+'/items'),up).then(function(){L.pending={};L.synced=true;persist();},fbFail);return;}
           L.synced=true;}
       }
-      if(!USER&&!L.synced&&!Object.keys(R).length){emit();setSync('local','ยังไม่มีข้อมูลร่วม · กดที่นี่เพื่อเข้าสู่ระบบแล้วบันทึกขึ้น Firebase');return;}
+      if(!USER&&!L.synced&&!Object.keys(R).length){emit();setSync('local','ยังไม่มีข้อมูลร่วม · เข้าใช้งานด้วยชื่อหน่วยงานเพื่อบันทึก');return;}
       var merged={};for(k in R)merged[k]=R[k];
       if(!USER){for(k in L.pending){if(L.pending[k]===null)delete merged[k];else merged[k]=L.pending[k];}}
       L.items=merged;persist();emit();
-      setSync(USER?'ok':'local',USER?'ซิงก์กับ Firebase แล้ว':'เห็นข้อมูลร่วมแล้ว · กดที่นี่เพื่อเข้าสู่ระบบก่อนบันทึก');
+      setSync('ok',USER?'ซิงก์กับ Firebase แล้ว':'ข้อมูลล่าสุดจาก Firebase · ดูอย่างเดียว');
     },fbFail);
   }
   function fbInit(){
@@ -741,7 +760,7 @@ function fileStore(){
     .then(function(M){var A=M[0],D=M[1],U=M[2],C=M[3],app=A.getApps().length?A.getApp():A.initializeApp(FBCFG);
       try{C.initializeAppCheck(app,{provider:new C.ReCaptchaEnterpriseProvider(RCK),isTokenAutoRefreshEnabled:true});}catch(e){console.warn('[AppCheck]',e.message);}
       FB={db:D.getDatabase(app),auth:U.getAuth(app),ref:D.ref,set:D.set,update:D.update,remove:D.remove,onValue:D.onValue,signIn:U.signInWithEmailAndPassword,signOut:U.signOut};
-      U.onAuthStateChanged(FB.auth,function(u){USER=u;$('lg-who').textContent=u?u.email:'';listen();});
+      U.onAuthStateChanged(FB.auth,function(u){USER=u;setWho(u);listen();});
     }).catch(fbFail);
   }
   function write(id,data){
@@ -751,20 +770,36 @@ function fileStore(){
       (data===null?FB.remove(ref):FB.set(ref,data)).then(function(){setSync('ok','บันทึกขึ้น Firebase แล้ว '+clock());},function(e){L.pending[id]=data;persist();fbFail(e);});
       return Promise.resolve();}
     L.pending[id]=data;persist();emit();
-    setSync('local',FB?(USER?'บันทึกในเครื่องนี้ · รอเชื่อม Firebase':'บันทึกในเครื่องนี้ · กดที่นี่เพื่อเข้าสู่ระบบ'):'บันทึกในเครื่องนี้ (ยังไม่ได้เชื่อม Firebase)');
+    setSync('local',FB?(USER?'บันทึกในเครื่องนี้ · รอเชื่อม Firebase':'บันทึกในเครื่องนี้ · ยังไม่ได้เข้าใช้งาน'):'บันทึกในเครื่องนี้ (ยังไม่ได้เชื่อม Firebase)');
     return Promise.resolve();
   }
-  /* เข้าสู่ระบบ */
-  var sy=$('sync'),LD=$('dLogin');sy.disabled=false;sy.title='กดเพื่อเข้าสู่ระบบและบันทึกขึ้น Firebase';
+  /* เข้าใช้งานด้วยชื่อผู้ใช้ของหน่วยงาน */
+  var sy=$('sync'),LD=$('dLogin'),WB=$('who'),byMail=false;sy.disabled=false;sy.title='กดเพื่อเลือกผู้ใช้';WB.hidden=false;
+  IDS.forEach(function(d){$('lg-id').appendChild(h('option',{value:d.id,text:d.name}));});
+  function whoOf(u){if(!u)return null;var m=/^bp-([a-z]+)@/.exec(String(u.email||'')),k=m?IDS.filter(function(d){return d.id===m[1]&&d.id!=='guest';})[0]:null;
+    return k?{id:k.id,name:k.name,div:k.div||null,all:!!k.all}:{id:'admin',name:String(u.email||'ผู้ดูแลระบบ'),div:null,all:true};}
+  function setWho(u){var w=whoOf(u);ST.who=w;ST.canWrite=!!w;
+    WB.className='who'+(w?' in':'')+(w&&w.div?' d-'+w.div:'');WB.querySelector('span').textContent=w?w.name:'ผู้เยี่ยมชมทั่วไป';WB.querySelector('b').textContent=w?'เปลี่ยน':'เข้าใช้งาน';
+    $('lg-who').textContent=w?w.name:'';$('lg-scope').textContent=w?(w.all?'เพิ่มและแก้ไขได้ทุกกอง':'เพิ่มและแก้ไขได้เฉพาะรายการของกองตัวเอง'):'';
+    renderAll();}
+  ST.canWrite=false;ST.who=null;
   function lgErr(t){$('lg-err').textContent=t||'';$('lg-err').hidden=!t;}
-  sy.addEventListener('click',function(){$('lg-in').hidden=!!USER;$('lg-out').hidden=!USER;lgErr('');if(LD.showModal)LD.showModal();else LD.setAttribute('open','');});
+  function lgMode(){var g=!byMail&&$('lg-id').value==='guest';$('lg-idw').hidden=byMail;$('lg-emw').hidden=!byMail;$('lg-pww').hidden=g;
+    $('lg-alt').textContent=byMail?'กลับไปเลือกชื่อผู้ใช้':'ผู้ดูแลระบบ เข้าด้วยอีเมล';$('lg-go').textContent=g?'ดูอย่างเดียว':'เข้าใช้งาน';}
+  function openLogin(){$('lg-in').hidden=!!USER;$('lg-out').hidden=!USER;lgErr('');$('lg-pw').value='';lgMode();if(LD.showModal)LD.showModal();else LD.setAttribute('open','');}
+  sy.addEventListener('click',openLogin);WB.addEventListener('click',openLogin);
+  $('lg-id').addEventListener('change',function(){lgErr('');lgMode();if(!$('lg-pww').hidden)$('lg-pw').focus();});
+  $('lg-alt').addEventListener('click',function(){byMail=!byMail;lgErr('');lgMode();});
   Array.prototype.forEach.call(LD.querySelectorAll('[data-close]'),function(b){b.addEventListener('click',function(){closeDlg(LD);});});
   $('lg-go').addEventListener('click',function(){
+    var id=$('lg-id').value;if(!byMail&&id==='guest'){closeDlg(LD);return;}
     if(!FB){lgErr('ยังโหลด Firebase ไม่ได้ เครื่องนี้อาจออกอินเทอร์เน็ตไม่ได้ ลองรีเฟรชหน้า');return;}
-    var em=$('lg-em').value.trim(),pw=$('lg-pw').value;if(!em||!pw){lgErr('กรอกอีเมลและรหัสผ่าน');return;}
-    $('lg-go').disabled=true;FB.signIn(FB.auth,em,pw).then(function(){$('lg-go').disabled=false;closeDlg(LD);},function(e){$('lg-go').disabled=false;lgErr('เข้าสู่ระบบไม่สำเร็จ: '+(e.code||e.message));});
+    var em=byMail?$('lg-em').value.trim():'bp-'+id+'@'+AUTH_DOM,typed=$('lg-pw').value,pw=byMail?typed:PW_PRE+typed;
+    if(!em||!typed){lgErr(byMail?'กรอกอีเมลและรหัสผ่าน':'กรอกรหัสผ่าน');return;}
+    $('lg-go').disabled=true;FB.signIn(FB.auth,em,pw).then(function(){$('lg-go').disabled=false;closeDlg(LD);},function(e){$('lg-go').disabled=false;var c=String(e&&(e.code||e.message)||'');
+      lgErr(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?(byMail?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':'รหัสผ่านไม่ถูกต้อง หรือยังไม่ได้สร้างบัญชีของผู้ใช้นี้ใน Firebase'):/too-many-requests/.test(c)?'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่':'เข้าใช้งานไม่สำเร็จ: '+c);});
   });
-  $('lg-pw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('lg-go').click();}});
+  ['lg-pw','lg-em'].forEach(function(k){$(k).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('lg-go').click();}});});
   $('lg-bye').addEventListener('click',function(){var done=function(){closeDlg(LD);};FB.signOut(FB.auth).then(done,done);});
   /* สำรองและนำเข้า */
   $('tools').hidden=false;
@@ -774,8 +809,8 @@ function fileStore(){
     rd.onload=function(){try{var j=JSON.parse(rd.result),src=j&&j.items?j.items:j,n=0;Object.keys(src).forEach(function(id){var safe=String(id).replace(/[^\w\-]/g,'');if(safe&&norm(safe,src[id])){write(safe,src[id]);n++;}});
       $('foot-note').textContent='นำเข้าแล้ว '+n+' รายการ';}catch(e){$('foot-note').textContent='นำเข้าไม่ได้ ไฟล์ไม่ใช่ข้อมูลสำรองของหน้านี้';}};
     rd.readAsText(f);this.value='';});
-  $('foot-note').textContent='ไฟล์นี้บันทึกข้อมูลไว้ในเบราว์เซอร์ของเครื่องนี้ทันที และซิงก์ให้ทุกกองเห็นชุดเดียวกันเมื่อเข้าสู่ระบบ Firebase (กดป้ายสถานะมุมขวาบน)';
-  setSync('local','บันทึกในเครื่องนี้ (กำลังเชื่อม Firebase)');
+  $('foot-note').textContent='ทุกคนเปิดดูได้ การเพิ่มและแก้ไขต้องเข้าใช้งานด้วยชื่อหน่วยงาน (ปุ่มชื่อผู้ใช้มุมขวาบน) ระบบบันทึกชื่อผู้สร้างและผู้แก้ไขล่าสุดของทุกรายการ';
+  setSync('busy','กำลังเชื่อม Firebase…');
   emit();fbInit();
   return {save:function(id,data){return write(id,data);},remove:function(id){return write(id,null);}};
 }
