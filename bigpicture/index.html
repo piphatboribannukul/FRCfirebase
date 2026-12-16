@@ -572,7 +572,7 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.10 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.11 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -831,7 +831,7 @@ function renderV2(list){
     msw.appendChild(ht);sl.appendChild(h('span',{class:'sl2',text:'จำนวนงาน'}));}
   inn.appendChild(h('div',{class:'spine'},sl,msw));
   on.slice(half).forEach(function(d){lane(d,false);});
-  if(inZ){var nl=h('div',{class:'nl'},h('span',{text:'วันนี้ '+now.getDate()+' '+MON[nowIdx]+' '+yy(nowIdx)}));nl.style.left='calc(var(--lab) + (100% - var(--lab)) * '+zf+')';inn.appendChild(nl);}
+  if(inZ){var nl=h('div',{class:'nl'},h('span',{text:'วันนี้ '+now.getDate()+' '+MON[nowIdx]+' '+yy(nowIdx)}));nl.style.left='calc(var(--lab) + 1px + (100% - var(--lab) - 2px) * '+zf+')';inn.appendChild(nl);}
   w.appendChild(inn);return w;
 }
 /* ---------- แบบ 4 วงล้อปี ---------- */
@@ -1243,7 +1243,7 @@ function fileStore(){
     return xlsx([{name:'ข้อมูล',cols:[30,46,12,10,12,12,16,18,13,50,12,28,20,28,20],rows:rows}]);
   }
   /* ภาพของมุมมองที่เปิดอยู่: จัดหน้าในกรอบกว้าง 1760px (ได้หน้าตาแบบจอคอมพิวเตอร์แม้กดจากมือถือ) แล้ววาดลง canvas */
-  var SHOT_W=1760,SHOT_CSS='.shot{width:'+SHOT_W+'px;box-sizing:border-box;padding:26px 28px 20px;background:#eef3f9}.shot-h{display:flex;align-items:center;gap:16px;margin:0 0 16px}.shot-h img{width:56px;height:56px;flex:none}.shot-h .t{flex:1;min-width:0}.shot-h b{display:block;font-size:27px;font-weight:700;line-height:1.25}.shot-h small{display:block;font-size:15px;color:#64748b}.shot-h .m{text-align:right;font-size:14.5px;color:#334155;line-height:1.5}.shot-h .m b{font-size:17px;font-weight:600}.shot-b{background:#fff;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden}.shot-k{padding:12px 18px;border-bottom:1px solid #eaf0f7}.shot .v1,.shot .v2{min-width:0}.shot .lb,.shot .spine .sl{position:static}.shot .mini,.shot .addm{display:none!important}.shot-f{margin:12px 2px 0;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between}';
+  var SHOT_W=1760,SHOT_CSS='.shot{width:'+SHOT_W+'px;box-sizing:border-box;padding:26px 28px 20px;background:#eef3f9}.shot-h{display:flex;align-items:center;gap:16px;margin:0 0 16px}.shot-h img{width:56px;height:56px;flex:none}.shot-h .t{flex:1;min-width:0}.shot-h b{display:block;font-size:27px;font-weight:700;line-height:1.25}.shot-h small{display:block;font-size:15px;color:#64748b}.shot-h .m{text-align:right;font-size:14.5px;color:#334155;line-height:1.5}.shot-h .m b{font-size:17px;font-weight:600}.shot-b{background:#fff;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden}.shot-k{padding:12px 18px;border-bottom:1px solid #eaf0f7}.shot .v1,.shot .v2{min-width:0}.shot .lb,.shot .spine .sl{position:static}.shot .mini,.shot .addm{display:none!important}.shot .it,.shot .lb,.shot .ms,.shot .mo,.shot .mp,.shot .mc,.shot .r{box-shadow:none!important}.shot .it.s-doing{border-left:4px solid var(--c)}.shot .chip.s-doing,.shot .c1.s-doing{padding-left:10px}.shot .lb{border-left:7px solid var(--c);padding-left:11px}.shot .r{border-left:4px solid var(--c);padding-left:6px}.shot-f{margin:12px 2px 0;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between}';
   function shot(){
     return new Promise(function(res,rej){
       var fr=h('iframe',{'aria-hidden':'true',tabindex:'-1',style:'position:fixed;left:-99999px;top:0;width:'+SHOT_W+'px;height:1000px;border:0;visibility:hidden'});
