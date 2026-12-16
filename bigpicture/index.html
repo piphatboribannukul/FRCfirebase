@@ -510,6 +510,20 @@ body.gated{overflow:hidden}
 
 <main class="content">
 
+<section class="hero">
+  <div class="row">
+    <div>
+      <h2>ภาพรวมงานทั้งปีของฝ่ายนวัตกรรมองค์กร</h2>
+      <p class="plan">กำหนดการและงานสำคัญของ 4 กอง ตลอดปีงบประมาณ 2570 (ต.ค. 69 – ก.ย. 70)</p>
+    </div>
+    <div class="cmp">
+      <div class="cmp-r"><span class="cmp-l">เวลาที่ผ่านไปของปีงบประมาณ</span><span class="cmp-v" id="ov-time-t">–</span><div class="bar t"><i id="ov-time"></i></div></div>
+      <div class="cmp-r"><span class="cmp-l">งานที่เสร็จแล้ว (นับตามจำนวนรายการ)</span><span class="cmp-v" id="ov-text">–</span><div class="bar"><i id="ov-bar"></i></div></div>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
 <div class="wsrow">
   <div class="seg" role="tablist" aria-label="รูปแบบการแสดงผล" id="tabs">
     <button class="wstab" role="tab" type="button" data-v="quarters" aria-selected="true">แบบ 1 · แกนเดือนแบ่งไตรมาส</button>
@@ -534,20 +548,6 @@ body.gated{overflow:hidden}
   <div class="vwrap" id="view"></div>
 </section>
 
-<section class="hero">
-  <div class="row">
-    <div>
-      <h2>ภาพรวมงานทั้งปีของฝ่ายนวัตกรรมองค์กร</h2>
-      <p class="plan">กำหนดการและงานสำคัญของ 4 กอง ตลอดปีงบประมาณ 2570 (ต.ค. 69 – ก.ย. 70)</p>
-    </div>
-    <div class="cmp">
-      <div class="cmp-r"><span class="cmp-l">เวลาที่ผ่านไปของปีงบประมาณ</span><span class="cmp-v" id="ov-time-t">–</span><div class="bar t"><i id="ov-time"></i></div></div>
-      <div class="cmp-r"><span class="cmp-l">งานที่เสร็จแล้ว (นับตามจำนวนรายการ)</span><span class="cmp-v" id="ov-text">–</span><div class="bar"><i id="ov-bar"></i></div></div>
-    </div>
-  </div>
-  <div class="cards" id="cards"></div>
-</section>
-
 <section class="panel ag" id="ag" aria-labelledby="ag-title">
   <div class="ph">
     <div><h3 id="ag-title">งานประจำเดือน</h3><small>กดชื่อเดือนบนเส้นเวลาเพื่อเปลี่ยนเดือน · กดรายการเพื่อดูหรือแก้ไข</small></div>
@@ -564,7 +564,7 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.6 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.7 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -904,9 +904,10 @@ function renderV3(list){
     g.appendChild(col);}
   return g;
 }
-/* เห็นทั้งปีและทุกกองพอดีจอ (จอคอมพิวเตอร์ แบบ 1 และแบบ 2) เหมือนภาพที่ส่งออก: 12 เดือนพอดีความกว้างเสมอ
-   ถ้าตารางสูงเกินจอ ย่อทั้งตารางลงจนเห็นครบทุกกองโดยไม่ต้องเลื่อน (อยากดูตัวใหญ่ให้กดนำเสนอ ซึ่งไม่ย่อ)
-   ช่องเดือนแคบลงเมื่อไร ตัวอักษรย่อลงตามขั้น tight และ xtight */
+/* เห็นทั้งปีและทุกกองพอดีจอ (จอคอมพิวเตอร์ แบบ 1 และแบบ 2): 12 เดือนพอดีความกว้างเสมอ
+   ถ้าตารางสูงเกินหนึ่งจอ ย่อทั้งตารางลงให้พอดี แต่ไม่ย่อจนตัวอักษรในกล่องงานเล็กกว่า FIT_MIN_PX ถ้ายังสูงเกินก็ให้เลื่อนดู
+   (อยากดูตัวใหญ่ให้กดนำเสนอ ซึ่งไม่ย่อ) ช่องเดือนแคบลงเมื่อไร ตัวอักษรย่อลงตามขั้น tight และ xtight */
+var FIT_MIN_PX=10;
 function applyFit(){
   var root=$('view'),inner=root.firstElementChild,on=window.innerWidth>760&&(ST.view==='quarters'||ST.view==='timeline');
   root.classList.remove('tight','xtight','fits');root.classList.toggle('fit',on);root.style.height='';
@@ -916,12 +917,17 @@ function applyFit(){
   function steps(){var mw=tk?tk.clientWidth/nm:999;root.classList.remove('tight','xtight');if(mw<108)root.classList.add('tight');if(mw<82)root.classList.add('xtight');}
   steps();
   if(document.body.classList.contains('present'))return;
-  /* ที่ว่างตั้งแต่ขอบบนของตารางถึงขอบล่างของจอ เมื่อหน้าอยู่บนสุด */
-  var W=root.clientWidth,room=window.innerHeight-(root.getBoundingClientRect().top+window.scrollY)-14;
+  /* ที่ว่างหนึ่งจอ เมื่อเลื่อนให้แถวแท็บมาอยู่ใต้แถบบนพอดี: ความสูงจอ ลบแถบบน ลบแถวแท็บและหัวตาราง */
+  var top=document.querySelector('.top'),row=$('tabs').parentNode,W=root.clientWidth;
+  var room=window.innerHeight-(top?top.offsetHeight:0)-(root.getBoundingClientRect().top-row.getBoundingClientRect().top)-26;
   if(room<220||inner.offsetHeight<=room)return;
-  /* ย่อเป็นสัดส่วน z: จัดหน้าที่ความกว้าง W/z แล้วย่อกลับเท่ากับ W พอดี หา z ที่มากที่สุดซึ่งความสูงยังไม่เกินที่ว่าง */
+  /* ย่อเป็นสัดส่วน z: จัดหน้าที่ความกว้าง W/z แล้วย่อกลับเท่ากับ W พอดี */
+  var txt=inner.querySelector('.chip,.c1 b');
   function tall(z){inner.style.width=(W/z)+'px';steps();return inner.offsetHeight*z;}
-  var lo=0.4,hi=1,z,i;
+  function px(){return txt?parseFloat(getComputedStyle(txt).fontSize)||14:14;}
+  /* z ต่ำสุดที่ตัวอักษรยังไม่เล็กกว่า FIT_MIN_PX (ขนาดตัวอักษรตั้งต้นเปลี่ยนตามขั้น tight จึงวนหาสองสามรอบ) */
+  var lo=0.7,hi=1,z,i;for(i=0;i<3;i++){tall(lo);lo=Math.min(1,FIT_MIN_PX/px());}
+  if(lo>=1){inner.style.width='';steps();return;}
   if(tall(lo)<=room)for(i=0;i<7;i++){z=(lo+hi)/2;if(tall(z)<=room)lo=z;else hi=z;}
   root.style.height=Math.ceil(tall(lo))+'px';inner.style.transform='scale('+lo+')';root.classList.add('fits');root.scrollLeft=0;
 }
