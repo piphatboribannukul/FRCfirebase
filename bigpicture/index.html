@@ -356,7 +356,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.1 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.2 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -449,6 +449,10 @@ body{font-size:15px}
 .v4 .wl h4{margin:0;padding:9px 14px;font-size:14.5px;font-weight:700;background:var(--t);color:color-mix(in srgb,var(--c) 62%,var(--ink));border-bottom:1px solid var(--line2);position:sticky;top:0;z-index:1}
 .v4 .wl .mc-e{padding:10px 14px;margin:0;color:var(--mute2);font-size:13px}
 .shot .v4 .wl{max-height:none;overflow:visible}.shot .v4 svg{max-height:none}
+/* หัวตาราง: ชื่อมุมมองอยู่ซ้าย ปุ่มนำเสนอและส่งออกอยู่ขวาในบรรทัดแรก คำอธิบายสีต่อท้ายหรือลงบรรทัดถัดไปเมื่อที่ไม่พอ */
+#sec-view .ph>div:first-child{margin-right:auto}
+#sec-view .ph #presbtn{order:1}#sec-view .ph #fitbtn{order:1}#sec-view .ph .exp{order:2}#sec-view .ph .keys{order:3}
+.cards{grid-template-columns:repeat(auto-fit,minmax(146px,1fr))}
 /* โหมดนำเสนอ */
 .pbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
 .pbar b{font-size:20px;font-weight:700}.pbar #pb-lab{font-size:16px;font-weight:600;color:var(--blue);margin-left:10px}.pbar .sp{flex:1}
@@ -619,7 +623,7 @@ var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var nowIdx=(now.getFullYear()-Y0)*12+now.getMonth()-9,inFY=nowIdx>=0&&nowIdx<=11;
 var nowFrac=inFY?(nowIdx+(now.getDate()-0.5)/mdays(nowIdx))/12:(nowIdx<0?0:1);
 /* สวิตช์ของฟีเจอร์เสริม: ตั้งเป็น false เพื่อปิดฟีเจอร์นั้นทั้งหมด */
-var FEAT={rag:true,heat:true,pin:true,zoom:true,present:true,ics:true,dept:true,wheel:true};
+var FEAT={fitToggle:false,rag:false,heat:true,pin:false,zoom:true,present:true,ics:true,dept:true,wheel:true};
 if(FEAT.dept)DIVS.unshift(DEPT);
 if(!FEAT.wheel)delete VIEWS.wheel;
 var ST={zoom:null,items:new Map(),loaded:false,canWrite:true,view:'quarters',divOn:{dept:true,std:true,intl:true,inno:true,km:true},st:'all',starOnly:false,selMonth:inFY?nowIdx:0,samples:false,editing:null,busy:false,delArmed:false};
@@ -674,7 +678,6 @@ function renderHero(){
     c.appendChild(segEl(p));
     c.addEventListener('click',function(){ST.divOn[d.id]=!ST.divOn[d.id];renderAll();});box.appendChild(c);});
   box.appendChild(h('div',{class:'card c-mute'},h('span',{class:'lab',text:inFY?'งานในเดือนนี้ ('+MON[nowIdx]+' '+yy(nowIdx)+')':'งานในเดือนนี้'}),h('span',{class:'num'},ST.loaded?String(mo):'–',h('small',{text:' รายการ'})),h('span',{class:'tg',text:'ทุกกองรวมกัน'})));
-  box.appendChild(h('div',{class:'card '+(late?'c-red':'c-mute')},h('span',{class:'lab',text:'เลยกำหนดและยังไม่เสร็จ'}),h('span',{class:'num'},ST.loaded?String(late):'–',h('small',{text:' รายการ'})),h('span',{class:'tg',text:late?'ควรติดตาม':'ไม่มีงานค้าง'})));
 }
 
 /* ---------- องค์ประกอบรายการ ---------- */
@@ -731,7 +734,7 @@ function renderV2(list){
   var qs=h('div',{class:'qs'});
   function qcell(q){
     var qn=list.filter(function(it){return Z==null?(it.ms>=q*3&&it.ms<=q*3+2):(it.ms<=q*3+2&&it.me>=q*3);}).length;
-    var c=h('div',{class:'qc'},'ไตรมาสที่ '+(q+1)+'/'+FY,h('small',{text:MON[q*3]+'–'+MON[q*3+2]+' '+yy(q*3+2)}),h('span',{class:'qn',text:qn+' งาน'}));
+    var c=h('div',{class:'qc'},'ไตรมาสที่ '+(q+1)+'/'+FY,h('small',{text:MON[q*3]+'–'+MON[q*3+2]+' '+yy(q*3+2)}));
     if(FEAT.zoom){c.setAttribute('role','button');c.setAttribute('tabindex','0');c.title=Z==null?'กดเพื่อขยายดูไตรมาสนี้':'กดเพื่อกลับไปดูทั้งปี';
       var go=function(){setZoom(Z===q?null:q);};c.addEventListener('click',go);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
     return c;}
@@ -843,7 +846,7 @@ var FIT=true;
 function applyFit(){
   var root=$('view'),big=window.innerWidth>760,can=big&&(ST.view==='quarters'||ST.view==='timeline'),on=FIT&&can,b=$('fitbtn');
   root.classList.remove('tight','xtight');root.classList.toggle('fit',on);
-  b.hidden=!can;b.textContent=FIT?'ขยายตัวอักษร (เลื่อนดู)':'ย่อให้เห็นเต็มปี';
+  b.hidden=!can||!FEAT.fitToggle;b.textContent=FIT?'ขยายตัวอักษร (เลื่อนดู)':'ย่อให้เห็นเต็มปี';
   if(!on)return;
   var nm=ST.view==='quarters'&&FEAT.zoom&&ST.zoom!=null?3:12,tk=root.querySelector('.tk')||root.querySelector('.axis'),mw=tk?tk.clientWidth/nm:999;
   if(mw<108)root.classList.add('tight');
