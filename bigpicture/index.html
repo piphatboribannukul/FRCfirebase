@@ -308,6 +308,7 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
 <section class="panel">
   <div class="ph"><div><h3 id="v-title">แบบ 1 · แกนเดือนแบ่งไตรมาส</h3><small id="v-sub"></small></div>
     <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
+    <button class="btn ghost sm" type="button" id="fitbtn" hidden></button>
     <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button></div>
   </div>
   <div class="vwrap" id="view"></div>
@@ -352,7 +353,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.7 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.8 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -408,6 +409,27 @@ body{font-size:15px}
 .qh{font-size:12.5px}.mc-h b{font-size:19px}.mc-h small,.mc-h .cnt,.mc-h .tg{font-size:12px}
 .r b{font-size:14.5px}.r small{font-size:12.5px}.r .n{font-size:12.5px}
 .ag .r{grid-template-columns:190px minmax(0,1fr) auto}.ag .r .n{font-size:13.5px}
+/* เห็นเต็มปีพอดีจอ (จอคอมพิวเตอร์): 12 เดือนบีบให้พอดีความกว้าง ช่องแคบลงตัวอักษรเล็กลงตามลำดับ */
+.mshort{display:none}
+#view.fit .v2{min-width:0;--lab:172px}
+#view.fit .v1{min-width:0}
+#view.fit .chip{margin:0 3px}
+#view.fit .ch-t,#view.fit .c1 b{overflow-wrap:anywhere}
+#view.tight .v2{--lab:150px;padding-left:8px;padding-right:8px}
+#view.tight .mf{display:none}#view.tight .mshort{display:inline}
+#view.tight .mo{font-size:14px;margin:0 2px;padding:7px 0}
+#view.tight .chip{font-size:12.5px;line-height:1.35;padding:5px 7px}
+#view.tight .chip.s-doing{padding-left:10px}#view.tight .chip.s-done{padding-right:15px}
+#view.tight .ch-top{flex-wrap:wrap;gap:0 4px}
+#view.tight .ch-d{font-size:11px;white-space:normal}
+#view.tight .lb{padding:9px 8px 9px 14px}#view.tight .lb b{font-size:13.5px}#view.tight .lb small{font-size:11px}
+#view.tight .qs div{font-size:12px;padding:6px 8px;margin:0 2px;flex-wrap:wrap}
+#view.tight .c1{padding:7px 7px 7px 10px}#view.tight .c1 b{font-size:12.5px}#view.tight .c1 .by{display:none}#view.tight .c1 .when{font-size:11px}
+#view.tight .mp{font-size:12.5px;padding:4px 8px}#view.tight .mp small{display:none}
+#view.xtight .v2{--lab:128px}
+#view.xtight .chip{font-size:11.5px;padding:4px 5px;margin:0 2px}#view.xtight .ch-d{font:600 10.5px var(--sans);letter-spacing:0;white-space:nowrap}
+#view.xtight .chip.s-doing{padding-left:8px}#view.xtight .chip.s-done{padding-right:12px}
+#view.xtight .lb b{font-size:12.5px}
 /* จอโทรศัพท์และแท็บเล็ตแนวตั้ง */
 @media (max-width:760px){
  .top{position:static;gap:8px;padding:10px 12px}
@@ -656,7 +678,7 @@ function renderV2(list){
   var on=DIVS.filter(function(d){return ST.divOn[d.id];}),half=Math.ceil(on.length/2);
   on.slice(0,half).forEach(function(d){lane(d,true);});
   var ms=h('div',{class:'ms'});
-  for(i=0;i<12;i++){var b=h('button',{type:'button',class:'mo'+(inFY&&i===nowIdx?' now':''),'aria-pressed':String(i===ST.selMonth),title:'ดูงานเดือน '+MONF[i]+' '+yy(i),text:MONF[i]});
+  for(i=0;i<12;i++){var b=h('button',{type:'button',class:'mo'+(inFY&&i===nowIdx?' now':''),'aria-pressed':String(i===ST.selMonth),title:'ดูงานเดือน '+MONF[i]+' '+yy(i)},h('span',{class:'mf',text:MONF[i]}),h('span',{class:'mshort',text:MON[i]}));
     (function(m){b.addEventListener('click',function(){pickMonth(m);});})(i);ms.appendChild(b);}
   inn.appendChild(h('div',{class:'spine'},h('div',{class:'sl',text:'เดือน'}),ms));
   on.slice(half).forEach(function(d){lane(d,false);});
@@ -680,10 +702,23 @@ function renderV3(list){
     g.appendChild(col);}
   return g;
 }
+/* โหมดเห็นเต็มปีพอดีจอ: ค่าเริ่มต้นบนจอคอมพิวเตอร์ สลับเป็นแบบขยายแล้วเลื่อนดูได้ด้วยปุ่มที่หัวตาราง */
+var FIT=true;
+function applyFit(){
+  var root=$('view'),big=window.innerWidth>760,can=big&&ST.view!=='board',on=FIT&&can,b=$('fitbtn');
+  root.classList.remove('tight','xtight');root.classList.toggle('fit',on);
+  b.hidden=!can;b.textContent=FIT?'ขยายตัวอักษร (เลื่อนดู)':'ย่อให้เห็นเต็มปี';
+  if(!on)return;
+  var tk=root.querySelector('.tk')||root.querySelector('.axis'),mw=tk?tk.clientWidth/12:999;
+  if(mw<108)root.classList.add('tight');
+  if(mw<82){tk=root.querySelector('.tk')||tk;if(tk.clientWidth/12<82)root.classList.add('xtight');}
+}
+$('fitbtn').addEventListener('click',function(){FIT=!FIT;$('view').removeAttribute('data-v');renderView();});
+window.addEventListener('resize',function(){applyFit();});
 function renderView(){
   var list=pool().filter(shown),root=$('view'),sx=root.scrollLeft,same=root.getAttribute('data-v')===ST.view,keep=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-id');
   var el=ST.view==='quarters'?renderV2(list):ST.view==='board'?renderV3(list):renderV1(list);
-  root.textContent='';root.appendChild(el);root.setAttribute('data-v',ST.view);
+  root.textContent='';root.appendChild(el);applyFit();root.setAttribute('data-v',ST.view);
   /* จอแคบ: คงตำแหน่งเลื่อนเดิมไว้ และเปิดครั้งแรกให้เลื่อนไปที่เดือนปัจจุบัน */
   if(same)root.scrollLeft=sx;else root.scrollLeft=(inFY&&ST.view!=='board'&&root.scrollWidth>root.clientWidth+40)?Math.max(0,nowFrac*root.scrollWidth-root.clientWidth*0.42):0;
   $('v-title').textContent=VIEWS[ST.view][0];$('v-sub').textContent=VIEWS[ST.view][1];
