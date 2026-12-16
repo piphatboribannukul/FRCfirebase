@@ -86,6 +86,7 @@ button{cursor:pointer}
 .cmp{display:grid;gap:12px;flex:1 1 360px;max-width:520px}
 .cmp-r{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
 .cmp-l{color:var(--ink2);font-weight:500;font-size:13.5px}
+.cmp-l i{font-style:normal}
 .cmp-v{font:600 12px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
 .cmp-r .bar{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line2);overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,27,45,.08)}
 .cmp-r .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .4s}
@@ -340,7 +341,7 @@ body.present .exp,body.present #presbtn{display:none}
 #view.ovw .it,#view.ovw .mo,#view.ovw .qc{pointer-events:none}
 #view.ovw .mf,#view.ovw .mini{display:none}
 #view.ovw .mshort{display:inline}
-#view.ovw .mo{font-size:30px;padding:12px 0}
+#view.ovw .mo{font-size:25px;font-weight:500;letter-spacing:0;padding:14px 0;margin:0 3px}
 #view.ovw .qs div{font-size:26px;padding:10px 14px}
 #view.ovw .qs small{display:none}
 #view.ovw .heat span{height:38px;font-size:24px;border-radius:9px}
@@ -407,17 +408,24 @@ body.present .exp,body.present #presbtn{display:none}
  .sync:not(.ok){order:5;flex:1 1 100%}
  #btn-add{order:3;flex:none;padding:6px 12px;min-height:34px;font-size:13.5px}
  .content{padding:12px 10px 32px}
- .hero{padding:12px 11px}
- .hero h2{font-size:17px}
+ .hero{padding:13px 12px}
+ .hero h2{font-size:16px;font-weight:600}
  .plan{display:none}
- .cmp{gap:8px}
- .cards{grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
- .card{padding:8px 10px 9px}
+ .hero .row{gap:9px}
+ .cmp{gap:7px;flex:1 1 100%;max-width:none}
+ .cmp-l{font-size:12.5px}
+ .cmp-l i{display:none}
+ .cmp-v{font-size:12px}
+ .cards{grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+ .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:9px 11px;border-radius:12px}
  .card .lab{font-size:12.5px;line-height:1.3;min-height:0}
- .card .num{font-size:20px;margin:2px 0 0}
- .card .num small{font-size:12px}
- .card .mix{display:none}
- .card .seg3{margin-top:6px}
+ .card .num{font-size:21px;line-height:1;margin:0}
+ .card .num small,.card .mix{display:none}
+ .card .seg3,.card .tg{grid-column:1/-1;margin-top:7px}
+ .card .tg{justify-self:start;font-size:11.5px}
+ .card.d-dept.empty{display:none}
+ .card.c-mute{grid-column:1/-1}
+ .card.c-mute .tg{display:none}
  .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}
  .v4{grid-template-columns:1fr;padding:10px}
  .v4 .wl{max-height:none}
@@ -434,8 +442,6 @@ body.present .exp,body.present #presbtn{display:none}
  .v2.zoomed .qs{flex-wrap:wrap;gap:6px}
  .v2.zoomed .qs .qc{flex:1 1 100%;order:-1}
  .v2.zoomed .qs .btn{flex:1 1 0;justify-content:center;white-space:nowrap}
- .hero{order:1}
- .foot{order:2}
  .foot p{flex:none}
  .v2{--lab:0px;min-width:1500px;padding:8px 8px 34px}
  .v2-qh,.lane,.spine{display:block}
@@ -562,7 +568,7 @@ body.gated{overflow:hidden}
     </div>
     <div class="cmp">
       <div class="cmp-r"><span class="cmp-l">เวลาที่ผ่านไปของปีงบประมาณ</span><span class="cmp-v" id="ov-time-t">–</span><div class="bar t"><i id="ov-time"></i></div></div>
-      <div class="cmp-r"><span class="cmp-l">งานที่เสร็จแล้ว (นับตามจำนวนรายการ)</span><span class="cmp-v" id="ov-text">–</span><div class="bar"><i id="ov-bar"></i></div></div>
+      <div class="cmp-r"><span class="cmp-l">งานที่เสร็จแล้ว <i>(นับตามจำนวนรายการ)</i></span><span class="cmp-v" id="ov-text">–</span><div class="bar"><i id="ov-bar"></i></div></div>
     </div>
   </div>
   <div class="cards" id="cards"></div>
@@ -608,7 +614,7 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.13 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.14 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -771,7 +777,7 @@ function renderHero(){
   $('ov-time-t').textContent=inFY?'ไตรมาส '+(Math.floor(nowIdx/3)+1)+' ('+Math.round(nowFrac*100)+'%)':(nowIdx<0?'ยังไม่เริ่มปีงบประมาณ':'สิ้นปีงบประมาณแล้ว');
   var box=$('cards');box.textContent='';
   DIVS.forEach(function(d){var p=per[d.id];
-    var c=h('button',{type:'button',class:'card d-'+d.id,'aria-pressed':String(ST.divOn[d.id]),title:'กดเพื่อซ่อนหรือแสดง'+d.name},
+    var c=h('button',{type:'button',class:'card d-'+d.id+(ST.loaded&&!p.n?' empty':''),'aria-pressed':String(ST.divOn[d.id]),title:'กดเพื่อซ่อนหรือแสดง'+d.name},
       h('span',{class:'lab',text:d.name}),
       h('span',{class:'num'},ST.loaded?String(p.n):'–',h('small',{text:' รายการ'})),
       !ST.loaded||!p.n?h('span',{class:'tg',text:ST.loaded?'ยังไม่มีข้อมูล':'กำลังโหลด'}):mixEl(p));
