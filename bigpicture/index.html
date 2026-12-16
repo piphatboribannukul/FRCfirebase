@@ -352,7 +352,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.6 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.7 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -900,15 +900,14 @@ function fileStore(){
   function loadLog(){
     var tb=$('lgv-b'),nt=$('lgv-n'),w=ST.who;tb.textContent='';LOGROWS=[];$('lgv-in').hidden=!!USER;$('lgv-x').disabled=true;
     if(!FB){nt.textContent='ยังเชื่อม Firebase ไม่ได้ ลองรีเฟรชหน้า';return;}
-    if(!USER){nt.textContent='หน้านี้ดูได้เมื่อเข้าใช้งานด้วยชื่อ ฝ่ายนวัตกรรมองค์กร รวก.(พ) ชวก.(ธ) หรือบัญชีผู้ดูแล กดปุ่มเข้าใช้งานทางขวา';return;}
-    if(w&&!w.all){nt.textContent='ชื่อผู้ใช้ของกองดูประวัติไม่ได้ ผู้ที่ดูได้คือ ฝ่ายนวัตกรรมองค์กร รวก.(พ) ชวก.(ธ) และผู้ดูแล (การใช้งานของกองยังถูกบันทึกตามปกติ)';return;}
+    if(!USER){nt.textContent='หน้านี้ดูได้เมื่อเข้าใช้งานด้วยชื่อผู้ใช้ของหน่วยงาน (ฝ่าย กอง หรือผู้บริหาร) กดปุ่มเข้าใช้งานทางขวา';return;}
     nt.textContent='กำลังโหลด…';
     FB.get(FB.query(FB.ref(FB.db,LOG_PATH),FB.last(300))).then(function(sn){
       var v=sn.val()||{};LOGROWS=Object.keys(v).map(function(k){return v[k];}).filter(function(r){return r&&typeof r==='object'&&r.act;}).sort(function(a,b){return (b.ts||0)-(a.ts||0);});
       $('lgv-x').disabled=!LOGROWS.length;
       nt.textContent=LOGROWS.length?'ล่าสุด '+LOGROWS.length+' รายการ (เก็บเฉพาะผู้ที่เข้าใช้งานด้วยชื่อผู้ใช้ ผู้เยี่ยมชมทั่วไปไม่ถูกบันทึก)':'ยังไม่มีประวัติ ระบบเริ่มบันทึกตั้งแต่รุ่น 2.5 และต้องวาง Rules ชุดล่าสุดใน Firebase ก่อน';
       LOGROWS.forEach(function(r){var tr=h('tr');[logWhen(r.ts),r.who||'',ACT[r.act]||r.act,(r.item||'')+(r.div&&DIVMAP[r.div]&&r.item?' ('+DIVMAP[r.div].name+')':''),r.detail||''].forEach(function(t){tr.appendChild(h('td',{text:t}));});tb.appendChild(tr);});
-    },function(e){nt.textContent=/permission|denied/i.test(String(e&&(e.code||e.message)))?'ผู้ใช้นี้ไม่มีสิทธิ์ดูประวัติ หรือยังไม่ได้วาง Rules ชุดล่าสุดใน Firebase':'โหลดประวัติไม่ได้: '+String(e&&(e.code||e.message));});
+    },function(e){nt.textContent=/permission|denied/i.test(String(e&&(e.code||e.message)))?'Firebase ยังไม่อนุญาตให้ผู้ใช้นี้อ่านประวัติ ต้องวาง Rules ชุดล่าสุด (v4) ใน Firebase แล้วกด Publish':'โหลดประวัติไม่ได้: '+String(e&&(e.code||e.message));});
   }
   /* หน้าประวัติการใช้งานเป็นหน้าแยก สลับด้วยเมนูที่แถบบน ลิงก์ตรงคือ #log */
   var PAGE='main',PG=$('pg'),MAINEL=document.querySelector('main.content');PG.hidden=false;
