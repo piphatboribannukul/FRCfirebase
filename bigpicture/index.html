@@ -38,7 +38,6 @@ button{cursor:pointer}
 }
 .top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 22px;min-height:60px}
 .lg{width:40px;height:40px;flex:none;display:block}
-.fychip{font:600 11.5px var(--mono);color:var(--blue);background:var(--blue2);padding:6px 11px;border-radius:9px;white-space:nowrap;font-size:12.5px}
 .top h1{font-weight:600;font-size:19px}
 .crumb{font:500 11.5px var(--mono);color:var(--mute);font-size:12.5px}
 .crumb em{font-style:normal;color:var(--blue)}
@@ -78,7 +77,7 @@ button{cursor:pointer}
 .btn.ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);box-shadow:var(--sh1)}
 .btn.warn{background:linear-gradient(180deg,#f43f5e,#e11d48);box-shadow:none}
 .btn.sm{padding:5px 10px;min-height:30px;font-size:13.5px}
-.content{padding:18px 22px 44px;margin:0 auto;display:flex;flex-direction:column;gap:16px;max-width:1800px}
+.content{padding:12px 22px 44px;margin:0 auto;display:flex;flex-direction:column;gap:12px;max-width:1800px}
 .hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--sh2);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,rgba(31,111,235,.10),transparent);pointer-events:none}
 .hero .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
@@ -116,10 +115,8 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
 .dl .tt{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .wsrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
 .seg{display:flex;gap:4px;background:#e4ebf5;border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;max-width:100%}
-.wstab{flex:none;border:0;background:transparent;border-radius:9px;padding:7px 14px;color:var(--mute);font-weight:600;display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap;line-height:1.3;font-size:15px}
-.wstab small{font:500 10.5px var(--mono);color:var(--mute2);font-size:12px}
+.wstab{flex:none;border:0;background:transparent;border-radius:9px;padding:7px 14px;color:var(--mute);font-weight:600;white-space:nowrap;line-height:1.3;font-size:15px}
 .wstab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:var(--sh2)}
-.wstab[aria-selected=true] small{color:var(--blue)}
 .flt{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-left:auto}
 .flt select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;box-shadow:var(--sh1)}
 .chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;box-shadow:var(--sh1);font-weight:500}
@@ -318,10 +315,10 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 .shot .v4 .wl{max-height:none;overflow:visible}
 .shot .v4 svg{max-height:none}
 /* หัวตาราง: ชื่อมุมมองอยู่ซ้าย ปุ่มนำเสนอและส่งออกอยู่ขวาในบรรทัดแรก คำอธิบายสีต่อท้ายหรือลงบรรทัดถัดไปเมื่อที่ไม่พอ */
-#sec-view .ph>div:first-child{margin-right:auto}
+#sec-view .ph{justify-content:flex-start;padding:9px 16px}
 #sec-view .ph #presbtn{order:1}
 #sec-view .ph .exp{order:2}
-#sec-view .ph .keys{order:3}
+#sec-view .ph .keys{order:3;margin-left:auto}
 /* โหมดนำเสนอ */
 .pbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
 .pbar b{font-size:20px;font-weight:700}
@@ -331,10 +328,19 @@ body.present{background:#fff}
 body.present .top,body.present .content>*:not(#sec-view){display:none}
 body.present .content{max-width:none;padding:8px 10px}
 body.present #sec-view{border:0;box-shadow:none}
-body.present #sec-view .ph>div:first-child,body.present .exp,body.present #presbtn{display:none}
+body.present .exp,body.present #presbtn{display:none}
 /* เห็นเต็มปีพอดีจอ (จอคอมพิวเตอร์): 12 เดือนบีบให้พอดีความกว้าง ช่องแคบลงตัวอักษรเล็กลงตามลำดับ */
 .mshort{display:none}
 #view.fit .v2{min-width:0;--lab:172px}
+#view.fits{overflow:hidden}
+@media (min-width:761px) and (max-width:1280px){
+ .top{gap:8px 10px;padding:8px 16px}
+ .pg{margin-left:6px}.pg button{padding:6px 10px;font-size:13.5px}
+ .sync.ok span{display:none}.sync.ok{padding:10px}
+ .wstab{padding:7px 10px;font-size:14px}
+ .chk,.flt select{font-size:13.5px}
+}
+#view.fits>div{transform-origin:0 0;animation:none}
 #view.fit .v1{min-width:0}
 #view.fit .chip{margin:0 3px}
 #view.fit .ch-t,#view.fit .c1 b{overflow-wrap:anywhere}
@@ -369,7 +375,7 @@ body.present #sec-view .ph>div:first-child,body.present .exp,body.present #presb
 @media (max-width:760px){
  .top{position:static;gap:8px;padding:10px 12px}
  .top h1{font-size:17px}
- .top .sp,.fychip{display:none}
+ .top .sp{display:none}
  .who,.sync{flex:1 1 auto;min-width:0;font-size:12.5px;padding:6px 9px}
  .who span,.sync span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  #btn-add{flex:1 1 100%;justify-content:center}
@@ -388,7 +394,6 @@ body.present #sec-view .ph>div:first-child,body.present .exp,body.present #presb
  .v4{grid-template-columns:1fr;padding:10px}
  .v4 .wl{max-height:none}
  .wstab{white-space:normal;font-size:13px;line-height:1.3;padding:8px 6px;align-items:center;text-align:center}
- .wstab small{display:none}
  .flt{width:100%;justify-content:space-between}
  .ph{padding:12px}
  .ph h3{font-size:15.5px}
@@ -498,13 +503,36 @@ body.gated{overflow:hidden}
   </div>
   <nav class="pg" id="pg" aria-label="หน้า" hidden><button type="button" data-p="main" aria-current="page">ภาพรวมงาน</button><button type="button" data-p="log">ประวัติการใช้งาน</button></nav>
   <span class="sp"></span>
-  <span class="fychip" id="fychip" hidden></span>
   <button class="who" id="who" type="button" hidden><i></i><span>ผู้เยี่ยมชมทั่วไป</span><b>เปลี่ยน</b></button>
   <button class="sync busy" id="sync" type="button" disabled><i></i><span>กำลังโหลดข้อมูล…</span></button>
   <button class="btn" id="btn-add" type="button" disabled>+ เพิ่มรายการ</button>
 </header>
 
 <main class="content">
+
+<div class="wsrow">
+  <div class="seg" role="tablist" aria-label="รูปแบบการแสดงผล" id="tabs">
+    <button class="wstab" role="tab" type="button" data-v="quarters" aria-selected="true">แบบ 1 · แกนเดือนแบ่งไตรมาส</button>
+    <button class="wstab" role="tab" type="button" data-v="timeline" aria-selected="false">แบบ 2 · เส้นเวลาแนวนอน</button>
+    <button class="wstab" role="tab" type="button" data-v="board" aria-selected="false">แบบ 3 · กระดานรายเดือน</button>
+    <button class="wstab" role="tab" type="button" data-v="wheel" aria-selected="false">แบบ 4 · วงล้อปี</button>
+  </div>
+  <div class="flt">
+    <label class="chk" for="f-star-only"><input type="checkbox" id="f-star-only">เฉพาะกิจกรรมเด่น ★</label>
+    <select id="f-st" aria-label="กรองตามสถานะ"><option value="all">ทุกสถานะ</option><option value="doing">กำลังดำเนินการ</option><option value="done">เสร็จแล้ว</option><option value="late">เลยกำหนด</option></select>
+  </div>
+</div>
+<div class="demo" id="skip" role="status" hidden></div>
+
+<section class="panel" id="sec-view">
+  <div class="pbar" id="pbar" hidden><b>Big Picture ปีงบประมาณ 2570</b><span id="pb-lab"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="pb-prev" aria-label="ก่อนหน้า">‹ ก่อนหน้า</button><button class="btn ghost sm" type="button" id="pb-next" aria-label="ถัดไป">ถัดไป ›</button><button class="btn ghost sm" type="button" id="pb-x">ออกจากโหมดนำเสนอ</button></div>
+  <div class="ph">
+    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
+    <button class="btn ghost sm" type="button" id="presbtn">นำเสนอ</button>
+    <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button><button class="btn ghost sm" type="button" data-x="ics" title="ไฟล์ปฏิทินสำหรับ Outlook ตามตัวกรองที่เลือกอยู่">ปฏิทิน</button></div>
+  </div>
+  <div class="vwrap" id="view"></div>
+</section>
 
 <section class="hero">
   <div class="row">
@@ -518,30 +546,6 @@ body.gated{overflow:hidden}
     </div>
   </div>
   <div class="cards" id="cards"></div>
-</section>
-
-<div class="wsrow">
-  <div class="seg" role="tablist" aria-label="รูปแบบการแสดงผล" id="tabs">
-    <button class="wstab" role="tab" type="button" data-v="quarters" aria-selected="true">แบบ 1 · แกนเดือนแบ่งไตรมาส<small>แนวเดียวกับที่หน่วยงานอื่นทำ</small></button>
-    <button class="wstab" role="tab" type="button" data-v="timeline" aria-selected="false">แบบ 2 · เส้นเวลาแนวนอน<small>ตามภาพร่างของผู้บริหาร</small></button>
-    <button class="wstab" role="tab" type="button" data-v="board" aria-selected="false">แบบ 3 · กระดานรายเดือน<small>อ่านเป็นรายการทีละเดือน</small></button>
-    <button class="wstab" role="tab" type="button" data-v="wheel" aria-selected="false">แบบ 4 · วงล้อปี<small>ทั้งปีเป็นวงกลมภาพเดียว</small></button>
-  </div>
-  <div class="flt">
-    <label class="chk" for="f-star-only"><input type="checkbox" id="f-star-only">เฉพาะกิจกรรมเด่น ★</label>
-    <select id="f-st" aria-label="กรองตามสถานะ"><option value="all">ทุกสถานะ</option><option value="doing">กำลังดำเนินการ</option><option value="done">เสร็จแล้ว</option><option value="late">เลยกำหนด</option></select>
-  </div>
-</div>
-<div class="demo" id="skip" role="status" hidden></div>
-
-<section class="panel" id="sec-view">
-  <div class="pbar" id="pbar" hidden><b>Big Picture ปีงบประมาณ 2570</b><span id="pb-lab"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="pb-prev" aria-label="ก่อนหน้า">‹ ก่อนหน้า</button><button class="btn ghost sm" type="button" id="pb-next" aria-label="ถัดไป">ถัดไป ›</button><button class="btn ghost sm" type="button" id="pb-x">ออกจากโหมดนำเสนอ</button></div>
-  <div class="ph"><div><h3 id="v-title">แบบ 1 · แกนเดือนแบ่งไตรมาส</h3><small id="v-sub"></small></div>
-    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
-    <button class="btn ghost sm" type="button" id="presbtn">นำเสนอ</button>
-    <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button><button class="btn ghost sm" type="button" data-x="ics" title="ไฟล์ปฏิทินสำหรับ Outlook ตามตัวกรองที่เลือกอยู่">ปฏิทิน</button></div>
-  </div>
-  <div class="vwrap" id="view"></div>
 </section>
 
 <section class="panel ag" id="ag" aria-labelledby="ag-title">
@@ -560,7 +564,7 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.5 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.6 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -673,10 +677,10 @@ DIVS.forEach(function(d){DIVMAP[d.id]=d;d.short=d.name.replace(/^กอง/,'');
 DIVMAP.dept=DEPT;DEPT.short=DEPT.name;
 var TYPES={meet:'ประชุม',due:'กำหนดส่ง',event:'กิจกรรม',work:'งานต่อเนื่อง'};
 var STAT={doing:'กำลังดำเนินการ',done:'เสร็จแล้ว',late:'เลยกำหนด'};
-var VIEWS={timeline:['แบบ 2 · เส้นเวลาแนวนอน','เดือนเรียงบนเส้นเดียว งานของแต่ละเดือนสลับอยู่บนและล่างเส้น สีบอกกอง'],
-  quarters:['แบบ 1 · แกนเดือนแบ่งไตรมาส','แกนเดือนอยู่กลาง กองละแถบสี เห็นช่วงเวลาของงานต่อเนื่อง'],
-  board:['แบบ 3 · กระดานรายเดือน','การ์ดเดือนละใบ เรียงตามไตรมาส อ่านเป็นรายการลำดับ 1 2 3 ของแต่ละเดือน'],
-  wheel:['แบบ 4 · วงล้อปี','ทั้งปีเป็นวงกลม เริ่ม ต.ค. ที่ด้านบน หมุนตามเข็มนาฬิกา กองละวงแหวน ตัวเลขบนแถบตรงกับรายการทางขวา']};
+var VIEWS={timeline:['แบบ 2 · เส้นเวลาแนวนอน'],
+  quarters:['แบบ 1 · แกนเดือนแบ่งไตรมาส'],
+  board:['แบบ 3 · กระดานรายเดือน'],
+  wheel:['แบบ 4 · วงล้อปี']};
 
 function ce(i){return {y:Y0+(i>=3?1:0),m:(9+i)%12};}
 function yy(i){return String((ce(i).y+543)%100);}
@@ -815,7 +819,7 @@ function renderV2(list){
       tk.appendChild(c);});
     inn.appendChild(h('div',{class:'lane d-'+d.id+(up?' up':'')},lb,tk));
   }
-  var on=DIVS.filter(function(d){return ST.divOn[d.id];}),half=Math.ceil(on.length/2);
+  var tl=tally(),on=DIVS.filter(function(d){return ST.divOn[d.id]&&(d.id!=='dept'||tl.dept.n>0);}),half=Math.ceil(on.length/2);
   on.slice(0,half).forEach(function(d){lane(d,true);});
   var ms=h('div',{class:'ms'});
   for(i=m0;i<=m1;i++){var b=h('button',{type:'button',class:'mo'+(inFY&&i===nowIdx?' now':(i<nowIdx?' past':'')),'aria-pressed':String(i===ST.selMonth),title:'ดูงานเดือน '+MONF[i]+' '+yy(i)},h('span',{class:'mf',text:MONF[i]}),h('span',{class:'mshort',text:MON[i]}));
@@ -900,14 +904,26 @@ function renderV3(list){
     g.appendChild(col);}
   return g;
 }
-/* เห็นเต็มปีพอดีจอ: บนจอคอมพิวเตอร์ 12 เดือนพอดีความกว้างเสมอ ช่องแคบลงเมื่อไร ตัวอักษรย่อลงตามขั้น tight และ xtight */
+/* เห็นทั้งปีและทุกกองพอดีจอ (จอคอมพิวเตอร์ แบบ 1 และแบบ 2) เหมือนภาพที่ส่งออก: 12 เดือนพอดีความกว้างเสมอ
+   ถ้าตารางสูงเกินจอ ย่อทั้งตารางลงจนเห็นครบทุกกองโดยไม่ต้องเลื่อน (อยากดูตัวใหญ่ให้กดนำเสนอ ซึ่งไม่ย่อ)
+   ช่องเดือนแคบลงเมื่อไร ตัวอักษรย่อลงตามขั้น tight และ xtight */
 function applyFit(){
-  var root=$('view'),on=window.innerWidth>760&&(ST.view==='quarters'||ST.view==='timeline');
-  root.classList.remove('tight','xtight');root.classList.toggle('fit',on);
-  if(!on)return;
-  var nm=ST.view==='quarters'&&FEAT.zoom&&ST.zoom!=null?3:12,tk=root.querySelector('.tk')||root.querySelector('.axis'),mw=tk?tk.clientWidth/nm:999;
-  if(mw<108)root.classList.add('tight');
-  if(mw<82)root.classList.add('xtight');
+  var root=$('view'),inner=root.firstElementChild,on=window.innerWidth>760&&(ST.view==='quarters'||ST.view==='timeline');
+  root.classList.remove('tight','xtight','fits');root.classList.toggle('fit',on);root.style.height='';
+  if(inner){inner.style.width='';inner.style.transform='';}
+  if(!on||!inner)return;
+  var nm=ST.view==='quarters'&&FEAT.zoom&&ST.zoom!=null?3:12,tk=root.querySelector('.tk')||root.querySelector('.axis');
+  function steps(){var mw=tk?tk.clientWidth/nm:999;root.classList.remove('tight','xtight');if(mw<108)root.classList.add('tight');if(mw<82)root.classList.add('xtight');}
+  steps();
+  if(document.body.classList.contains('present'))return;
+  /* ที่ว่างตั้งแต่ขอบบนของตารางถึงขอบล่างของจอ เมื่อหน้าอยู่บนสุด */
+  var W=root.clientWidth,room=window.innerHeight-(root.getBoundingClientRect().top+window.scrollY)-14;
+  if(room<220||inner.offsetHeight<=room)return;
+  /* ย่อเป็นสัดส่วน z: จัดหน้าที่ความกว้าง W/z แล้วย่อกลับเท่ากับ W พอดี หา z ที่มากที่สุดซึ่งความสูงยังไม่เกินที่ว่าง */
+  function tall(z){inner.style.width=(W/z)+'px';steps();return inner.offsetHeight*z;}
+  var lo=0.4,hi=1,z,i;
+  if(tall(lo)<=room)for(i=0;i<7;i++){z=(lo+hi)/2;if(tall(z)<=room)lo=z;else hi=z;}
+  root.style.height=Math.ceil(tall(lo))+'px';inner.style.transform='scale('+lo+')';root.classList.add('fits');root.scrollLeft=0;
 }
 /* ขยายดูรายไตรมาส และโหมดนำเสนอ (ลูกศรซ้ายขวาเปลี่ยน ทั้งปี > ไตรมาส 1 ถึง 4, Esc ออก) */
 var ZSEQ=[null,0,1,2,3];
@@ -929,13 +945,16 @@ document.addEventListener('keydown',function(e){if(!document.body.classList.cont
   if(e.key==='Escape')present(false);else if(e.key==='ArrowRight'){e.preventDefault();stepZoom(1);}else if(e.key==='ArrowLeft'){e.preventDefault();stepZoom(-1);}});
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('present'))present(false);});
 window.addEventListener('resize',function(){applyFit();});
+/* ความสูงของแถบบนหรือแถวแท็บเปลี่ยน (เช่น ชื่อผู้ใช้ขึ้นหลังเข้าใช้งาน) หรือฟอนต์โหลดเสร็จ: คำนวณใหม่ */
+(function(){var raf=0,again=function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(applyFit);};
+  if(window.ResizeObserver){var ro=new ResizeObserver(again);[document.querySelector('.top'),$('tabs').parentNode,$('skip'),document.querySelector('#sec-view .ph')].forEach(function(e){if(e)ro.observe(e);});}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(again);})();
 function renderView(){
   var list=pool().filter(shown),root=$('view'),sx=root.scrollLeft,same=root.getAttribute('data-v')===ST.view,keep=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-id');
   var el=ST.view==='quarters'?renderV2(list):ST.view==='board'?renderV3(list):ST.view==='wheel'?renderV4(list):renderV1(list);
   root.textContent='';root.appendChild(el);applyFit();root.setAttribute('data-v',ST.view);$('pb-lab').textContent=zLabel();
   /* จอแคบ: คงตำแหน่งเลื่อนเดิมไว้ และเปิดครั้งแรกให้เลื่อนไปที่เดือนปัจจุบัน */
   if(same)root.scrollLeft=sx;else root.scrollLeft=(inFY&&(ST.view==='quarters'||ST.view==='timeline')&&root.scrollWidth>root.clientWidth+40)?Math.max(0,nowFrac*root.scrollWidth-root.clientWidth*0.42):0;
-  $('v-title').textContent=VIEWS[ST.view][0];$('v-sub').textContent=VIEWS[ST.view][1];
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-v')===ST.view));});
   if(keep){var f=root.querySelector('[data-id="'+String(keep).replace(/[^\w\-]/g,'')+'"]');if(f)f.focus();}
 }
@@ -1022,7 +1041,7 @@ $('f-del').addEventListener('click',function(){
 });
 
 /* ---------- ที่เก็บข้อมูล ---------- */
-function setSync(c,m){var s=$('sync');s.className='sync '+c;s.querySelector('span').textContent=m;}
+function setSync(c,m){var s=$('sync');s.className='sync '+c;s.querySelector('span').textContent=m;s.title=m;}
 function onData(map){ST.items=map;ST.loaded=true;renderAll();}
 function toMap(obj){var m=new Map();Object.keys(obj||{}).forEach(function(id){var n=norm(id,obj[id]);if(n)m.set(id,n);});return m;}
 
@@ -1234,7 +1253,7 @@ function fileStore(){
         var tb=el('b',null,'Big Picture ปีงบประมาณ '+FY);tb.style.fontFamily=getComputedStyle(document.querySelector('.top h1')).fontFamily;tt.appendChild(tb);tt.appendChild(el('small',null,'ฝ่ายนวัตกรรมองค์กร การประปานครหลวง'));hd.appendChild(tt);
         if($('f-star-only').checked)flt.push('เฉพาะกิจกรรมเด่น');if($('f-st').value!=='all')flt.push('เฉพาะสถานะ '+STAT[$('f-st').value]);
         mm.appendChild(el('b',null,VIEWS[ST.view][0]));mm.appendChild(d.createElement('br'));mm.appendChild(d.createTextNode('ข้อมูล ณ '+n.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'})+' น.'+(flt.length?' · '+flt.join(' · '):'')));hd.appendChild(mm);root.appendChild(hd);
-        var box=el('div','shot-b'),kw=el('div','shot-k');kw.appendChild(d.importNode(document.querySelector('.ph .keys'),true));box.appendChild(kw);box.appendChild(d.importNode($('view').firstElementChild,true));root.appendChild(box);
+        var box=el('div','shot-b'),kw=el('div','shot-k');kw.appendChild(d.importNode(document.querySelector('.ph .keys'),true));box.appendChild(kw);var vc=d.importNode($('view').firstElementChild,true);vc.style.width='';vc.style.transform='';box.appendChild(vc);root.appendChild(box);
         var ft=el('div','shot-f');ft.appendChild(el('span',null,location.protocol.indexOf('http')===0?location.origin+location.pathname:'Big Picture FY'+FY));ft.appendChild(el('span',null,pool().length+' รายการ'));root.appendChild(ft);
         d.body.appendChild(root);root.getBoundingClientRect();
         var ready=d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve();
@@ -1467,7 +1486,6 @@ function fileStore(){
     remove:function(id){var old=L.items[id]?norm(id,L.items[id]):null,pr=write(id,null);if(old)logEv('del',old,when(old));return pr;}};
 }
 
-if(inFY){$('fychip').textContent='วันนี้ '+now.getDate()+' '+MON[nowIdx]+' '+yy(nowIdx);$('fychip').hidden=false;}
 renderAll();
 (async function(){
   var inClaude=!!(window.claude&&typeof window.claude.use==='function');
