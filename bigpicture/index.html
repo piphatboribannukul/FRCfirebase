@@ -56,6 +56,11 @@ button{cursor:pointer}
 .logt td{padding:7px 10px;border-bottom:1px solid var(--line2);vertical-align:top;overflow-wrap:anywhere}
 .logt td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink2)}.logt td:nth-child(2),.logt td:nth-child(3){white-space:nowrap}
 .logt tr:last-child td{border-bottom:0}
+.pg{display:flex;gap:4px;background:#e4ebf5;border:1px solid var(--line);border-radius:12px;padding:4px;margin-left:16px}
+.pg button{border:0;background:transparent;border-radius:9px;padding:7px 14px;font-weight:600;font-size:14.5px;color:var(--mute);white-space:nowrap}
+.pg button[aria-current=page]{background:#fff;color:var(--ink);box-shadow:var(--sh2)}
+.content.on-log>*:not(#pg-log):not(.foot){display:none}
+#pg-log .logw{max-height:none;border:0;border-radius:0}#pg-log .logt th{top:0}#pg-log .ph small{max-width:70ch}
 .lg-alt{border:0;background:none;padding:0;color:var(--mute);font-size:12.5px;text-decoration:underline;justify-self:start}
 .sync{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:10px;color:var(--ink2);box-shadow:var(--sh1);text-align:left}
 .sync:disabled{cursor:default;opacity:1}
@@ -75,6 +80,7 @@ button{cursor:pointer}
     <h1>Big Picture ปีงบประมาณ 2570</h1>
     <div class="crumb">ฝ่ายนวัตกรรมองค์กร การประปานครหลวง</div>
   </div>
+  <nav class="pg" id="pg" aria-label="หน้า" hidden><button type="button" data-p="main" aria-current="page">ภาพรวมงาน</button><button type="button" data-p="log">ประวัติการใช้งาน</button></nav>
   <span class="sp"></span>
   <span class="fychip" id="fychip" hidden></span>
   <button class="who" id="who" type="button" hidden><i></i><span>ผู้เยี่ยมชมทั่วไป</span><b>เปลี่ยน</b></button>
@@ -339,11 +345,17 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 .note{font-size:12.5px;color:var(--mute);margin:0}
 @media (max-width:520px){.fg{grid-template-columns:1fr}}
 </style>
+<section class="panel" id="pg-log" hidden>
+  <div class="ph"><div><h3>ประวัติการใช้งาน</h3><small id="lgv-n"></small></div>
+    <div class="exp"><button class="btn sm" type="button" id="lgv-in" hidden>เข้าใช้งาน</button><button class="btn ghost sm" type="button" id="lgv-r">โหลดใหม่</button><button class="btn ghost sm" type="button" id="lgv-x">ส่งออก Excel</button></div>
+  </div>
+  <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
+</section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.5 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 2.6 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
-    <button class="btn ghost sm" type="button" id="t-log" hidden>ประวัติการใช้งาน</button>
+    <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
     <button class="btn ghost sm" type="button" id="t-exp">สำรองข้อมูล (JSON)</button>
     <button class="btn ghost sm" type="button" id="t-imp">นำเข้าข้อมูล</button>
     <input type="file" id="t-file" accept="application/json,.json" hidden>
@@ -423,6 +435,9 @@ body{font-size:15px}
  .v1{min-width:1320px;padding:14px 8px}
  .r b{font-size:14px}.ag .r .n{font-size:12.5px}
  .foot{flex-direction:column;align-items:flex-start;gap:8px}
+ .pg{order:9;flex:1 1 100%;margin-left:0}.pg button{flex:1;font-size:13.5px;padding:8px 6px}
+ .logt thead{display:none}.logt,.logt tbody{display:block}.logt tr{display:block;padding:9px 13px;border-bottom:1px solid var(--line2)}.logt td{display:block;padding:0;border:0;font-size:13.5px}.logt td:empty{display:none}
+ .logt td:first-child{font-size:12px;color:var(--mute)}.logt td:nth-child(2){font-weight:600;display:inline}.logt td:nth-child(3){display:inline;color:var(--blue)}.logt td:nth-child(3)::before{content:" · ";color:var(--mute2)}.logt td:nth-child(5){color:var(--ink2);font-size:13px}
 }
 </style>
 
@@ -451,15 +466,6 @@ body{font-size:15px}
       <button class="btn" type="submit" id="f-save">บันทึก</button>
     </div>
   </form>
-</dialog>
-
-<dialog id="dLog" aria-labelledby="lgv-t" style="width:min(1040px,calc(100vw - 28px))">
-  <div class="dlg">
-    <h2 id="lgv-t">ประวัติการใช้งาน</h2>
-    <p class="note" id="lgv-n"></p>
-    <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
-    <div class="rowend"><button type="button" class="btn ghost" id="lgv-x">ส่งออก Excel</button><button type="button" class="btn ghost" id="lgv-r">โหลดใหม่</button><button type="button" class="btn" data-close>ปิด</button></div>
-  </div>
 </dialog>
 
 <dialog id="dLogin" aria-labelledby="lg-t" style="width:min(440px,calc(100vw - 28px))">
@@ -837,7 +843,7 @@ function fileStore(){
     return k?{id:k.id,name:k.name,div:k.div||null,all:!!k.all}:{id:'admin',name:String(u.email||'ผู้ดูแลระบบ'),div:null,all:true};}
   function setWho(u){var w=whoOf(u);ST.who=w;ST.canWrite=!!w;
     WB.className='who'+(w?' in':'')+(w&&w.div?' d-'+w.div:'');WB.querySelector('span').textContent=w?w.name:'ผู้เยี่ยมชมทั่วไป';WB.querySelector('b').textContent=w?'เปลี่ยน':'เข้าใช้งาน';
-    $('t-log').hidden=!(w&&w.all);
+    if(PAGE==='log')setTimeout(loadLog,700);
     $('lg-who').textContent=w?w.name:'';$('lg-scope').textContent=w?(w.all?'เพิ่มและแก้ไขได้ทุกกอง':'เพิ่มและแก้ไขได้เฉพาะรายการของกองตัวเอง'):'';
     renderAll();}
   ST.canWrite=false;ST.who=null;
@@ -892,18 +898,30 @@ function fileStore(){
   }
   function logWhen(ts){var d=new Date(ts);return isNaN(d)?'':d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'medium'});}
   function loadLog(){
-    var tb=$('lgv-b'),nt=$('lgv-n');tb.textContent='';LOGROWS=[];nt.textContent='กำลังโหลด…';
-    if(!FB||!USER){nt.textContent='ต้องเข้าใช้งานก่อนจึงจะดูประวัติได้';return;}
+    var tb=$('lgv-b'),nt=$('lgv-n'),w=ST.who;tb.textContent='';LOGROWS=[];$('lgv-in').hidden=!!USER;$('lgv-x').disabled=true;
+    if(!FB){nt.textContent='ยังเชื่อม Firebase ไม่ได้ ลองรีเฟรชหน้า';return;}
+    if(!USER){nt.textContent='หน้านี้ดูได้เมื่อเข้าใช้งานด้วยชื่อ ฝ่ายนวัตกรรมองค์กร รวก.(พ) ชวก.(ธ) หรือบัญชีผู้ดูแล กดปุ่มเข้าใช้งานทางขวา';return;}
+    if(w&&!w.all){nt.textContent='ชื่อผู้ใช้ของกองดูประวัติไม่ได้ ผู้ที่ดูได้คือ ฝ่ายนวัตกรรมองค์กร รวก.(พ) ชวก.(ธ) และผู้ดูแล (การใช้งานของกองยังถูกบันทึกตามปกติ)';return;}
+    nt.textContent='กำลังโหลด…';
     FB.get(FB.query(FB.ref(FB.db,LOG_PATH),FB.last(300))).then(function(sn){
       var v=sn.val()||{};LOGROWS=Object.keys(v).map(function(k){return v[k];}).filter(function(r){return r&&typeof r==='object'&&r.act;}).sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+      $('lgv-x').disabled=!LOGROWS.length;
       nt.textContent=LOGROWS.length?'ล่าสุด '+LOGROWS.length+' รายการ (เก็บเฉพาะผู้ที่เข้าใช้งานด้วยชื่อผู้ใช้ ผู้เยี่ยมชมทั่วไปไม่ถูกบันทึก)':'ยังไม่มีประวัติ ระบบเริ่มบันทึกตั้งแต่รุ่น 2.5 และต้องวาง Rules ชุดล่าสุดใน Firebase ก่อน';
       LOGROWS.forEach(function(r){var tr=h('tr');[logWhen(r.ts),r.who||'',ACT[r.act]||r.act,(r.item||'')+(r.div&&DIVMAP[r.div]&&r.item?' ('+DIVMAP[r.div].name+')':''),r.detail||''].forEach(function(t){tr.appendChild(h('td',{text:t}));});tb.appendChild(tr);});
     },function(e){nt.textContent=/permission|denied/i.test(String(e&&(e.code||e.message)))?'ผู้ใช้นี้ไม่มีสิทธิ์ดูประวัติ หรือยังไม่ได้วาง Rules ชุดล่าสุดใน Firebase':'โหลดประวัติไม่ได้: '+String(e&&(e.code||e.message));});
   }
-  var LG=$('dLog');
-  $('t-log').addEventListener('click',function(){if(LG.showModal)LG.showModal();else LG.setAttribute('open','');loadLog();});
+  /* หน้าประวัติการใช้งานเป็นหน้าแยก สลับด้วยเมนูที่แถบบน ลิงก์ตรงคือ #log */
+  var PAGE='main',PG=$('pg'),MAINEL=document.querySelector('main.content');PG.hidden=false;
+  function showPage(pg,push){PAGE=pg==='log'?'log':'main';MAINEL.classList.toggle('on-log',PAGE==='log');$('pg-log').hidden=PAGE!=='log';
+    Array.prototype.forEach.call(PG.children,function(b){if(b.getAttribute('data-p')===PAGE)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    if(push){try{location.hash=PAGE==='log'?'log':ST.view;}catch(e){}}
+    if(PAGE==='log'){loadLog();window.scrollTo(0,0);}else renderView();}
+  Array.prototype.forEach.call(PG.children,function(b){b.addEventListener('click',function(){showPage(b.getAttribute('data-p'),true);});});
+  window.addEventListener('hashchange',function(){var v=location.hash.replace('#','');if(v==='log'){if(PAGE!=='log')showPage('log',false);}else if(PAGE==='log')showPage('main',false);});
+  $('t-log').addEventListener('click',function(){showPage('log',true);});
+  $('lgv-in').addEventListener('click',function(){openLogin();});
   $('lgv-r').addEventListener('click',loadLog);
-  LG.querySelector('[data-close]').addEventListener('click',function(){closeDlg(LG);});
+  if(location.hash==='#log')showPage('log',false);
   $('lgv-x').addEventListener('click',function(){if(!LOGROWS.length)return;
     var rows=[['วันเวลา','ผู้ใช้','บัญชี','กิจกรรม','รายการ','กอง','รายละเอียด']];
     LOGROWS.forEach(function(r){rows.push([logWhen(r.ts),r.who||'',r.em||'',ACT[r.act]||r.act,r.item||'',r.div&&DIVMAP[r.div]?DIVMAP[r.div].name:'',r.detail||'']);});
