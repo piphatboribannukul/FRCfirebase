@@ -305,11 +305,13 @@ button.card:hover{transform:translateY(-2px);box-shadow:var(--sh3)}
 @media (max-width:1100px){.v3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.v3{grid-template-columns:1fr}.ag .r{grid-template-columns:1fr}.content{padding:14px 14px 36px}.top{padding:10px 14px}.flt{margin-left:0}}
 </style>
-<section class="panel">
+<section class="panel" id="sec-view">
+  <div class="pbar" id="pbar" hidden><b>Big Picture ปีงบประมาณ 2570</b><span id="pb-lab"></span><span class="sp"></span><button class="btn ghost sm" type="button" id="pb-prev" aria-label="ก่อนหน้า">‹ ก่อนหน้า</button><button class="btn ghost sm" type="button" id="pb-next" aria-label="ถัดไป">ถัดไป ›</button><button class="btn ghost sm" type="button" id="pb-x">ออกจากโหมดนำเสนอ</button></div>
   <div class="ph"><div><h3 id="v-title">แบบ 1 · แกนเดือนแบ่งไตรมาส</h3><small id="v-sub"></small></div>
-    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
+    <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span><span id="k-pin"><i class="dm"></i>งานวันเดียว</span><span id="k-rag"><i class="rag rag-g"></i>กองปกติ<i class="rag rag-y"></i>มีงานครบกำหนดใน 14 วัน<i class="rag rag-r"></i>มีงานเลยกำหนด</span></div>
+    <button class="btn ghost sm" type="button" id="presbtn">นำเสนอ</button>
     <button class="btn ghost sm" type="button" id="fitbtn" hidden></button>
-    <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button></div>
+    <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button><button class="btn ghost sm" type="button" data-x="ics" title="ไฟล์ปฏิทินสำหรับ Outlook ตามตัวกรองที่เลือกอยู่">ปฏิทิน</button></div>
   </div>
   <div class="vwrap" id="view"></div>
 </section>
@@ -353,7 +355,7 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 2.9 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.0 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -409,25 +411,42 @@ body{font-size:15px}
 .qh{font-size:12.5px}.mc-h b{font-size:19px}.mc-h small,.mc-h .cnt,.mc-h .tg{font-size:12px}
 .r b{font-size:14.5px}.r small{font-size:12.5px}.r .n{font-size:12.5px}
 .ag .r{grid-template-columns:190px minmax(0,1fr) auto}.ag .r .n{font-size:13.5px}
-/* แถบเดือนและเส้นวันนี้: แถบเข้มมีปี เดือนที่ผ่านแล้วจางลง เดือนนี้เป็นป้ายขาว มีเส้นความคืบหน้าของปีใต้แถบ และเส้นวันนี้สีเข้มขอบขาวลากตลอดแนว */
-.spine{margin:12px 0}
-.ms{background:linear-gradient(180deg,#17263f,#0f1b2d);border-radius:15px;padding:6px 0 12px;box-shadow:0 12px 24px -14px rgba(15,27,45,.75),inset 0 1px 0 rgba(255,255,255,.08)}
-.mo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2;padding:7px 2px 6px;margin:0 4px;border-radius:10px}
-.mo small{font:500 10.5px var(--mono);letter-spacing:.02em;opacity:.5}
-.mo.past{color:rgba(255,255,255,.6)}
-.mo.now,.mo.now:hover{background:#fff;color:var(--ink);box-shadow:0 0 0 3px rgba(96,165,250,.6),0 8px 16px -8px rgba(0,0,0,.55)}
-.mo.now small{opacity:1;color:var(--blue);font-weight:700}
-.mo[aria-pressed=true]:not(.now){background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
-.mo:nth-child(3n+1):not(:first-child)::before{left:-5px;top:8px;bottom:8px}
-.ms .prog{position:absolute;left:0;right:0;bottom:4px;height:3px;margin:0 12px;border-radius:3px;background:rgba(255,255,255,.14);pointer-events:none}
-.ms .prog i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#38bdf8,#3b82f6)}
-.ms .tick{position:absolute;top:0;bottom:0;width:0;pointer-events:none}
-.ms .tick::before,.ms .tick::after{content:"";position:absolute;left:-7px;border:7px solid transparent}
-.ms .tick::before{top:-1px;border-top-color:#38bdf8;border-bottom-width:0}
-.ms .tick::after{bottom:-1px;border-bottom-color:#38bdf8;border-top-width:0}
-.nl,.nowl{border-left:0;width:3px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 1.5px rgba(255,255,255,.95);opacity:1;border-radius:2px}
-.nl{top:40px}
-.nl span{left:50%;background:var(--ink);font-size:12.5px;padding:4px 12px;box-shadow:0 0 0 2px #fff,0 8px 14px -8px rgba(15,27,45,.7)}
+/* แถบเดือนและเส้นวันนี้ (แบบ B): หน้าตาเดิม เส้นวันนี้สีฟ้าเข้มขึ้น เดือนที่ผ่านแล้วจางลง มีเส้นบางใต้แถบบอกว่าปีผ่านมาแค่ไหน */
+.ms{padding:5px 0 10px}
+.mo.past{color:rgba(255,255,255,.58)}
+.ms .prog{position:absolute;left:0;right:0;bottom:3px;height:2.5px;margin:0 12px;border-radius:3px;background:rgba(255,255,255,.16);pointer-events:none}
+.ms .prog i{display:block;height:100%;border-radius:3px;background:#60a5fa}
+.nl,.nowl{border-left:2.5px solid var(--blue);opacity:1}
+.nl span{background:var(--blue)}
+/* ไตรมาส: กดเพื่อขยาย */
+.tk,.ms,.heat{grid-template-columns:repeat(var(--n,12),1fr)}
+.qs .qc{cursor:pointer}.qs .qc:hover{background:#e9eff7}
+.v2.zoomed{min-width:0}
+.v2.zoomed .qs{display:flex;gap:8px;align-items:stretch}.v2.zoomed .qs .qc{flex:1;margin:0;cursor:pointer;background:var(--blue2);border-color:color-mix(in srgb,var(--blue) 30%,#fff)}
+.v2.zoomed .tk{background-size:100% 100%,calc(100%/3) 100%}
+.v2.zoomed .chip{font-size:14.5px;padding:8px 11px}
+.chip.cl{border-top-left-radius:2px;border-bottom-left-radius:2px}.chip.cr{border-top-right-radius:2px;border-bottom-right-radius:2px}
+/* จำนวนงานรายเดือน */
+.spine .sl{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;padding:13px 0 1px 14px}
+.sl2{font-size:11.5px}
+.heat{display:grid;margin-top:5px}
+.heat span{margin:0 5px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:600 11.5px var(--mono);color:var(--ink2);background:color-mix(in srgb,var(--ink) var(--a,0%),#fff)}
+.heat span.hi{color:#fff}.heat small{font:inherit;font-weight:500;opacity:.85;white-space:pre}
+/* งานวันเดียว และสถานะกอง */
+.dm{display:inline-block;width:8px;height:8px;background:var(--c,var(--mute));transform:rotate(45deg);border-radius:1.5px;flex:none;align-self:center;margin:0 3px 0 1px}
+.s-done .dm{background:#fff}
+.keys i.dm{width:8px;height:8px;border-radius:1.5px}
+.rag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:7px;vertical-align:0;box-shadow:0 0 0 2px #fff;flex:none}
+.rag-g{background:var(--green)}.rag-y{background:var(--orange)}.rag-r{background:var(--red)}
+.keys i.rag{width:10px;height:10px;border-radius:50%;margin:0 0 0 8px;box-shadow:none}.keys #k-rag i.rag:first-child{margin-left:0}
+/* โหมดนำเสนอ */
+.pbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.pbar b{font-size:20px;font-weight:700}.pbar #pb-lab{font-size:16px;font-weight:600;color:var(--blue);margin-left:10px}.pbar .sp{flex:1}
+body.present{background:#fff}
+body.present .top,body.present .content>*:not(#sec-view){display:none}
+body.present .content{max-width:none;padding:8px 10px}
+body.present #sec-view{border:0;box-shadow:none}
+body.present #sec-view .ph>div:first-child,body.present .exp,body.present #fitbtn,body.present #presbtn{display:none}
 /* เห็นเต็มปีพอดีจอ (จอคอมพิวเตอร์): 12 เดือนบีบให้พอดีความกว้าง ช่องแคบลงตัวอักษรเล็กลงตามลำดับ */
 .mshort{display:none}
 #view.fit .v2{min-width:0;--lab:172px}
@@ -441,6 +460,7 @@ body{font-size:15px}
 #view.tight .chip.s-doing{padding-left:10px}#view.tight .chip.s-done{padding-right:15px}
 #view.tight .ch-top{flex-wrap:wrap;gap:0 4px}
 #view.tight .ch-d{font-size:11px;white-space:normal}
+#view.tight .heat small{display:none}#view.tight .heat span{margin:0 2px}
 #view.tight .lb{padding:9px 8px 9px 14px}#view.tight .lb b{font-size:13.5px}#view.tight .lb small{font-size:11px}
 #view.tight .qs div{font-size:12px;padding:6px 8px;margin:0 2px;flex-wrap:wrap}
 #view.tight .c1{padding:7px 7px 7px 10px}#view.tight .c1 b{font-size:12.5px}#view.tight .c1 .by{display:none}#view.tight .c1 .when{font-size:11px}
@@ -467,6 +487,8 @@ body{font-size:15px}
  .v2{--lab:0px;min-width:1500px;padding:8px 8px 34px}
  .v2-qh,.lane,.spine{display:block}
  .spine .sl{display:none}
+ .heat small{display:none}.pbar b{font-size:16px}.pbar #pb-lab{font-size:14px;margin-left:0}
+ .keys #k-rag{flex-wrap:wrap}
  .qs div{font-size:12px;padding:6px 8px;margin:0 2px}
  .lb{position:sticky;left:8px;display:inline-flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px;max-width:calc(100vw - 56px);margin:7px 6px 0;padding:6px 10px 6px 15px}
  .lb b{font-size:14px}.lb .seg3{display:none}
@@ -580,7 +602,9 @@ function h(tag,attrs){var e=document.createElement(tag),k;if(attrs)for(k in attr
 var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 var nowIdx=(now.getFullYear()-Y0)*12+now.getMonth()-9,inFY=nowIdx>=0&&nowIdx<=11;
 var nowFrac=inFY?(nowIdx+(now.getDate()-0.5)/mdays(nowIdx))/12:(nowIdx<0?0:1);
-var ST={items:new Map(),loaded:false,canWrite:true,view:'quarters',divOn:{std:true,intl:true,inno:true,km:true},st:'all',starOnly:false,selMonth:inFY?nowIdx:0,samples:false,editing:null,busy:false,delArmed:false};
+/* สวิตช์ของฟีเจอร์เสริม: ตั้งเป็น false เพื่อปิดฟีเจอร์นั้นทั้งหมด */
+var FEAT={rag:true,heat:true,pin:true,zoom:true,present:true,ics:true};
+var ST={zoom:null,items:new Map(),loaded:false,canWrite:true,view:'quarters',divOn:{std:true,intl:true,inno:true,km:true},st:'all',starOnly:false,selMonth:inFY?nowIdx:0,samples:false,editing:null,busy:false,delArmed:false};
 var store=null;
 
 function endDate(it){var d=it.de||(it.ms===it.me&&it.ds?it.ds:mdays(it.me)),c=ce(it.me);return new Date(c.y,c.m,d);}
@@ -611,6 +635,10 @@ function byMonth(a,b){return ordDiv(a.div)-ordDiv(b.div)||(a.ds||99)-(b.ds||99)|
 function marks(el,it){if(it.star)el.appendChild(h('span',{class:'star',title:'กิจกรรมเด่น',text:'★'}));if(it.sample)el.appendChild(h('span',{class:'smp',text:'ตัวอย่าง'}));}
 function clickable(el,it){if(it.sample){el.setAttribute('aria-disabled','true');el.title='รายการตัวอย่าง ไม่ได้บันทึก';}else el.addEventListener('click',function(){openDlg(it);});return el;}
 
+/* สถานะกอง: แดง = มีงานเลยกำหนด, เหลือง = มีงานที่ยังไม่เสร็จและครบกำหนดภายใน 14 วัน, เขียว = นอกนั้น */
+var RAGT={g:'ปกติ',y:'มีงานครบกำหนดภายใน 14 วัน',r:'มีงานเลยกำหนด'};
+function ragOf(id){var r='g',soon=new Date(t0.getTime()+14*864e5);ST.items.forEach(function(it){if(it.div!==id||it.status==='done')return;var e=endDate(it);if(e<t0)r='r';else if(r!=='r'&&e<=soon)r='y';});return r;}
+function ragEl(id){var r=ragOf(id);return h('i',{class:'rag rag-'+r,title:RAGT[r],role:'img','aria-label':RAGT[r]});}
 /* ---------- ส่วนหัว ---------- */
 function renderHero(){
   var all=0,done=0,late=0,mo=0,per=tally();
@@ -622,7 +650,7 @@ function renderHero(){
   var box=$('cards');box.textContent='';
   DIVS.forEach(function(d){var p=per[d.id];
     var c=h('button',{type:'button',class:'card d-'+d.id,'aria-pressed':String(ST.divOn[d.id]),title:'กดเพื่อซ่อนหรือแสดง'+d.name},
-      h('span',{class:'lab',text:d.name}),
+      FEAT.rag&&ST.loaded&&p.n?h('span',{class:'lab'},d.name,ragEl(d.id)):h('span',{class:'lab',text:d.name}),
       h('span',{class:'num'},ST.loaded?String(p.n):'–',h('small',{text:' รายการ'})),
       !ST.loaded||!p.n?h('span',{class:'tg',text:ST.loaded?'ยังไม่มีข้อมูล':'กำลังโหลด'}):mixEl(p));
     c.appendChild(segEl(p));
@@ -650,7 +678,7 @@ function chipEl(it){var s=eff(it);
   var b=h('button',{type:'button',class:'it chip s-'+it.status+' d-'+it.div+(s==='late'?' late':'')+(it.sample?' sample':''),'data-id':it.id,title:when(it)+' · '+it.title+' · '+STAT[s]});
   b.style.gridColumn=(it.ms+1)+' / '+(it.me+2);
   var w=shortWhen(it),t=h('span',{class:'ch-t',text:it.title});
-  if(w){var top=h('span',{class:'ch-top'},h('span',{class:'ch-d',text:w}));marks(top,it);b.appendChild(top);}else marks(t,it);
+  if(w){var top=h('span',{class:'ch-top'});if(FEAT.pin&&it.ds&&it.ms===it.me&&(!it.de||it.de===it.ds))top.appendChild(h('i',{class:'dm',title:'งานวันเดียว'}));top.appendChild(h('span',{class:'ch-d',text:w}));marks(top,it);b.appendChild(top);}else marks(t,it);
   b.appendChild(t);
   if(s==='late')b.appendChild(h('span',{class:'late-t',text:'เลยกำหนด'}));
   return clickable(b,it);}
@@ -680,30 +708,47 @@ function renderV1(list){
 }
 /* ---------- แบบ 2 ---------- */
 function renderV2(list){
-  var w=h('div',{class:'v2'}),inn=h('div',{class:'v2-in'}),q,i;
-  var qs=h('div',{class:'qs'});for(q=0;q<4;q++){var qn=list.filter(function(it){return it.ms>=q*3&&it.ms<=q*3+2;}).length;qs.appendChild(h('div',null,'ไตรมาสที่ '+(q+1)+'/'+FY,h('small',{text:MON[q*3]+'–'+MON[q*3+2]+' '+yy(q*3+2)}),h('span',{class:'qn',text:qn+' งาน'})));}
+  var Z=FEAT.zoom&&ST.zoom!=null?ST.zoom:null,m0=Z==null?0:Z*3,mN=Z==null?12:3,m1=m0+mN-1,zf=(nowFrac*12-m0)/mN,inZ=inFY&&zf>=0&&zf<=1;
+  var w=h('div',{class:'v2'+(Z==null?'':' zoomed')}),inn=h('div',{class:'v2-in'}),q,i;w.style.setProperty('--n',String(mN));
+  var qs=h('div',{class:'qs'});
+  function qcell(q){
+    var qn=list.filter(function(it){return Z==null?(it.ms>=q*3&&it.ms<=q*3+2):(it.ms<=q*3+2&&it.me>=q*3);}).length;
+    var c=h('div',{class:'qc'},'ไตรมาสที่ '+(q+1)+'/'+FY,h('small',{text:MON[q*3]+'–'+MON[q*3+2]+' '+yy(q*3+2)}),h('span',{class:'qn',text:qn+' งาน'}));
+    if(FEAT.zoom){c.setAttribute('role','button');c.setAttribute('tabindex','0');c.title=Z==null?'กดเพื่อขยายดูไตรมาสนี้':'กดเพื่อกลับไปดูทั้งปี';
+      var go=function(){setZoom(Z===q?null:q);};c.addEventListener('click',go);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
+    return c;}
+  if(Z==null){for(q=0;q<4;q++)qs.appendChild(qcell(q));}
+  else{var zb=function(t,fn,dis){var b=h('button',{type:'button',class:'btn ghost sm',text:t});if(dis)b.disabled=true;b.addEventListener('click',fn);return b;};
+    qs.appendChild(zb('‹ ไตรมาสก่อน',function(){setZoom(Z-1);},Z===0));qs.appendChild(qcell(Z));qs.appendChild(zb('ไตรมาสถัดไป ›',function(){setZoom(Z+1);},Z===3));qs.appendChild(zb('ดูทั้งปี',function(){setZoom(null);}));}
   inn.appendChild(h('div',{class:'v2-qh'},h('div'),qs));
   function lane(d,up){
-    var mine=list.filter(function(it){return it.div===d.id;}).sort(byTime),pd=tally()[d.id],real=pd.n,done=pd.done;
-    var lb=h('div',{class:'lb'},h('b',{text:d.name}),h('small',{text:!ST.loaded?'กำลังโหลด…':(real?real+' รายการ · เสร็จ '+done:'ยังไม่มีข้อมูล')}));
+    var mine=list.filter(function(it){return it.div===d.id&&it.ms<=m1&&it.me>=m0;}).sort(byTime),pd=tally()[d.id],real=pd.n,done=pd.done;
+    var nm=h('b',{text:d.name});if(FEAT.rag&&real)nm.appendChild(ragEl(d.id));
+    var lb=h('div',{class:'lb'},nm,h('small',{text:!ST.loaded?'กำลังโหลด…':(real?real+' รายการ · เสร็จ '+done:'ยังไม่มีข้อมูล')}));
     if(real)lb.appendChild(segEl(pd));
     if(writable()&&mayDiv(d.id))lb.appendChild(addBtn('+ เพิ่ม',d.id));
     var tk=h('div',{class:'tk'});
-    if(inFY){var nw=h('i',{class:'nowl'});nw.style.left=(nowFrac*100).toFixed(2)+'%';tk.appendChild(nw);}
-    if(!mine.length)tk.appendChild(h('p',{class:'lane-e',text:ST.loaded?'ยังไม่มีรายการ':''}));
-    mine.forEach(function(it){tk.appendChild(chipEl(it));});
+    if(inZ){var nw=h('i',{class:'nowl'});nw.style.left=(zf*100).toFixed(2)+'%';tk.appendChild(nw);}
+    if(!mine.length)tk.appendChild(h('p',{class:'lane-e',text:ST.loaded?(Z==null?'ยังไม่มีรายการ':'ไม่มีรายการในไตรมาสนี้'):''}));
+    mine.forEach(function(it){var c=chipEl(it);
+      if(Z!=null){var a=Math.max(it.ms,m0),z=Math.min(it.me,m1);c.style.gridColumn=(a-m0+1)+' / '+(z-m0+2);if(it.ms<m0)c.classList.add('cl');if(it.me>m1)c.classList.add('cr');}
+      tk.appendChild(c);});
     inn.appendChild(h('div',{class:'lane d-'+d.id+(up?' up':'')},lb,tk));
   }
   var on=DIVS.filter(function(d){return ST.divOn[d.id];}),half=Math.ceil(on.length/2);
   on.slice(0,half).forEach(function(d){lane(d,true);});
   var ms=h('div',{class:'ms'});
-  for(i=0;i<12;i++){var b=h('button',{type:'button',class:'mo'+(inFY&&i===nowIdx?' now':(i<nowIdx?' past':'')),'aria-pressed':String(i===ST.selMonth),title:'ดูงานเดือน '+MONF[i]+' '+yy(i)},h('span',{class:'mf',text:MONF[i]}),h('span',{class:'mshort',text:MON[i]}),h('small',{text:inFY&&i===nowIdx?'วันนี้ '+now.getDate():String(ce(i).y+543)}));
+  for(i=m0;i<=m1;i++){var b=h('button',{type:'button',class:'mo'+(inFY&&i===nowIdx?' now':(i<nowIdx?' past':'')),'aria-pressed':String(i===ST.selMonth),title:'ดูงานเดือน '+MONF[i]+' '+yy(i)},h('span',{class:'mf',text:MONF[i]}),h('span',{class:'mshort',text:MON[i]}));
     (function(m){b.addEventListener('click',function(){pickMonth(m);});})(i);ms.appendChild(b);}
-  var pf=h('i');pf.style.width=(Math.max(0,Math.min(1,nowFrac))*100).toFixed(2)+'%';ms.appendChild(h('i',{class:'prog'},pf));
-  if(inFY){var tkm=h('i',{class:'tick'});tkm.style.left=(nowFrac*100).toFixed(2)+'%';ms.appendChild(tkm);}
-  inn.appendChild(h('div',{class:'spine'},h('div',{class:'sl',text:'เดือน'}),ms));
+  var pf=h('i');pf.style.width=(Math.max(0,Math.min(1,zf))*100).toFixed(2)+'%';ms.appendChild(h('i',{class:'prog'},pf));
+  var msw=h('div',{class:'msw'},ms),sl=h('div',{class:'sl'},h('span',{text:'เดือน'}));
+  if(FEAT.heat){var ht=h('div',{class:'heat'}),cnt=[],mx=1;
+    for(i=m0;i<=m1;i++){var n=list.filter(function(it){return it.ms<=i&&it.me>=i;}).length;cnt.push(n);if(n>mx)mx=n;}
+    cnt.forEach(function(n,k){var c=h('span',{title:MONF[m0+k]+' มี '+n+' งาน'});if(n){c.appendChild(document.createTextNode(String(n)));c.appendChild(h('small',{text:' งาน'}));c.style.setProperty('--a',Math.round(10+n/mx*60)+'%');if(n/mx>0.6)c.className='hi';}ht.appendChild(c);});
+    msw.appendChild(ht);sl.appendChild(h('span',{class:'sl2',text:'จำนวนงาน'}));}
+  inn.appendChild(h('div',{class:'spine'},sl,msw));
   on.slice(half).forEach(function(d){lane(d,false);});
-  if(inFY){var nl=h('div',{class:'nl'},h('span',{text:'วันนี้ '+now.getDate()+' '+MON[nowIdx]+' '+yy(nowIdx)}));nl.style.left='calc(var(--lab) + (100% - var(--lab)) * '+nowFrac+')';inn.appendChild(nl);}
+  if(inZ){var nl=h('div',{class:'nl'},h('span',{text:'วันนี้ '+now.getDate()+' '+MON[nowIdx]+' '+yy(nowIdx)}));nl.style.left='calc(var(--lab) + (100% - var(--lab)) * '+zf+')';inn.appendChild(nl);}
   w.appendChild(inn);return w;
 }
 /* ---------- แบบ 3 ---------- */
@@ -730,16 +775,35 @@ function applyFit(){
   root.classList.remove('tight','xtight');root.classList.toggle('fit',on);
   b.hidden=!can;b.textContent=FIT?'ขยายตัวอักษร (เลื่อนดู)':'ย่อให้เห็นเต็มปี';
   if(!on)return;
-  var tk=root.querySelector('.tk')||root.querySelector('.axis'),mw=tk?tk.clientWidth/12:999;
+  var nm=ST.view==='quarters'&&FEAT.zoom&&ST.zoom!=null?3:12,tk=root.querySelector('.tk')||root.querySelector('.axis'),mw=tk?tk.clientWidth/nm:999;
   if(mw<108)root.classList.add('tight');
-  if(mw<82){tk=root.querySelector('.tk')||tk;if(tk.clientWidth/12<82)root.classList.add('xtight');}
+  if(mw<82)root.classList.add('xtight');
 }
 $('fitbtn').addEventListener('click',function(){FIT=!FIT;$('view').removeAttribute('data-v');renderView();});
+/* ขยายดูรายไตรมาส และโหมดนำเสนอ (ลูกศรซ้ายขวาเปลี่ยน ทั้งปี > ไตรมาส 1 ถึง 4, Esc ออก) */
+var ZSEQ=[null,0,1,2,3];
+function setZoom(z){ST.zoom=(z==null||z<0||z>3)?null:z;$('view').removeAttribute('data-v');renderView();}
+function zLabel(){return ST.zoom==null?'ทั้งปีงบประมาณ':'ไตรมาสที่ '+(ST.zoom+1)+' ('+MON[ST.zoom*3]+'–'+MON[ST.zoom*3+2]+' '+yy(ST.zoom*3+2)+')';}
+function stepZoom(d){var i=ZSEQ.indexOf(ST.zoom);setZoom(ZSEQ[(i+d+ZSEQ.length)%ZSEQ.length]);}
+function present(on){
+  document.body.classList.toggle('present',on);$('pbar').hidden=!on;ST.zoom=null;
+  if(on){ST.view='quarters';FIT=true;try{var el=document.documentElement,pr=el.requestFullscreen?el.requestFullscreen():null;if(pr&&pr.then)pr.then(null,function(){});}catch(e){}}
+  else{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}}
+  $('view').removeAttribute('data-v');renderView();renderAgenda();window.scrollTo(0,0);
+}
+$('presbtn').hidden=!FEAT.present;$('k-pin').hidden=!FEAT.pin;$('k-rag').hidden=!FEAT.rag;
+$('presbtn').addEventListener('click',function(){present(true);});
+$('pb-x').addEventListener('click',function(){present(false);});
+$('pb-prev').addEventListener('click',function(){stepZoom(-1);});
+$('pb-next').addEventListener('click',function(){stepZoom(1);});
+document.addEventListener('keydown',function(e){if(!document.body.classList.contains('present')||document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape')present(false);else if(e.key==='ArrowRight'){e.preventDefault();stepZoom(1);}else if(e.key==='ArrowLeft'){e.preventDefault();stepZoom(-1);}});
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('present'))present(false);});
 window.addEventListener('resize',function(){applyFit();});
 function renderView(){
   var list=pool().filter(shown),root=$('view'),sx=root.scrollLeft,same=root.getAttribute('data-v')===ST.view,keep=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-id');
   var el=ST.view==='quarters'?renderV2(list):ST.view==='board'?renderV3(list):renderV1(list);
-  root.textContent='';root.appendChild(el);applyFit();root.setAttribute('data-v',ST.view);
+  root.textContent='';root.appendChild(el);applyFit();root.setAttribute('data-v',ST.view);$('pb-lab').textContent=zLabel();
   /* จอแคบ: คงตำแหน่งเลื่อนเดิมไว้ และเปิดครั้งแรกให้เลื่อนไปที่เดือนปัจจุบัน */
   if(same)root.scrollLeft=sx;else root.scrollLeft=(inFY&&ST.view!=='board'&&root.scrollWidth>root.clientWidth+40)?Math.max(0,nowFrac*root.scrollWidth-root.clientWidth*0.42):0;
   $('v-title').textContent=VIEWS[ST.view][0];$('v-sub').textContent=VIEWS[ST.view][1];
@@ -1068,13 +1132,29 @@ function fileStore(){
     put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
     return new Blob(ch,{type:'application/pdf'});
   }
-  $('exp').hidden=false;
+  /* ไฟล์ปฏิทิน (.ics) สำหรับ Outlook: รายการตามตัวกรองที่เลือกอยู่ เป็นกิจกรรมทั้งวัน ไม่กันเวลาในปฏิทิน */
+  function icsOf(){
+    var enc=new TextEncoder(),out=[],stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+    function p2(n){return (n<10?'0':'')+n;}
+    function ymd(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());}
+    function esc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+    function line(t){var cur='',n=0,i,ch,bl;for(i=0;i<t.length;i++){ch=t[i];if(ch>='\uD800'&&ch<='\uDBFF'&&i+1<t.length)ch+=t[++i];bl=enc.encode(ch).length;if(n+bl>73){out.push(cur);cur=' ';n=1;}cur+=ch;n+=bl;}out.push(cur);}
+    line('BEGIN:VCALENDAR');line('VERSION:2.0');line('PRODID:-//MWA Innovation//Big Picture FY'+FY+'//TH');line('CALSCALE:GREGORIAN');line('METHOD:PUBLISH');line('X-WR-CALNAME:'+esc('Big Picture ปีงบประมาณ '+FY));
+    var list=pool().filter(shown).sort(byTime);
+    list.forEach(function(it){var c=ce(it.ms),st=new Date(c.y,c.m,it.ds||1),e=endDate(it),e1=new Date(e.getFullYear(),e.getMonth(),e.getDate()+1);
+      line('BEGIN:VEVENT');line('UID:'+String(it.id).replace(/[^\w\-]/g,'')+'@bigpicture-fy'+FY+'.mwa');line('DTSTAMP:'+stamp);line('DTSTART;VALUE=DATE:'+ymd(st));line('DTEND;VALUE=DATE:'+ymd(e1));
+      line('SUMMARY:'+esc((it.star?'★ ':'')+it.title));line('DESCRIPTION:'+esc(DIVMAP[it.div].name+' · '+TYPES[it.type]+' · '+STAT[eff(it)]+(it.note?'\n'+it.note:'')));line('CATEGORIES:'+esc(DIVMAP[it.div].name));line('TRANSP:TRANSPARENT');line('END:VEVENT');});
+    line('END:VCALENDAR');
+    return {blob:new Blob([out.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}),n:list.length};
+  }
+  $('exp').hidden=false;$('exp').querySelector('[data-x=ics]').hidden=!FEAT.ics;
   Array.prototype.forEach.call($('exp').querySelectorAll('button'),function(b){b.addEventListener('click',function(){
-    var k=b.getAttribute('data-x'),lab=b.textContent,base='BigPicture'+FY+'-'+(k==='xlsx'?'':ST.view+'-')+dstamp();
+    var k=b.getAttribute('data-x'),lab=b.textContent,base='BigPicture'+FY+'-'+(k==='xlsx'?'':k==='ics'?'calendar-':ST.view+'-')+dstamp();
     function done(){b.disabled=false;b.textContent=lab;}
     function bad(e){console.warn('[export]',e&&(e.stack||e.message||e));done();$('foot-note').textContent='ส่งออก '+lab+' ไม่สำเร็จบนเบราว์เซอร์นี้ ลองใช้ Chrome หรือ Edge บนคอมพิวเตอร์';$('foot-note').scrollIntoView({block:'nearest'});}
     b.disabled=true;b.textContent='กำลังสร้าง…';
     try{
+      if(k==='ics'){var cal=icsOf();if(!cal.n){done();$('foot-note').textContent='ไม่มีรายการตามตัวกรองที่เลือก จึงไม่ได้สร้างไฟล์ปฏิทิน';return;}dl(cal.blob,base+'.ics');logEv('export',null,'ปฏิทิน '+cal.n+' รายการ');done();return;}
       if(k==='xlsx'){dl(itemsXlsx(),base+'.xlsx');logEv('export',null,'Excel '+pool().length+' รายการ');done();return;}
       shot().then(function(r){
         if(k==='jpg'){dl(r.blob,base+'.jpg');logEv('export',null,'JPG '+VIEWS[ST.view][0]);done();return;}
