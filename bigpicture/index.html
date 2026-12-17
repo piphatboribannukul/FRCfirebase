@@ -319,6 +319,12 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 #sec-view .ph #presbtn{order:1}
 #sec-view .ph .exp{order:2}
 #sec-view .ph .keys{order:3;margin-left:auto}
+#sec-view .ph .dkeys{order:4;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px}
+#sec-view .ph .dkeys[hidden]{display:none}
+.dkeys button{font:inherit;font-size:14.5px;font-weight:700;line-height:1.3;cursor:pointer;padding:6px 14px 6px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 24%,#fff);border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,#fff);color:color-mix(in srgb,var(--c) 62%,var(--ink))}
+.dkeys button:hover{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.dkeys button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.dkeys button[aria-pressed=false]{background:#fff;border-color:var(--line);border-left-color:#cbd5e1;color:var(--mute);font-weight:500}
 /* โหมดนำเสนอ */
 .pbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
 .pbar b{font-size:20px;font-weight:700}
@@ -438,6 +444,8 @@ body.present .exp,body.present #presbtn{display:none}
  .ph h3{font-size:15.5px}
  .ph small{font-size:12.5px}
  .keys{font-size:11px;gap:2px 7px}
+ #sec-view .ph .dkeys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .dkeys button{font-size:12.5px;padding:5px 8px 5px 8px;border-left-width:4px;text-align:left}
  .keys i{margin-right:0}
  .v2.zoomed .qs{flex-wrap:wrap;gap:6px}
  .v2.zoomed .qs .qc{flex:1 1 100%;order:-1}
@@ -594,6 +602,7 @@ body.gated{overflow:hidden}
     <div class="keys" aria-label="ความหมายของสีและกรอบ"><span><i class="k-doing"></i>กำลังดำเนินการ</span><span><i class="k-done"></i>เสร็จแล้ว</span><span><i class="k-late"></i>เลยกำหนด</span><span><b class="star">★</b>กิจกรรมเด่น</span></div>
     <button class="btn ghost sm" type="button" id="presbtn">ขยาย</button>
     <div class="exp" id="exp" hidden><span>ส่งออก</span><button class="btn ghost sm" type="button" data-x="pdf">PDF</button><button class="btn ghost sm" type="button" data-x="jpg">JPG</button><button class="btn ghost sm" type="button" data-x="xlsx">Excel</button><button class="btn ghost sm" type="button" data-x="ics" title="ไฟล์ปฏิทินสำหรับ Outlook ตามตัวกรองที่เลือกอยู่">ปฏิทิน</button></div>
+    <div class="dkeys" id="dkeys" hidden aria-label="สีประจำกอง กดเพื่อซ่อนหรือแสดงกอง"></div>
   </div>
   <div class="vwrap" id="view"></div>
 </section>
@@ -614,7 +623,7 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.16 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.17 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
@@ -1020,10 +1029,16 @@ $('view').addEventListener('click',function(e){
   if(!this.classList.contains('ovw'))return;e.preventDefault();e.stopPropagation();
   var r=this.firstElementChild.getBoundingClientRect();setZoom(Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4))));
 },true);
+function divKeys(){
+  var box=$('dkeys'),on=ST.view==='timeline';box.hidden=!on;box.textContent='';if(!on)return;var tl=tally();
+  DIVS.forEach(function(d){if(d.id==='dept'&&!tl.dept.n)return;
+    var b=h('button',{type:'button',class:'d-'+d.id,'aria-pressed':String(ST.divOn[d.id]),title:'กดเพื่อซ่อนหรือแสดง'+d.name,text:d.name});
+    b.addEventListener('click',function(){ST.divOn[d.id]=!ST.divOn[d.id];renderAll();});box.appendChild(b);});
+}
 function renderView(){
   var list=pool().filter(shown),root=$('view'),sx=root.scrollLeft,same=root.getAttribute('data-v')===ST.view,keep=document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute('data-id');
   var el=ST.view==='quarters'?renderV2(list):ST.view==='board'?renderV3(list):ST.view==='wheel'?renderV4(list):renderV1(list);
-  root.textContent='';root.appendChild(el);applyFit();root.setAttribute('data-v',ST.view);$('pb-lab').textContent=zLabel();
+  root.textContent='';root.appendChild(el);divKeys();applyFit();root.setAttribute('data-v',ST.view);$('pb-lab').textContent=zLabel();
   /* จอแคบ: คงตำแหน่งเลื่อนเดิมไว้ และเปิดครั้งแรกให้เลื่อนไปที่เดือนปัจจุบัน */
   if(same)root.scrollLeft=sx;else root.scrollLeft=(inFY&&(ST.view==='quarters'||ST.view==='timeline')&&root.scrollWidth>root.clientWidth+40)?Math.max(0,nowFrac*root.scrollWidth-root.clientWidth*0.42):0;
   Array.prototype.forEach.call($('tabs').children,function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-v')===ST.view));});
@@ -1297,7 +1312,7 @@ function fileStore(){
     return xlsx([{name:'ข้อมูล',cols:[30,46,12,10,12,12,16,18,13,50,12,28,20,28,20],rows:rows}]);
   }
   /* ภาพของมุมมองที่เปิดอยู่: จัดหน้าในกรอบกว้าง 1760px (ได้หน้าตาแบบจอคอมพิวเตอร์แม้กดจากมือถือ) แล้ววาดลง canvas */
-  var SHOT_W=1760,SHOT_CSS='.shot{width:'+SHOT_W+'px;box-sizing:border-box;padding:26px 28px 20px;background:#eef3f9}.shot-h{display:flex;align-items:center;gap:16px;margin:0 0 16px}.shot-h img{width:56px;height:56px;flex:none}.shot-h .t{flex:1;min-width:0}.shot-h b{display:block;font-size:27px;font-weight:700;line-height:1.25}.shot-h small{display:block;font-size:15px;color:#64748b}.shot-h .m{text-align:right;font-size:14.5px;color:#334155;line-height:1.5}.shot-h .m b{font-size:17px;font-weight:600}.shot-b{background:#fff;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden}.shot-k{padding:12px 18px;border-bottom:1px solid #eaf0f7}.shot .v1,.shot .v2{min-width:0}.shot .lb,.shot .spine .sl{position:static}.shot .mini,.shot .addm{display:none!important}.shot .it,.shot .lb,.shot .ms,.shot .mo,.shot .mp,.shot .mc,.shot .r{box-shadow:none!important}.shot .it.s-doing{border-left:4px solid var(--c)}.shot .chip.s-doing,.shot .c1.s-doing{padding-left:10px}.shot .lb{border-left:7px solid var(--c);padding-left:11px}.shot .r{border-left:4px solid var(--c);padding-left:6px}.shot-f{margin:12px 2px 0;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between}';
+  var SHOT_W=1760,SHOT_CSS='.shot-k .dkeys{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.shot-k .dkeys button{font-size:17px;padding:7px 16px 7px 12px}.shot{width:'+SHOT_W+'px;box-sizing:border-box;padding:26px 28px 20px;background:#eef3f9}.shot-h{display:flex;align-items:center;gap:16px;margin:0 0 16px}.shot-h img{width:56px;height:56px;flex:none}.shot-h .t{flex:1;min-width:0}.shot-h b{display:block;font-size:27px;font-weight:700;line-height:1.25}.shot-h small{display:block;font-size:15px;color:#64748b}.shot-h .m{text-align:right;font-size:14.5px;color:#334155;line-height:1.5}.shot-h .m b{font-size:17px;font-weight:600}.shot-b{background:#fff;border:1px solid #dfe7f1;border-radius:16px;overflow:hidden}.shot-k{padding:12px 18px;border-bottom:1px solid #eaf0f7}.shot .v1,.shot .v2{min-width:0}.shot .lb,.shot .spine .sl{position:static}.shot .mini,.shot .addm{display:none!important}.shot .it,.shot .lb,.shot .ms,.shot .mo,.shot .mp,.shot .mc,.shot .r{box-shadow:none!important}.shot .it.s-doing{border-left:4px solid var(--c)}.shot .chip.s-doing,.shot .c1.s-doing{padding-left:10px}.shot .lb{border-left:7px solid var(--c);padding-left:11px}.shot .r{border-left:4px solid var(--c);padding-left:6px}.shot-f{margin:12px 2px 0;font-size:12.5px;color:#64748b;display:flex;justify-content:space-between}';
   function shot(){
     return new Promise(function(res,rej){
       var fr=h('iframe',{'aria-hidden':'true',tabindex:'-1',style:'position:fixed;left:-99999px;top:0;width:'+SHOT_W+'px;height:1000px;border:0;visibility:hidden'});
@@ -1313,7 +1328,7 @@ function fileStore(){
         var tb=el('b',null,'Big Picture ปีงบประมาณ '+FY);tb.style.fontFamily=getComputedStyle(document.querySelector('.top h1')).fontFamily;tt.appendChild(tb);tt.appendChild(el('small',null,'ฝ่ายนวัตกรรมองค์กร การประปานครหลวง'));hd.appendChild(tt);
         if($('f-star-only').checked)flt.push('เฉพาะกิจกรรมเด่น');if($('f-st').value!=='all')flt.push('เฉพาะสถานะ '+STAT[$('f-st').value]);
         mm.appendChild(el('b',null,VIEWS[ST.view]));mm.appendChild(d.createElement('br'));mm.appendChild(d.createTextNode('ข้อมูล ณ '+n.toLocaleString('th-TH',{dateStyle:'long',timeStyle:'short'})+' น.'+(flt.length?' · '+flt.join(' · '):'')));hd.appendChild(mm);root.appendChild(hd);
-        var box=el('div','shot-b'),kw=el('div','shot-k');kw.appendChild(d.importNode(document.querySelector('.ph .keys'),true));box.appendChild(kw);var vc=d.importNode($('view').firstElementChild,true);vc.style.width='';vc.style.transform='';box.appendChild(vc);root.appendChild(box);
+        var box=el('div','shot-b'),kw=el('div','shot-k');kw.appendChild(d.importNode(document.querySelector('.ph .keys'),true));if(!$('dkeys').hidden){var dk=d.importNode($('dkeys'),true);Array.prototype.forEach.call(dk.querySelectorAll('[aria-pressed=false]'),function(x){x.remove();});kw.insertBefore(dk,kw.firstChild);}box.appendChild(kw);var vc=d.importNode($('view').firstElementChild,true);vc.style.width='';vc.style.transform='';box.appendChild(vc);root.appendChild(box);
         var ft=el('div','shot-f');ft.appendChild(el('span',null,location.protocol.indexOf('http')===0?location.origin+location.pathname:'Big Picture FY'+FY));ft.appendChild(el('span',null,pool().length+' รายการ'));root.appendChild(ft);
         d.body.appendChild(root);root.getBoundingClientRect();
         var ready=d.fonts&&d.fonts.ready?d.fonts.ready:Promise.resolve();
