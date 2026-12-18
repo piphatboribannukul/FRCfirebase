@@ -267,6 +267,8 @@ dialog::backdrop{background:rgba(15,27,45,.45);backdrop-filter:blur(3px)}
 .rowend{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}
 .rowend .lft{margin-right:auto}
 .meta{font:500 11px var(--mono);color:var(--mute2);margin:0}
+.gsn{margin:0;padding:8px 11px;border-radius:9px;background:var(--orange2);border:1px solid #f6dfa8;color:#7c4a03;font-size:12.5px;line-height:1.5}
+#frm.gsl input:disabled,#frm.gsl select:disabled{background:var(--bg2);color:var(--mute);cursor:not-allowed}
 .note{font-size:12.5px;color:var(--mute);margin:0}
 @media (max-width:520px){
  .fg{grid-template-columns:1fr}
@@ -623,8 +625,9 @@ body.gated{overflow:hidden}
   <div class="logw"><table class="logt"><thead><tr><th>วันเวลา</th><th>ผู้ใช้</th><th>กิจกรรม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead><tbody id="lgv-b"></tbody></table></div>
 </section>
 <footer class="foot">
-  <span class="ver mono">Big Picture FY2570 รุ่น 3.17 · GitHub + Firebase</span>
+  <span class="ver mono">Big Picture FY2570 รุ่น 3.18 · GitHub + Firebase</span>
   <p id="foot-note">กดรายการเพื่อดูหรือแก้ไข ระบบบันทึกเวลาที่แก้ไขล่าสุดของแต่ละรายการ</p>
+  <p id="gs-note" hidden></p>
   <div class="tools" id="tools" hidden>
     <button class="btn ghost sm" type="button" id="t-log">ประวัติการใช้งาน</button>
     <button class="btn ghost sm" type="button" id="t-acc" hidden>บัญชีผู้ใช้</button>
@@ -652,6 +655,7 @@ body.gated{overflow:hidden}
       <div class="fld full"><label class="chk" for="f-star"><input type="checkbox" id="f-star">กิจกรรมเด่น ★ (อยากให้ผู้บริหารเห็นก่อน)</label></div>
       <div class="fld full"><label for="f-note">หมายเหตุสำหรับผู้บริหาร</label><textarea id="f-note" maxlength="400" placeholder="เช่น เลขที่หนังสือ ผู้รับผิดชอบ สิ่งที่รออยู่"></textarea></div>
     </div>
+    <p class="gsn" id="f-gs" hidden></p>
     <p class="meta" id="f-meta" hidden></p>
     <p class="err" id="f-err" role="alert" hidden></p>
     <div class="rowend">
@@ -1085,13 +1089,15 @@ function openDlg(it,presetDiv,presetMonth){
   $('f-ms').value=it?it.ms:m;$('f-me').value=it?it.me:m;$('f-ds').value=it&&it.ds?it.ds:'';$('f-de').value=it&&it.de?it.de:'';
   $('f-type').value=it?it.type:'meet';$('f-status').value=it?it.status:'doing';$('f-star').checked=!!(it&&it.star);$('f-note').value=it?it.note:'';
   FIELDS.forEach(function(id){$(id).disabled=ro;});if(own)$('f-div').disabled=true;
-  $('f-save').hidden=ro;$('f-del').hidden=ro||!it;$('f-del').textContent='ลบรายการ';
+  var gs=it&&it.gs?it.gs:null;if(gs)['f-div','f-title','f-ms','f-ds','f-me','f-de'].forEach(function(id){$(id).disabled=true;});
+  $('frm').classList.toggle('gsl',!!gs&&!ro);$('f-gs').hidden=!gs;if(gs)$('f-gs').textContent='ชื่อและวันที่มาจาก Google Sheet ของกอง (แท็บ '+gs.tab+' ลำดับ '+gs.n+(gs.raw?' · ในชีตเขียนว่า "'+gs.raw+'"':'')+') แก้ที่ชีตแล้วหน้านี้เปลี่ยนตาม'+(ro?'':' ส่วนประเภท สถานะ กิจกรรมเด่น และหมายเหตุ แก้ที่นี่ได้')+(gs.ok?'':' · วันที่ในชีตอ่านไม่ได้ จึงใช้วันที่เดิมที่บันทึกไว้')+(gs.clip?' · ช่วงเวลาเกินปีงบประมาณ แสดงเฉพาะส่วนที่อยู่ในปี':'');
+  $('f-save').hidden=ro;$('f-del').hidden=ro||!it||!!gs;$('f-del').textContent='ลบรายการ';
   var meta=$('f-meta'),parts=[];
   function stamp(lab,by,at){var d=at?new Date(at):null,ok=d&&!isNaN(d);if(!by&&!ok)return;parts.push(lab+(by?'โดย '+by:'')+(ok?(by?' · ':'')+d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''));}
   if(it){stamp('สร้าง',it.createdBy,it.createdAt);stamp('แก้ไขล่าสุด',it.updatedBy,it.updatedAt);}
   meta.hidden=!parts.length;meta.textContent=parts.join('  |  ');
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
-  if(!ro)$('f-title').focus();
+  if(!ro)$(gs?'f-status':'f-title').focus();
 }
 function closeDlg(d){d=d||dlg;if(d.close)d.close();else d.removeAttribute('open');}
 $('f-cancel').addEventListener('click',function(){closeDlg();});
@@ -1128,7 +1134,122 @@ $('f-del').addEventListener('click',function(){
 
 /* ---------- ที่เก็บข้อมูล ---------- */
 function setSync(c,m){var s=$('sync');s.className='sync '+c;s.querySelector('span').textContent=m;s.title=m;}
-function onData(map){ST.items=map;ST.loaded=true;renderAll();}
+/* ---------- Google Sheet ของกอง ----------
+   ชื่อกิจกรรมและวันที่อ่านจากชีต (แท็บละกอง: ลำดับ | ชื่อกิจกรรม | วันที่ | หมายเหตุ) ทุกครั้งที่เปิดหน้า และอ่านซ้ำทุก 5 นาที
+   ประเภท สถานะ กิจกรรมเด่น และหมายเหตุ ยังเก็บใน Firebase ใต้รหัสเดียวกัน (รหัสกอง + ลำดับ 2 หลัก เช่น inno14)
+   ถ้าอ่านชีตไม่ได้ หน้าเว็บแสดงข้อมูลใน Firebase ตามเดิม */
+var GS={id:'1X2Ol3gFIgMunGRlGtIjTO8LPPAXY5H7V6rfFEu3ldeQ',tabs:{std:'กวช',intl:'กผต.',inno:'กนว.',km:'กบอ.'},data:{},at:null,err:'',sig:'',busy:false,LSK:'bigPictureFY'+FY+'_gs1'},FBMAP=new Map(),GSN=0;
+try{var gsRaw=JSON.parse(localStorage.getItem(GS.LSK)||'null');if(gsRaw&&gsRaw.id===GS.id&&gsRaw.data)GS.data=gsRaw.data;}catch(e){}
+var GS_MON=[[/มกราคม/,1],[/กุมภาพันธ์/,2],[/มีนาคม/,3],[/เมษายน/,4],[/พฤษภาคม/,5],[/มิถุนายน/,6],[/กรกฎาคม/,7],[/สิงหาคม/,8],[/กันยายน/,9],[/ตุลาคม/,10],[/พฤศจิกายน/,11],[/ธันวาคม/,12],
+  [/ม\.?\s?ค\.?/,1],[/ก\.?\s?พ\.?/,2],[/มี\.?\s?ค\.?/,3],[/เม\.?\s?ย\.?/,4],[/พ\.?\s?ค\.?/,5],[/มิ\.?\s?ย\.?/,6],[/ก\.?\s?ค\.?/,7],[/ส\.?\s?ค\.?/,8],[/ก\.?\s?ย\.?/,9],[/ต\.?\s?ค\.?/,10],[/พ\.?\s?ย\.?/,11],[/ธ\.?\s?ค\.?/,12]];
+function gsYear(y){y=+y;if(y<100)return y>=40?2500+y:2543+y;return y<2400?y+543:y;}
+/* ส่วนหนึ่งของวันที่ เช่น "12/2/2027" "26" "12/2027" "16 ก.ค. 2570" คืน {d,m,y} (ปีเป็น พ.ศ.) */
+function gsPart(s){
+  s=String(s).trim();if(!s)return null;var i,k,m;
+  for(i=0;i<GS_MON.length;i++){k=GS_MON[i][0].exec(s);if(k){
+    var a=s.slice(0,k.index).trim(),b=s.slice(k.index+k[0].length).replace(/^(พ\.ศ\.|ค\.ศ\.)?\s*/,'').trim();
+    if((a&&!/^\d{1,2}$/.test(a))||(b&&!/^\d{2,4}$/.test(b)))return null;
+    return {d:a?+a:null,m:GS_MON[i][1],y:b?gsYear(b):null};}}
+  if(!/^\d{1,4}(\/\d{1,4}){0,2}$/.test(s))return null;m=s.split('/').map(Number);
+  if(m.length===3)return {d:m[0],m:m[1],y:gsYear(m[2])};
+  if(m.length===2)return m[1]>31?{d:null,m:m[0],y:gsYear(m[1])}:{d:m[0],m:m[1],y:null};
+  return m[0]>31?null:{d:m[0],m:null,y:null};
+}
+/* ข้อความวันที่จากชีต → {ms,me,ds,de,clip} หรือ null ถ้าอ่านไม่ได้หรืออยู่นอกปีงบประมาณ */
+function gsDate(v){
+  if(v==null)return null;var s=String(v).trim(),g=/^Date\((\d+),(\d+),(\d+)/.exec(s),L,R,p;
+  if(g){L=R={d:+g[3],m:+g[2]+1,y:gsYear(g[1])};}
+  else{
+    s=s.replace(/[–—~]|ถึง/g,'-').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ');
+    if(/^ตลอดปี/.test(s))return {ms:0,me:11,ds:null,de:null,clip:false};
+    p=s.split('-');if(p.length>2)return null;
+    R=gsPart(p[p.length-1]);if(!R)return null;
+    if(p.length===2){L=gsPart(p[0]);if(!L)return null;
+      if(R.m==null){R.m=L.m;if(R.y==null)R.y=L.y;}
+      if(L.m==null)L.m=R.m;
+      if(L.y==null&&R.y!=null)L.y=L.m>R.m?R.y-1:R.y;
+      if(R.y==null&&L.y!=null)R.y=R.m<L.m?L.y+1:L.y;
+    }else L=R;
+  }
+  if(L.m==null||R.m==null||L.m<1||L.m>12||R.m<1||R.m>12)return null;
+  if(L.y==null)L.y=L.m>=10?FY-1:FY;if(R.y==null)R.y=R===L?L.y:(R.m>=10&&L.m>=10?L.y:(R.m>=10?FY-1:FY));
+  var a=(L.y-(FY-1))*12+(L.m-10),b=(R.y-(FY-1))*12+(R.m-10),o={clip:false};
+  if(b<a||b<0||a>11)return null;
+  o.ms=a<0?0:a;o.ds=a<0?null:int(L.d,1,mdays(o.ms));if(a<0)o.clip=true;
+  o.me=b>11?11:b;o.de=b>11?null:int(R.d,1,mdays(o.me));if(b>11)o.clip=true;
+  if(o.ms===o.me){if(L===R||o.de===o.ds)o.de=null;if(o.ds&&o.de&&o.de<o.ds)return null;}
+  return o;
+}
+function gsTitle(t){return String(t==null?'':t).replace(/\s+/g,' ').replace(/(\S)\(/g,'$1 (').replace(/\s+\)/g,')').trim();}
+/* ชื่อสองชื่อเป็นกิจกรรมเดียวกันหรือไม่ (ทนต่อการแก้คำเล็กน้อย) ใช้ตัดสินว่าจะนำสถานะและหมายเหตุที่บันทึกไว้มาใช้กับแถวในชีตหรือไม่ */
+function gsSame(a,b){
+  function k(s){return String(s).toLowerCase().replace(/[\s.()\[\]\-–_,:;'"\/]/g,'');}a=k(a);b=k(b);if(a===b)return true;if(a.length<2||b.length<2)return false;
+  var m={},i,n=0;for(i=0;i<a.length-1;i++){var g=a.substr(i,2);m[g]=(m[g]||0)+1;}
+  for(i=0;i<b.length-1;i++){var h=b.substr(i,2);if(m[h]>0){m[h]--;n++;}}
+  return 2*n/(a.length+b.length-2)>=0.6;
+}
+function gsGet(tab,range){
+  var u='https://docs.google.com/spreadsheets/d/'+GS.id+'/gviz/tq?sheet='+encodeURIComponent(tab)+'&headers=0&range='+range+'&tqx=out:json';
+  function ok(j){if(!j||j.status!=='ok'||!j.table)throw new Error('gviz');return j.table;}
+  return fetch(u,{credentials:'omit',cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.text();})
+    .then(function(t){var a=t.indexOf('{'),b=t.lastIndexOf('}');return ok(JSON.parse(t.slice(a,b+1)));})
+    .catch(function(){return new Promise(function(res,rej){
+      var cb='__bpgs'+(++GSN),sc=document.createElement('script'),tm=setTimeout(function(){end();rej(new Error('timeout'));},12000);
+      function end(){clearTimeout(tm);try{delete window[cb];}catch(e){window[cb]=undefined;}sc.remove();}
+      window[cb]=function(j){end();try{res(ok(j));}catch(e){rej(e);}};sc.onerror=function(){end();rej(new Error('load'));};
+      sc.src=u+';responseHandler:'+cb;document.head.appendChild(sc);});});
+}
+function gsCell(c){return c&&c.v!=null?c.v:null;}
+function gsTab(div){
+  var tab=GS.tabs[div];
+  return gsGet(tab,'A1:D150').then(function(tb){
+    var rows=[],miss=[];
+    (tb.rows||[]).forEach(function(r){var c=r.c||[],n=Number(gsCell(c[0])),t=gsTitle(gsCell(c[1]));
+      if(!t||!isFinite(n)||n<1||n>99||n!==Math.round(n))return;
+      var o={n:n,t:t,c:gsCell(c[2]),d:gsTitle(gsCell(c[3]))};rows.push(o);if(o.c==null)miss.push(o);});
+    /* คอลัมน์วันที่ที่มีทั้งช่องวันที่และช่องข้อความ: Google ส่งมาเฉพาะชนิดที่มีมากกว่า จึงอ่านแถวที่ขาดซ้ำทีละแถว (แถวของลำดับ n คือแถวที่ n+2 และตรวจลำดับกับชื่อซ้ำ) */
+    return Promise.all(miss.slice(0,20).map(function(o){
+      var tries=[2,1,3,0,4];
+      function next(){if(!tries.length)return null;var r=o.n+tries.shift();if(r<1)return next();
+        return gsGet(tab,'A'+r+':D'+r).then(function(t1){var c=((t1.rows||[])[0]||{}).c||[];
+          if(Number(gsCell(c[0]))===o.n&&gsTitle(gsCell(c[1]))===o.t){o.c=gsCell(c[2]);return null;}return next();},next);}
+      return next();})).then(function(){
+      return rows.map(function(o){var dt=gsDate(o.c);return {id:div+(o.n<10?'0':'')+o.n,div:div,n:o.n,title:o.t,raw:o.c==null?'':String(o.c).replace(/^Date\((\d+),(\d+),(\d+).*$/,function(_,y,m,d){return d+'/'+(+m+1)+'/'+y;}),note:o.d,dt:dt};});});
+  });
+}
+function gsLoad(){
+  if(GS.busy)return;GS.busy=true;var bad=[];
+  Promise.all(Object.keys(GS.tabs).map(function(div){return gsTab(div).then(function(rows){GS.data[div]=rows;},function(){bad.push(GS.tabs[div]);});})).then(function(){
+    GS.busy=false;GS.err=bad.length?(bad.length===Object.keys(GS.tabs).length?'all':bad.join(' ')):'';if(GS.err!=='all')GS.at=new Date();
+    try{localStorage.setItem(GS.LSK,JSON.stringify({id:GS.id,data:GS.data}));}catch(e){}
+    var sig=JSON.stringify(GS.data);if(sig!==GS.sig){GS.sig=sig;if(ST.loaded)onData(FBMAP);}else gsNote();
+  });
+}
+/* รวมแถวจากชีตกับรายการใน Firebase */
+function gsMerge(map){
+  var out=new Map(),seen={},has={},bad=[],any=false;
+  Object.keys(GS.tabs).forEach(function(div){(GS.data[div]||[]).forEach(function(r){
+    any=true;has[div]=true;seen[r.id]=true;var f=map.get(r.id),use=f&&f.div===div&&gsSame(f.title,r.title)?f:null,dt=r.dt;
+    if(!dt){if(use){dt={ms:use.ms,me:use.me,ds:use.ds,de:use.de};bad.push({r:r,kept:true});}else{bad.push({r:r,kept:false});return;}}
+    var n=norm(r.id,{div:div,title:r.title,ms:dt.ms,me:dt.me,ds:dt.ds,de:dt.de,type:use?use.type:'event',status:use?use.status:'doing',star:use?use.star:false,note:use?use.note:r.note,
+      updatedAt:use?use.updatedAt:'',updatedBy:use?use.updatedBy:'',createdAt:use?use.createdAt:'',createdBy:use?use.createdBy:''});
+    if(n){n.gs={tab:GS.tabs[div],n:r.n,raw:r.raw,ok:!!r.dt,clip:!!(r.dt&&r.dt.clip)};out.set(r.id,n);}
+  });});
+  map.forEach(function(it,id){if(seen[id])return;var m=/^(std|intl|inno|km)\d\d$/.exec(id);if(m&&has[m[1]])return;out.set(id,it);});
+  GS.bad=bad;GS.on=any;return any?out:map;
+}
+function gsNote(){
+  var p=$('gs-note'),k=$('skip');
+  if(p){p.hidden=false;var rb=h('button',{type:'button',class:'btn ghost sm',id:'gs-re',text:'อ่านชีตใหม่',title:'อ่าน Google Sheet ของกองอีกครั้งตอนนี้'});rb.addEventListener('click',function(){rb.disabled=true;gsLoad();});
+    p.textContent=GS.err==='all'?(GS.on?'อ่าน Google Sheet ของกองไม่ได้ในตอนนี้ แสดงชื่อกิจกรรมและวันที่ชุดที่อ่านได้ครั้งล่าสุด':'อ่าน Google Sheet ของกองไม่ได้ในตอนนี้ แสดงข้อมูลที่บันทึกไว้ในระบบ')
+      :'ชื่อกิจกรรมและวันที่อ่านจาก Google Sheet ของกอง'+(GS.at?' · อ่านล่าสุด '+GS.at.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'')+(GS.err?' · อ่านแท็บ '+GS.err+' ไม่ได้':'');p.appendChild(document.createTextNode(' '));p.appendChild(rb);}
+  if(k){var bad=ST.who?(GS.bad||[]):[];k.textContent='';k.hidden=!bad.length;
+    if(bad.length){k.appendChild(h('b',{text:'วันที่ในชีตที่อ่านไม่ได้ '+bad.length+' แถว (เห็นเฉพาะผู้ที่เข้าใช้งาน)'}));
+      bad.forEach(function(x){k.appendChild(h('span',{text:x.r.div&&GS.tabs[x.r.div]+' ลำดับ '+x.r.n+' '+x.r.title+' · ในชีตเขียนว่า "'+(x.r.raw||'ว่าง')+'" · '+(x.kept?'ใช้วันที่เดิมที่บันทึกไว้ในระบบ':'ยังไม่แสดงบนเส้นเวลา')}));});}}
+}
+function onData(map){FBMAP=map;ST.items=gsMerge(map);ST.loaded=true;renderAll();gsNote();}
+gsLoad();setInterval(gsLoad,300000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&(!GS.at||Date.now()-GS.at>60000))gsLoad();});
 function toMap(obj){var m=new Map();Object.keys(obj||{}).forEach(function(id){var n=norm(id,obj[id]);if(n)m.set(id,n);});return m;}
 
 /* ก. เปิดใน Claude: ฐานข้อมูลร่วมของหน้า */
