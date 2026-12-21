@@ -3071,6 +3071,7 @@ function play(opt = {}) {
       applyIntro(st.intro, st.camT); camera.lookAt(controls.target); if (st.intro >= INTRO_END) { st.introOn = false; applyIntro(INTRO_END + 1); if (st.bigShadow) { st.bigShadow = false; shadowBox(false); } root.classList.remove('intro'); goStep(0, true); } }
     else if (st.walk) walkStep(dt);
     else { tweenStep(dt); controls.update(); }
+    if (st.dirCam) st.dirCam(dt, now);   // ช่องเสียบสำหรับถ่ายวิดีโอ: กำกับกล้องเองต่อจากการเดิน (ก่อนวางป้าย/คำพูด และก่อนเรนเดอร์)
     updateZones(dt);
     W.routeU.uTime.value = now / 1000;
     simPeople(dt, now); syncReal(); yodStep(dt);
