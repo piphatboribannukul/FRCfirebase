@@ -80,15 +80,13 @@ function boothSlots() {
   S.push({ own: 'mwa', i: 2, x: xa + 9.8, z: zc, face: 's', zone: 'north', kind: 'clinic', w: 3, d: 1.3 });
   S.push({ own: 'mwa', i: 0, x: xa + 13.4, z: zc, face: 's', zone: 'north', kind: 'twq', w: 3.9, d: 1.3 });
   // บริษัทพันธมิตร: ห้องแสดงใหม่ (เดิมห้องปิด ข้างห้องพัก · มีประตูเชื่อมห้องพัก) · บูธ 2 × 1 ม. รอบผนัง + เกาะกลางหลังชนกัน 2 บูธ
-  // เรียงตามลำดับที่เดินผ่าน: เกาะกลางฝั่งตะวันตก → ผนังเหนือ → ผนังตะวันออก → เกาะกลางฝั่งตะวันออก → ผนังใต้ → ผนังตะวันตก
+  // ทุกบูธชิดผนัง แนวเดียวกัน · เรียงตามลำดับที่เดินผ่าน: ผนังเหนือ 4 → ผนังตะวันออก 3 → ผนังใต้ 3 → ผนังตะวันตก 2 (กลางห้องโล่ง มีโต๊ะยืน)
   const pN = Z(188) + WT / 2 + 0.5, pS = Z(350) - WT / 2 - 0.5, pE = X(1106) - WT / 2 - 0.5, pW = X(972) + WT / 2 + 0.5, cx = (X(972) + X(1106)) / 2, cz = Z(265);
   const P = (i, x, z, face) => S.push({ own: 'p', i, x, z, face, zone: 'hall', w: 2, d: 1 });
-  P(0, cx - 0.5, cz, 'w');
-  [-3, 0, 3].forEach((dx, k) => P(1 + k, cx + dx, pN, 's'));
+  [-3.9, -1.3, 1.3, 3.9].forEach((dx, k) => P(k, cx + dx, pN, 's'));
   [Z(213), Z(248), Z(283)].forEach((z, k) => P(4 + k, pE, z, 'w'));
-  P(7, cx + 0.5, cz, 'e');
-  [3, 0, -3].forEach((dx, k) => P(8 + k, cx + dx, pS, 'n'));
-  P(11, pW, Z(225), 'e');
+  [3, 0, -3].forEach((dx, k) => P(7 + k, cx + dx, pS, 'n'));
+  [Z(250), Z(212)].forEach((z, k) => P(10 + k, pW, z, 'e'));
   return S;
 }
 const FACE = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 };   // หมุนให้หน้าบูธ (แกน +z ของบูธ) ชี้ไปทิศนั้น
@@ -1043,16 +1041,13 @@ function buildWorld(ctx) {
   //    แท่นเสาเงินคลุมผ้าลูกไม้ วางถ้วย/โล่รางวัล · เคาน์เตอร์หน้าไม้ ไฟใต้ฐาน · กระบะดอกไม้ชมพู/ฟ้า/ขาว · ป้ายตั้ง GECC สองข้าง
   {
     const zw = Z(676) + WT / 2, xc = X(822), WW = 7.6, WH = 3.4, zf = zw + 0.14;
-    const warm = new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.9, emissive: '#fff1da', emissiveIntensity: 0.1 });
+    const warm = new THREE.MeshStandardMaterial({ color: '#c9c1b5', roughness: 0.92 });
     add('lobby', box(WW, WH, 0.14), warm, xc, WH / 2, zw + 0.07);
-    add('lobby', box(WW, 0.05, 0.22), lightStripLobby, xc, WH - 0.04, zf + 0.1, { cast: false });
-    { // แสงอุ่นไล่จากบนผนังลงมา (ระนาบโปร่งใส)
-      const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
-      gr.addColorStop(0, 'rgba(255,214,150,.55)'); gr.addColorStop(0.45, 'rgba(255,226,180,.18)'); gr.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256);
-      const gm = ZM.reg('lobby', new THREE.MeshBasicMaterial({ map: canvasTex(c, 1), transparent: true, depthWrite: false, toneMapped: false }));
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(WW - 0.1, WH * 0.62), gm); pl.position.set(xc, WH - WH * 0.31, zf + 0.004); zg('lobby').add(pl); }
+    const wallFace = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH)); wallFace.position.set(xc, WH / 2, zf + 0.002); zg('lobby').add(wallFace);   // หน้าผนัง: ภาพแสงไฟวอร์มไวท์ (อบลงเท็กซ์เจอร์ ใส่หลังรู้ตำแหน่งแท่น)
+    const warmLed = new THREE.MeshStandardMaterial({ color: '#fff0d6', emissive: '#ffc277', emissiveIntensity: 2.4, toneMapped: false });   // LED warm white (~3000K)
+    add('lobby', box(WW, 0.05, 0.22), M.white, xc, WH - 0.02, zf + 0.1, { cast: false }); add('lobby', box(WW - 0.1, 0.02, 0.04), warmLed, xc, WH - 0.055, zf + 0.04, { cast: false });
     // ซุ้มโค้งขาว + ตรา กปน.
-    const archM = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, metalness: 0.2 }), AR = 0.62, AY = 2.05;
+    const archM = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, metalness: 0.2, emissive: '#fff2dc', emissiveIntensity: 0.35 }), AR = 0.62, AY = 2.05;
     for (const r of [AR, AR - 0.09]) {
       add('lobby', new THREE.TorusGeometry(r, 0.016, 8, 44, Math.PI), archM, xc, AY, zf + 0.12, { cast: false });
       for (const sx of [-1, 1]) add('lobby', box(0.032, AY - 0.92, 0.032), archM, xc + sx * r, 0.92 + (AY - 0.92) / 2, zf + 0.12, { cast: false });
@@ -1068,9 +1063,10 @@ function buildWorld(ctx) {
     add('lobby', box(CW + 0.06, 0.04, CD + 0.05), M.white, xc, CH, cz + 0.02);
     const led = new THREE.MeshStandardMaterial({ color: '#ffd9a0', emissive: '#ffb45a', emissiveIntensity: 2.2, toneMapped: false });
     add('lobby', box(CW - 0.1, 0.03, 0.03), led, xc, 0.035, cz + CD / 2 - 0.03, { cast: false });
-    { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(255,180,90,.75)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
-      const gm = ZM.reg('lobby', new THREE.MeshBasicMaterial({ map: canvasTex(c, 1), transparent: true, depthWrite: false, toneMapped: false }));
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(CW + 0.3, 0.75), gm); fl.rotation.x = -Math.PI / 2; fl.position.set(xc, 0.008, cz + CD / 2 + 0.37); fl.renderOrder = 2; zg('lobby').add(fl); }
+    { const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, 'rgba(255,176,86,1)'); gr.addColorStop(0.35, 'rgba(255,186,100,.45)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 32);
+      const gm = ZM.reg('lobby', new THREE.MeshBasicMaterial({ map: canvasTex(c, 1), transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, opacity: 0.85 }));
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(CW + 0.3, 1.1), gm); fl.rotation.x = -Math.PI / 2; fl.position.set(xc, 0.008, cz + CD / 2 + 0.55); fl.renderOrder = 2; zg('lobby').add(fl); }
+    add('lobby', box(CW - 0.1, 0.02, 0.03), warmLed, xc, CH - 0.035, cz + CD / 2 + 0.01, { cast: false });   // ไฟเส้นใต้ขอบท็อปเคาน์เตอร์
     // แท่นเสาเงินคลุมลูกไม้ + รางวัล (สูงต่ำสลับ กลางสูงสุด)
     const silver = new THREE.MeshStandardMaterial({ color: '#c9ced4', metalness: 0.75, roughness: 0.32 }), lace = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, transparent: true, opacity: 0.92 });
     const gold = new THREE.MeshStandardMaterial({ color: '#d8b04a', metalness: 0.85, roughness: 0.3 }), crystal = new THREE.MeshStandardMaterial({ color: '#cfe4ff', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.75 });
@@ -1088,6 +1084,18 @@ function buildWorld(ctx) {
       else if (t === 2) { add('lobby', new THREE.CylinderGeometry(0.04, 0.05, 0.04, 12), black, x, ty + 0.02, z); add('lobby', new THREE.ConeGeometry(0.05, 0.22, 4), black, x, ty + 0.15, z).rotation.y = 0.6; }
       else { add('lobby', box(0.12, 0.02, 0.07), black, x, ty + 0.01, z); add('lobby', box(0.05, 0.14, 0.05), gold, x, ty + 0.09, z); add('lobby', new THREE.SphereGeometry(0.045, 12, 10), gold, x, ty + 0.2, z); }
     });
+    { // แสง LED warm white บนผนัง: ไฟส่องจากฝ้าไล่ลง + อัพไลต์หลังแท่นรางวัลทุกต้น + ไล่เงาที่ฐาน (วาดลงผืนผ้าใบ แสดงสีตรง ไม่โดนแสงฉากกลบ)
+      const PX = 160, c = document.createElement('canvas'); c.width = Math.round(WW * PX); c.height = Math.round(WH * PX); const g = c.getContext('2d'), Wc = c.width, Hc = c.height;
+      const base = g.createLinearGradient(0, 0, 0, Hc); base.addColorStop(0, '#f2bd6c'); base.addColorStop(0.1, '#d9b585'); base.addColorStop(0.4, '#a09482'); base.addColorStop(1, '#8c806e'); g.fillStyle = base; g.fillRect(0, 0, Wc, Hc);
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 9; i++) { const x = (i + 0.5) / 9 * Wc, gr = g.createRadialGradient(x, 0, 2, x, 0, Hc * 0.55); gr.addColorStop(0, 'rgba(255,180,90,.7)'); gr.addColorStop(0.5, 'rgba(255,180,100,.2)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(x - Hc * 0.55, 0, Hc * 1.1, Hc * 0.55); }
+      const yC = Hc - CH * PX;
+      HS.forEach((h, i) => { const x = ((xc - CW / 2 + 0.38 + i * (CW - 0.76) / (n - 1)) - (xc - WW / 2)) * PX, top = yC - (h + 0.25) * PX;
+        g.save(); g.translate(x, yC); g.scale(1, 2.8); const gr = g.createRadialGradient(0, 0, 2, 0, 0, 0.45 * PX); gr.addColorStop(0, 'rgba(255,160,55,1)'); gr.addColorStop(0.3, 'rgba(255,165,70,.8)'); gr.addColorStop(0.65, 'rgba(255,175,95,.28)'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 0.45 * PX, 0, Math.PI * 2); g.fill(); g.restore(); });
+      g.globalCompositeOperation = 'source-over';
+      const fm = ZM.reg('lobby', new THREE.MeshBasicMaterial({ map: canvasTex(c, 8), toneMapped: false })); fm.map.colorSpace = THREE.SRGBColorSpace; wallFace.material = fm;
+    }
     // ใบประกาศเกียรติคุณ/โล่ ตั้งบนเคาน์เตอร์ช่วงกลาง
     const cert = new THREE.MeshStandardMaterial({ color: '#fbfaf5', roughness: 0.7 }), frameM = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 0.5 });
     [-0.95, -0.6, -0.25, 0.42, 0.78, 1.12].forEach((dx, i) => { const w = i % 3 === 1 ? 0.3 : 0.24, h = i % 3 === 1 ? 0.24 : 0.3, x = xc + dx, z = cz + 0.16;
@@ -1578,46 +1586,69 @@ function buildWorld(ctx) {
       add('dining', new THREE.CylinderGeometry(0.25, 0.25, 0.02, 20), M.alu, x, 0.01, z2, { cast: false });
     });
   }
-  // ── Convention Hall · Workshop ผู้มีส่วนได้ส่วนเสีย: โต๊ะกลุ่ม 6 ชุด (2 แถว × 3) เก้าอี้รอบโต๊ะ · จอหน้าห้องผนังตะวันออก · ฟลิปชาร์ต · ป้ายห้อง
+  // ── Convention Hall · Workshop ผู้มีส่วนได้ส่วนเสีย (ห้องกว้าง 24.5 × 14 ม.)
+  //    เวทีชิดผนังเหนือ + จอ LED · โต๊ะแนวนอน 5 ตัว × 3 แถว เก้าอี้สองฝั่งโต๊ะ (ฝั่งละ 3) · ฟลิปชาร์ตข้างห้อง · ป้ายห้อง
   const wseats = [];
   {
-    const zone = 'ws', ex = X(1390) - WT / 2, cz = (Z(188) + Z(350)) / 2;
+    const zone = 'ws', cx = (X(1108) + X(1390)) / 2, zN = Z(188) + WT / 2, zS = Z(350) - WT / 2;
     const top = new THREE.MeshStandardMaterial({ color: '#f5f6f7', roughness: 0.6 }), legM = new THREE.MeshStandardMaterial({ color: '#3a414b', roughness: 0.5, metalness: 0.4 });
     const chairS = new THREE.MeshStandardMaterial({ color: '#2f5f9e', roughness: 0.7 }), cloth = new THREE.MeshStandardMaterial({ color: '#1d5fc0', roughness: 0.85 });
     const notes = ['#ffd84d', '#ff9fb8', '#8fe0a8', '#8fd0ff'].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
-    const TW = 1.4, TL = 2.6, TH = 0.75;
     const chair = (x, z, yaw) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; zg(zone).add(g);
       add(zone, new RoundedBoxGeometry(0.46, 0.07, 0.44, 2, 0.02), chairS, 0, 0.565, 0, { parent: g }); add(zone, new RoundedBoxGeometry(0.46, 0.42, 0.05, 2, 0.02), chairS, 0, 0.88, -0.22, { parent: g });
       for (const [lx, lz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) add(zone, box(0.025, 0.53, 0.025), legM, lx, 0.265, lz, { parent: g, cast: false });
       wseats.push([x, 0, z, yaw]); };
     let wsr = 5; const wr = () => (wsr = (wsr * 16807) % 2147483647) / 2147483647;
-    [X(1185), X(1245), X(1305)].forEach((tx, ci) => [cz - 3.0, cz + 3.0].forEach((tz, ri) => {
-      add(zone, box(TW, 0.04, TL), top, tx, TH, tz); add(zone, box(TW + 0.02, 0.32, TL + 0.02), cloth, tx, TH - 0.18, tz, { cast: false });
-      for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(zone, box(0.04, TH - 0.02, 0.04), legM, tx + lx * (TW / 2 - 0.08), (TH - 0.02) / 2, tz + lz * (TL / 2 - 0.08), { cast: false });
-      for (const dz of [-0.8, 0, 0.8]) { chair(tx - TW / 2 - 0.36, tz + dz, Math.PI / 2); chair(tx + TW / 2 + 0.36, tz + dz, -Math.PI / 2); }
-      chair(tx, tz - TL / 2 - 0.36, 0); chair(tx, tz + TL / 2 + 0.36, Math.PI);
-      // กระดาษ A1 กลางโต๊ะ + โพสต์อิท + ปากกา
-      add(zone, box(0.6, 0.005, 0.84), M.white, tx, TH + 0.023, tz, { cast: false });
-      for (let k = 0; k < 7; k++) add(zone, box(0.075, 0.006, 0.075), notes[k % 4], tx + (wr() - 0.5) * 0.5, TH + 0.028, tz + (wr() - 0.5) * 0.7, { cast: false }).rotation.y = wr();
-      for (let k = 0; k < 3; k++) add(zone, new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), [M.cap, M.dark, notes[1]][k], tx + (wr() - 0.5) * 0.9, TH + 0.03, tz + (wr() - 0.5) * 1.8, { cast: false }).rotation.z = Math.PI / 2;
-      if (ci === 0 && ri === 0) spec('ws:table', zone, tx, tz, 0, TW, TL, TH + 0.02);
-    }));
-    spec('ws:chair', zone, X(1185) - TW / 2 - 0.36, cz - 3.0, Math.PI / 2, 0.46, 0.46, 1.02);
-    // จอหน้าห้อง (ผนังตะวันออก) + โพเดียม
+    // เวที (สูง 45 ซม.) กว้าง 10 ม. ลึก 2.6 ม. + บันไดขึ้นสองข้าง + กระโปรงเวทีน้ำเงิน + ไฟเส้นหน้าเวที
+    const SW = 10, SD = 2.6, SH = 0.45, sz = zN + SD / 2;
+    const deck = new THREE.MeshStandardMaterial({ color: '#2b2f36', roughness: 0.55 }), skirt = new THREE.MeshStandardMaterial({ color: '#123f86', roughness: 0.8 });
+    add(zone, box(SW, SH - 0.03, SD), skirt, cx, (SH - 0.03) / 2, sz); add(zone, box(SW + 0.04, 0.03, SD + 0.02), deck, cx, SH - 0.015, sz);
+    const ledLine = new THREE.MeshStandardMaterial({ color: '#cfe8ff', emissive: '#8fd0ff', emissiveIntensity: 1.6, toneMapped: false });
+    add(zone, box(SW - 0.2, 0.025, 0.02), ledLine, cx, SH - 0.05, sz + SD / 2 + 0.012, { cast: false });
+    for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) add(zone, box(1.1, (k + 1) * SH / 3, 0.32), deck, cx + sx * (SW / 2 - 0.9), (k + 1) * SH / 6, sz + SD / 2 + 0.16 + (1 - k) * 0.32);
+    // จอ LED บนผนังหลังเวที (6.4 × 2.3 ม.) ขอบดำ + เงาแสงสะท้อนบนพื้นเวที
+    const LW = 6.4, LH = 2.3, ly = SH + 0.25 + LH / 2;
+    add(zone, box(LW + 0.16, LH + 0.16, 0.14), M.dark, cx, ly, zN + 0.07);
     const scM = ZM.reg(zone, new THREE.MeshBasicMaterial({ map: wsScreenTex(), toneMapped: false }));
-    add(zone, box(0.12, 2.6, 4.6), M.dark, ex - 0.06, 1.75, cz);
-    const sc = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.45), scM); sc.position.set(ex - 0.13, 1.75, cz); sc.rotation.y = -Math.PI / 2; zg(zone).add(sc);
-    add(zone, new RoundedBoxGeometry(0.6, 1.1, 0.45, 2, 0.03), M.wood, ex - 1.4, 0.55, cz + 3.1);
-    spec('ws:screen', zone, ex - 0.06, cz, -Math.PI / 2, 4.6, 0.12, 2.6, 0.45);
-    wseats.stand = [[ex - 1.0, cz + 0.6, -Math.PI / 2 - 0.25], [X(1245) + 1.6, cz - 0.2, -2.2]];   // วิทยากรหน้าจอ + ผู้ช่วยเดินดูโต๊ะกลุ่ม
-    // ฟลิปชาร์ต 2 ตัว
-    for (const [fx, fz] of [[X(1340), cz - 4.9], [X(1150), cz + 4.6]]) { const g = new THREE.Group(); g.position.set(fx, 0, fz); g.rotation.y = fx > X(1300) ? -1.1 : 0.9; zg(zone).add(g);
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), scM); sc.position.set(cx, ly, zN + 0.145); zg(zone).add(sc);
+    { const c = document.createElement('canvas'); c.width = 8; c.height = 64; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(80,160,255,.45)'); gr.addColorStop(1, 'rgba(80,160,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 8, 64);
+      const gm = ZM.reg(zone, new THREE.MeshBasicMaterial({ map: canvasTex(c, 1), transparent: true, depthWrite: false, toneMapped: false }));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(LW, 1.8), gm); gl.rotation.x = -Math.PI / 2; gl.position.set(cx, SH + 0.004, zN + 0.95); gl.renderOrder = 2; zg(zone).add(gl); }
+    // แท่นพูด + ลำโพงบนขาตั้ง + กระถางดอกไม้หน้าเวที
+    add(zone, new RoundedBoxGeometry(0.6, 1.1, 0.45, 2, 0.03), M.wood, cx + SW / 2 - 1.7, SH + 0.55, sz + 0.3);
+    for (const sx of [-1, 1]) { const x = cx + sx * (LW / 2 + 0.9); add(zone, new THREE.CylinderGeometry(0.02, 0.02, 1.5, 8), legM, x, SH + 0.75, sz - 0.3, { cast: false }); add(zone, box(0.36, 0.56, 0.32), M.dark, x, SH + 1.75, sz - 0.3); }
+    for (let k = 0; k < 7; k++) { const x = cx - SW / 2 + 0.9 + k * (SW - 1.8) / 6; add(zone, box(0.5, 0.18, 0.24), M.white, x, 0.09, sz + SD / 2 + 0.2, { cast: false });
+      for (let j = 0; j < 6; j++) { const f = add(zone, new THREE.SphereGeometry(1, 8, 6), notes[(k + j) % 2 ? 3 : 1], x + (j - 2.5) * 0.08, 0.24 + (j % 2) * 0.05, sz + SD / 2 + 0.2, { cast: false }); f.scale.setScalar(0.07); } }
+    spec('ws:stage', zone, cx, sz, 0, SW, SD, SH); spec('ws:led', zone, cx, zN + 0.07, 0, LW + 0.16, 0.14, LH + 0.16, ly - (LH + 0.16) / 2);
+    // โต๊ะแนวนอน 5 ตัว × 3 แถว (โต๊ะ 2.0 × 0.9 ม. คลุมผ้า) เก้าอี้ฝั่งละ 3 หันเข้าโต๊ะ
+    const TW = 2.0, TD = 0.9, TH = 0.75, rows = [zN + SD + 2.15, zN + SD + 5.0, zN + SD + 7.85], cols = [-2, -1, 0, 1, 2].map(k => cx + k * 3.6);
+    rows.forEach((tz, ri) => cols.forEach((tx, ci) => {
+      add(zone, box(TW, 0.04, TD), top, tx, TH, tz); add(zone, box(TW + 0.02, 0.32, TD + 0.02), cloth, tx, TH - 0.18, tz, { cast: false });
+      for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(zone, box(0.04, TH - 0.02, 0.04), legM, tx + lx * (TW / 2 - 0.08), (TH - 0.02) / 2, tz + lz * (TD / 2 - 0.08), { cast: false });
+      for (const dx of [-0.65, 0, 0.65]) { chair(tx + dx, tz - TD / 2 - 0.34, 0); chair(tx + dx, tz + TD / 2 + 0.34, Math.PI); }
+      add(zone, box(0.84, 0.005, 0.6), M.white, tx, TH + 0.023, tz, { cast: false });
+      for (let k = 0; k < 6; k++) add(zone, box(0.075, 0.006, 0.075), notes[k % 4], tx + (wr() - 0.5) * 1.5, TH + 0.028, tz + (wr() - 0.5) * 0.6, { cast: false }).rotation.y = wr();
+      for (let k = 0; k < 2; k++) add(zone, new THREE.CylinderGeometry(0.008, 0.008, 0.14, 6), [M.cap, M.dark][k], tx + (wr() - 0.5) * 1.6, TH + 0.03, tz + (wr() - 0.5) * 0.6, { cast: false }).rotation.z = Math.PI / 2;
+      if (ci === 0 && ri === 0) spec('ws:table', zone, tx, tz, 0, TW, TD, TH + 0.02);
+    }));
+    spec('ws:chair', zone, cols[0], rows[0] - TD / 2 - 0.34, 0, 0.46, 0.46, 1.02);
+    // ฟลิปชาร์ต 2 ตัว ข้างเวที
+    for (const [fx, fz, ry] of [[cx - SW / 2 - 1.2, zN + 1.6, 0.5], [cx + SW / 2 + 1.2, zN + 1.6, -0.5]]) { const g = new THREE.Group(); g.position.set(fx, 0, fz); g.rotation.y = ry; zg(zone).add(g);
       for (const sx of [-0.3, 0.3]) add(zone, box(0.03, 1.8, 0.03), legM, sx, 0.9, 0.1, { parent: g, cast: false });
       add(zone, box(0.7, 0.95, 0.02), M.white, 0, 1.35, 0.13, { parent: g }); add(zone, box(0.5, 0.05, 0.021), M.cap, 0, 1.6, 0.14, { parent: g, cast: false }); add(zone, box(0.4, 0.04, 0.021), notes[2], 0, 1.4, 0.14, { parent: g, cast: false }); }
     // ป้ายห้องบนผนังตะวันตก (ด้านใน) + ป้ายเหนือประตูทั้งสองบานฝั่งทางเดิน
     const wsSign = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: signCanvas([['Convention Hall · Workshop', 700, 120, 120], ['ผู้มีส่วนได้ส่วนเสีย การประปานครหลวง', 600, 76, 225, '#bfe3ff', F_BODY]], '#123f86', '#fff', 1600, 330), roughness: 0.5 }));
-    { const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.87), wsSign); pl.position.set(X(1108) + WT / 2 + 0.02, 2.05, cz); pl.rotation.y = Math.PI / 2; zg(zone).add(pl); }
+    { const pl = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.87), wsSign); pl.position.set(X(1108) + WT / 2 + 0.02, 2.05, (zN + zS) / 2); pl.rotation.y = Math.PI / 2; zg(zone).add(pl); }
     for (const [x0, x1] of [[1112, 1150], [1335, 1375]]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), wsSign); pl.position.set((X(x0) + X(x1)) / 2, 2.7, Z(350) + WT / 2 + 0.02); zg(zone).add(pl); }
+    wseats.stand = [[cx - 1.2, sz + 0.5, Math.PI], [cx + 4.2, rows[1] - 1.4, 2.6]];   // วิทยากรบนเวที (หันหาผู้ฟัง) + ผู้ช่วยเดินดูโต๊ะ
+    wseats.standY = [SH, 0];
+  }
+  // ── ห้องแสดงพันธมิตร: โต๊ะยืน 2 ตัวกลางห้อง (ที่ว่างกลางวงเดิน)
+  {
+    const cx = (X(972) + X(1106)) / 2, ctop = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), sock = new THREE.MeshStandardMaterial({ color: '#f3f4f6', roughness: 0.9 });
+    const sockG = new THREE.LatheGeometry([[0.3, 0.0], [0.26, 0.05], [0.14, 0.25], [0.09, 0.55], [0.12, 0.8], [0.3, 1.0], [0.4, 1.06]].map(([r, y]) => new THREE.Vector2(r, y)), 28);   // ผ้ายืดคลุมโต๊ะ: เอวคอดกลาง บานบน-ล่าง
+    for (const z of [Z(250), Z(285)]) { add('hall', new THREE.CylinderGeometry(0.4, 0.4, 0.03, 28), ctop, cx, 1.08, z); add('hall', sockG, sock, cx, 0, z); }
+    spec('pex:table1', 'hall', cx, Z(250), 0, 0.8, 0.8, 1.1);
   }
   // ── ป้ายบอกทางห้องแสดงพันธมิตร: เหนือประตูห้องพักฝั่งทางเดิน + เหนือประตูเชื่อม (ฝั่งห้องพัก)
   {
@@ -2082,7 +2113,7 @@ function makePeople(parent, booths, seats, routeAt, L, wseats = []) {
   // ห้อง Workshop: ผู้เข้าร่วมนั่งรอบโต๊ะกลุ่ม (ราว 3 ใน 4 ของเก้าอี้) หันเข้าหาโต๊ะ · วิทยากร/ผู้ช่วยยืน
   wseats.forEach(st => { if (rnd() < 0.27) return; const yaw = st[3] || 0, p = merged(who({ sit: true }), { legL: -Math.PI / 2, legR: -Math.PI / 2, armL: -0.85, armR: -0.7, foreR: -0.5 });
     p.g.position.set(st[0] + Math.sin(yaw) * 0.04, st[1] - 0.36, st[2] + Math.cos(yaw) * 0.04); p.g.rotation.y = yaw; p.seat = st; p.mode = 'sit'; list.push(p); });
-  (wseats.stand || []).forEach(([x, z, yaw], i) => { const p = merged(who({ staff: true }), i ? { armL: -0.12, armR: -0.3, foreR: -0.6 } : { armL: -0.1, armR: -0.75, foreR: -0.4 }); p.g.position.set(x, 0, z); p.g.rotation.y = yaw; p.mode = 'stand'; p.ph = rnd() * 6; p.staff = true; list.push(p); });
+  (wseats.stand || []).forEach(([x, z, yaw], i) => { const p = merged(who({ staff: true }), i ? { armL: -0.12, armR: -0.3, foreR: -0.6 } : { armL: -0.1, armR: -0.75, foreR: -0.4 }); p.g.position.set(x, (wseats.standY || [])[i] || 0, z); p.g.rotation.y = yaw; p.mode = 'stand'; p.ph = rnd() * 6; p.staff = true; list.push(p); });
   { // ผู้นั่งนิ่ง → รวมทั้งห้องเป็น mesh เดียว
     const sit = list.filter(p => p.mode === 'sit'), sitG = new THREE.Group(), geos = [];
     for (const p of sit) { p.g.updateMatrix(); const m = p.g.children[0]; geos.push(m.geometry.clone().applyMatrix4(p.g.matrix)); m.geometry.dispose(); parent.remove(p.g); p.g = sitG; p.body = sitG; }
@@ -2113,12 +2144,12 @@ function tourSteps(W) {
     { t: 'ผนังจัดแสดงรางวัล กปน.', d: 'ผนังกลางโถงหน้าห้องประชุม 502 จัดแสดงถ้วยและโล่รางวัลของ กปน. บนแท่นเสาเงิน ซุ้มโค้งขาว เคาน์เตอร์หน้าไม้พร้อมไฟใต้ฐาน กระบะดอกไม้ และป้ายรางวัล GECC สองข้าง เป็นจุดถ่ายรูปแรกของงาน', focus: 'lobby', cam: P(822, 748, 2.0), tgt: P(822, 676, 1.45), j: 0 },
     { t: 'ทางเดินนวัตกรรม กปน.', d: 'ชิดผนังส่วนบริการฝั่งซ้าย: วารีกุญชร หุ่นยนต์สำรวจคลองส่งน้ำดิบ (เหรียญเงิน iENA 2022 เยอรมนี) บนแท่นจัดแสดง ตามด้วย Snap On อุปกรณ์ช่วยขยายแหวนยางยีโบลท์ (06) · C.I.A. Camera Intelligence Alert (08) · บูธ 07 ทางเดินกว้างราว 6 ม.', focus: 'mwa', cam: P(955, 740, 4.6), tgt: P(893, 575, 1.4), j: 1 },
     { t: 'ห้องพัก · Coffee break', d: 'เข้าจากทางเดินเหนือ มีเคาน์เตอร์อาหารว่างและโต๊ะยืน ผนังกระจกมองเห็นคลองประปา ประตูฝั่งตะวันออกเชื่อมไปห้องแสดงบริษัทพันธมิตร', focus: 'dining', cam: P(1000, 395, 9), tgt: P(905, 260, 0.5), j: 2 },
-    { t: 'ห้องแสดงบริษัทพันธมิตร · 12 บูธ', d: 'ห้องถัดจากห้องพัก เข้า–ออกทางประตูเชื่อม เดินวนรอบห้อง: บูธรอบผนัง 10 บูธ และเกาะกลางหลังชนกัน 2 บูธ แต่ละบูธนำผลิตภัณฑ์มาตั้งโชว์', focus: 'hall', cam: P(1039, 420, 19), tgt: P(1039, 262, 0), j: 2 },
-    { t: 'บูธพันธมิตร', d: 'Yokogawa ชุดวิเคราะห์ (เกาะกลาง) · ผนังเหนือ: Petroinstrument หัววัด · ProMinent ปั๊มจ่ายสาร · DKD เครื่องมือภาคสนาม · ผนังตะวันออก: UHM มาตรวัดการไหล · GF ท่อและวาล์ว · IWAKI ปั๊มเคมี · HACH เครื่องวิเคราะห์ (เกาะกลาง)', focus: 'hall', cam: P(990, 335, 3.4), tgt: P(1060, 215, 1.0), j: 2 },
+    { t: 'ห้องแสดงบริษัทพันธมิตร · 12 บูธ', d: 'ห้องถัดจากห้องพัก เข้า–ออกทางประตูเชื่อม เดินวนรอบห้อง: บูธ 12 บูธชิดผนังแนวเดียวกัน (เหนือ 4 · ตะวันออก 3 · ใต้ 3 · ตะวันตก 2) กลางห้องมีโต๊ะยืนพักคุย แต่ละบูธนำผลิตภัณฑ์มาตั้งโชว์', focus: 'hall', cam: P(1039, 420, 19), tgt: P(1039, 262, 0), j: 2 },
+    { t: 'บูธพันธมิตร', d: 'ผนังเหนือ: Yokogawa ชุดวิเคราะห์ · Petroinstrument หัววัด · ProMinent ปั๊มจ่ายสาร · DKD เครื่องมือภาคสนาม · ผนังตะวันออก: UHM มาตรวัดการไหล · GF ท่อและวาล์ว · IWAKI ปั๊มเคมี · ผนังใต้: HACH เครื่องวิเคราะห์', focus: 'hall', cam: P(990, 335, 3.4), tgt: P(1060, 215, 1.0), j: 2 },
     { t: 'นิทรรศการ กปน.', d: 'ชิดผนังทางเดินเหนือ เรียงแบบงานจริง: Chlorine Care · เส้นทางน้ำประปาดื่มได้ (WSP) · คลินิกน้ำสะอาด · TWQ Online', focus: 'north', cam: P(1190, 478, 7.0), tgt: P(1250, 352, 1.2), j: 3},
     { t: 'Chlorine Care · ระบบเติมคลอรีนอัตโนมัติ', d: 'ชุดถังจำลองพร้อมท่อ ตู้ควบคุม PLC และแท็บเล็ต โต๊ะปั๊มจ่ายสารพร้อมถังเคมี หน้าผ้าตึงไดอะแกรมระบบ', focus: 'north', booth: 'M02', cam: P(1185, 425, 2.9), tgt: P(1182, 352, 1.25), j: 3},
     { t: 'คลินิกน้ำสะอาด · TWQ Online', d: 'โพเดียมคลินิกน้ำสะอาด และเคาน์เตอร์โค้ง TWQ Online พร้อมจอแผนที่จุดตรวจวัดออนไลน์ ป้ายตั้ง “น้ำประปาดื่มได้” สแกน QR', focus: 'north', booth: 'M01', cam: P(1300, 428, 3.0), tgt: P(1295, 352, 1.25), j: 3},
-    { t: 'Convention Hall · Workshop ผู้มีส่วนได้ส่วนเสีย', d: 'ห้องหลังนิทรรศการ กปน. จัดโต๊ะกลุ่ม 6 กลุ่ม (2 แถว × 3) กลุ่มละ 8 ที่นั่ง จอหน้าห้องฝั่งตะวันออก ฟลิปชาร์ตและโพสต์อิทสำหรับระดมความคิด เข้าได้ทั้งประตูตะวันตกและตะวันออก', focus: 'ws', cam: P(1250, 420, 17), tgt: P(1250, 262, 0), j: 3},
+    { t: 'Convention Hall · Workshop ผู้มีส่วนได้ส่วนเสีย', d: 'ห้องกว้าง 24 × 14 ม. เวทีชิดผนังด้านในพร้อมจอ LED 6.4 × 2.3 ม. โต๊ะแนวนอน 5 ตัว × 3 แถว นั่งได้ 90 ที่ (ฝั่งละ 3 ตัว) มีโพสต์อิทและฟลิปชาร์ตสำหรับระดมความคิด เข้าได้ทั้งประตูตะวันตกและตะวันออก', focus: 'ws', cam: P(1249, 395, 7.5), tgt: P(1249, 205, 1.2), j: 3},
     { t: 'หน้าห้อง Auditorium', d: 'เดินทางเดินเหนือผ่านนิทรรศการ กปน. ไปประตูห้องประชุม สแกน Water Passport ก่อนเข้าห้อง', focus: 'audf', cam: P(1175, 315, 8.5), tgt: P(1305, 440, 0.9), j: 4 },
     { t: 'ห้องประชุม Auditorium', d: 'เข้าประตูด้านหลัง เลือกลงบันไดทางเดินซ้ายหรือขวา (ไม่เดินผ่านแถวที่นั่ง) ที่นั่งขั้นบันได เวที จอ และแปลงดอกไม้หน้าเวที', focus: 'aud', cam: P(1310, 452, 7.0), tgt: P(1337, 700, -1.4), j: 5 },
   ];
