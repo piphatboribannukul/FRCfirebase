@@ -1097,7 +1097,11 @@ function buildWorld(ctx) {
       const fm = ZM.reg('lobby', new THREE.MeshBasicMaterial({ map: canvasTex(c, 8), toneMapped: false })); fm.map.colorSpace = THREE.SRGBColorSpace; wallFace.material = fm;
     }
     // ใบประกาศเกียรติคุณ/โล่ ตั้งบนเคาน์เตอร์ช่วงกลาง
-    const cert = new THREE.MeshStandardMaterial({ color: '#fbfaf5', roughness: 0.7 }), frameM = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 0.5 });
+    const certTex = (() => { const c = document.createElement('canvas'); c.width = 240; c.height = 300; const g = c.getContext('2d');   // ใบประกาศ: กรอบเส้นน้ำเงิน ตรา หัวเรื่อง บรรทัดข้อความ ตราประทับทอง
+      g.fillStyle = '#fbf8ef'; g.fillRect(0, 0, 240, 300); g.strokeStyle = '#2a5aa8'; g.lineWidth = 6; g.strokeRect(12, 12, 216, 276); g.lineWidth = 1.5; g.strokeRect(22, 22, 196, 256);
+      emblem(g, 120, 62, 24); g.fillStyle = '#1d3f86'; g.fillRect(56, 100, 128, 9); g.fillStyle = '#8c95a3'; for (let i = 0; i < 6; i++) g.fillRect(i % 2 ? 50 : 40, 126 + i * 16, i % 2 ? 140 : 160, 4);
+      g.fillStyle = '#d6a93c'; g.beginPath(); g.arc(178, 244, 18, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1d3f86'; g.fillRect(40, 250, 70, 3); return canvasTex(c, 4); })();
+    const cert = ZM.reg('lobby', new THREE.MeshStandardMaterial({ map: certTex, roughness: 0.7 })), frameM = new THREE.MeshStandardMaterial({ color: '#8a6a3a', roughness: 0.5 });
     [-0.95, -0.6, -0.25, 0.42, 0.78, 1.12].forEach((dx, i) => { const w = i % 3 === 1 ? 0.3 : 0.24, h = i % 3 === 1 ? 0.24 : 0.3, x = xc + dx, z = cz + 0.16;
       add('lobby', box(w + 0.03, h + 0.03, 0.015), i % 2 ? frameM : gold, x, CH + 0.03 + h / 2, z, { cast: false }).rotation.x = -0.18;
       add('lobby', box(w, h, 0.016), cert, x, CH + 0.03 + h / 2, z + 0.004, { cast: false }).rotation.x = -0.18; });
