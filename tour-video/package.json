@@ -1,0 +1,18 @@
+{
+  "name": "tour-video",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/bai-jamjuree": "^5.3.1",
+    "@fontsource/ibm-plex-sans-thai": "^5.3.1",
+    "@fontsource/noto-sans-thai": "^5.3.1",
+    "@fontsource/sarabun": "^5.3.1"
+  }
+}
