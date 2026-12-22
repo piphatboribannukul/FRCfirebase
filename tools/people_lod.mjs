@@ -1,0 +1,8 @@
+// Adds lighter index lists (same vertices) to stakeholder_people.bin:  node tools/people_lod.mjs file.bin   (needs: npm i meshoptimizer)
+import fs from 'fs'; import { createRequire } from 'module'; const { MeshoptSimplifier: S } = createRequire(process.cwd() + '/')('meshoptimizer'); await S.ready;
+const f = process.argv[2], b = fs.readFileSync(f), n = b.readUInt32LE(4), H = JSON.parse(b.slice(8, 8 + n)), base = 8 + n + ((4 - n % 4) % 4); const parts = [b.slice(base)]; let len = parts[0].length;
+const push = u => { const p = (4 - len % 4) % 4; if (p) { parts.push(Buffer.alloc(p)); len += p; } const o = len, q = Buffer.from(u.buffer, u.byteOffset, u.byteLength); parts.push(q); len += q.length; return o; };
+for (const t of H.types) { const P = new Float32Array(t.v * 3); for (let i = 0; i < t.v * 3; i++) P[i] = t.pmin[i % 3] + (b.readInt16LE(base + t.pos + i * 2) + 32768) / 65535 * (t.pmax[i % 3] - t.pmin[i % 3]);
+  const I = new Uint32Array(t.t * 3); for (let i = 0; i < I.length; i++) I[i] = t.i32 ? b.readUInt32LE(base + t.idx + i * 4) : b.readUInt16LE(base + t.idx + i * 2);
+  t.lod = []; for (const [k, e] of [[0.36, 0.01], [0.13, 0.04]]) { const [q, err] = S.simplify(I, P, 3, Math.floor(I.length * k / 3) * 3, e, []); const u = t.v < 65536 ? Uint16Array.from(q) : q; t.lod.push({ idx: push(u), t: q.length / 3, i32: u instanceof Uint32Array }); console.log(t.name, t.t, '→', q.length / 3, err.toFixed(4)); } }
+const j = Buffer.from(JSON.stringify(H)), h = Buffer.alloc(8); b.copy(h, 0, 0, 4); h.writeUInt32LE(j.length, 4); fs.writeFileSync(f, Buffer.concat([h, j, Buffer.alloc((4 - j.length % 4) % 4), ...parts]));
