@@ -33,7 +33,8 @@ export async function loadPeople(binUrl, texUrl, opt = {}) {
     g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, base + t.sw, v * 4), 4, true));
     g.setIndex(new THREE.BufferAttribute(t.i32 ? new Uint32Array(buf, base + t.idx, t.t * 3) : new Uint16Array(buf, base + t.idx, t.t * 3), 1));
     g.computeBoundingSphere();
-    return { name: t.name, female: !!t.female, geo: g, def: t };
+    const lod = t.lod && t.lod.map(q => new THREE.BufferAttribute(q.i32 ? new Uint32Array(buf, base + q.idx, q.t * 3) : new Uint16Array(buf, base + q.idx, q.t * 3), 1));   // ชุดสามเหลี่ยมเบา (จุดยอดเดิม)
+    return { name: t.name, female: !!t.female, geo: g, def: t, lod };
   });
   return { types, mat, tex };
 }

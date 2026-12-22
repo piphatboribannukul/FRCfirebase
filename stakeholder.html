@@ -108,7 +108,7 @@
       <button id="goF5">ไปชั้น 5</button>
     </div>
     <div id="prep" hidden></div><div id="err"></div>
-    <div class="stage"><video id="heroVid" muted playsinline loop preload="auto" poster="stakeholder_hero.jpg" aria-label="ภาพมุมสูงชั้น 5 จากโมเดล 3 มิติ: บูธ ทางเดิน และห้อง Auditorium"></video></div>
+    <div class="stage"><video id="heroVid" muted playsinline loop preload="auto" poster="stakeholder_hero.jpg?v=3" aria-label="ภาพมุมสูงชั้น 5 จากโมเดล 3 มิติ: บูธ ทางเดิน และห้อง Auditorium"></video></div>
   </section>
 </div>
 
@@ -141,7 +141,7 @@
   const land = document.getElementById('land');
   // ภาพหน้าแรกเคลื่อนไหวช้า ๆ (วิดีโอวนลูปจากโมเดลจริง) · จอเล็กใช้ไฟล์เล็ก · ปิดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว หรือเมื่อเข้าฉากแล้ว
   const vid = document.getElementById('heroVid'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  { const small = innerWidth < 760; vid.poster = small ? 'stakeholder_hero_s.jpg' : 'stakeholder_hero.jpg'; if (!still) { vid.autoplay = true; vid.src = small ? 'stakeholder_hero_s.mp4' : 'stakeholder_hero.mp4'; vid.play().catch(() => {}); } }
+  { const small = innerWidth < 760; vid.poster = small ? 'stakeholder_hero_s.jpg?v=3' : 'stakeholder_hero.jpg?v=3'; if (!still) { vid.autoplay = true; vid.src = small ? 'stakeholder_hero_s.mp4?v=3' : 'stakeholder_hero.mp4?v=3'; vid.play().catch(() => {}); } }
   const show = on => { land.classList.toggle('off', !on); if (!still && vid.src) { if (on) vid.play().catch(() => {}); else vid.pause(); }
     if (on) { if (pals) pals.kick(); else if (MOBILE) mountPals(); } else if (MOBILE && pals) { pals.dispose(); pals = null; } };
   // พี่ยอดน้ำ + น้องสายน้ำ ยืนทักทายที่มุมภาพ (โหลดหลังหน้าเว็บพร้อม)
