@@ -83,7 +83,7 @@ export function poseRig(rig, spec, flatFeet = true) {
 
 // อบท่าให้เป็นรูปทรงนิ่ง (ไม่มีโครงกระดูก) → ใช้กับ InstancedMesh ได้ · ผลลัพธ์หน่วยเมตร ท้องเท้าที่ y=0 (หรือ shiftY)
 export function bakePose(rig, spec, opt = {}) {
-  poseRig(rig, spec, opt.flatFeet !== false);
+  if (opt.set) opt.set(); else poseRig(rig, spec, opt.flatFeet !== false);
   rig.root.position.set(0, 0, 0); rig.root.rotation.set(0, 0, 0); rig.root.updateMatrixWorld(true);
   const g = rig.type.geo, n = g.attributes.position.count, P = g.attributes.position, Nn = g.attributes.normal, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight;
   const sk = rig.mesh.skeleton, bm = rig.mesh.bindMatrix, M = sk.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).multiply(bm));
@@ -98,7 +98,7 @@ export function bakePose(rig, spec, opt = {}) {
   if (opt.seat) { const h = new THREE.Vector3(); rig.by.L_Thigh.getWorldPosition(h); dy = -(h.y - 0.1); }   // นั่ง: ก้นอยู่ที่ y=0 (วางบนเบาะ)
   for (let i = 0; i < n; i++) out[i * 3 + 1] += dy;
   const nk = new THREE.Vector3(); (rig.by.Neck || rig.by.Head).getWorldPosition(nk);
-  const b = new THREE.BufferGeometry(); b.userData.neck = [nk.y + dy, nk.z]; b.setAttribute('position', new THREE.BufferAttribute(out, 3)); b.setAttribute('normal', new THREE.BufferAttribute(on, 3)); b.setAttribute('uv', g.attributes.uv); b.setIndex(g.index); b.computeBoundingSphere();
+  const b = new THREE.BufferGeometry(); b.userData.neck = [nk.y + dy, nk.z]; b.userData.dy = dy; b.setAttribute('position', new THREE.BufferAttribute(out, 3)); b.setAttribute('normal', new THREE.BufferAttribute(on, 3)); b.setAttribute('uv', g.attributes.uv); b.setIndex(g.index); b.computeBoundingSphere();
   return b;
 }
 
@@ -127,3 +127,30 @@ export function walkSpec(ph, opt = {}) {
   _s.L_Forearm = opt.bagL ? dir(al + 0.1, 0.12) : dir(al + el, 0.08); _s.R_Forearm = opt.doc ? [0.3, -0.35, 1] : dir(ar + er, -0.08);
   return _s;
 }
+
+
+// ── ท่าทางจากคนจริง (motion capture ในชุด Microsoft Rocketbox, MIT) ย่อเป็น stakeholder_motion.bin ─────────
+// 'SMOT' · uint32 ความยาว JSON · JSON · int16 ต่อเฟรม: ควอเทอร์เนียน xyz ของกระดูกหลัก + ตำแหน่งเชิงกราน · นิ้วเก็บทุก 3 เฟรม
+export async function loadMotion(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('motion ' + r.status); const buf = await r.arrayBuffer(), dv = new DataView(buf);
+  if (dv.getUint32(0, true) !== 0x544f4d53) throw new Error('bad motion file');
+  const hl = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl))), base = 8 + hl + ((4 - hl % 4) % 4), clips = {}, nm = H.main.length, nf = H.fin.length;
+  for (const c of H.clips) { const mw = nm * 3 + 3, nfr = Math.ceil(c.n / 3); clips[c.k] = { ...c, dur: c.n / c.fps, mw, nfr, M: new Int16Array(buf, base + c.o, c.n * mw), F: new Int16Array(buf, base + c.o + c.n * mw * 2, nfr * nf * 3) }; }
+  return { main: H.main, fin: H.fin, clips };
+}
+const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), dq = (q, A, o) => { const x = A[o] / 32767, y = A[o + 1] / 32767, z = A[o + 2] / 32767; return q.set(x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))); };
+function mapRig(rig, mo) { if (rig.mo === mo) return; rig.mo = mo; rig.mi = mo.main.map(n => rig.by[n]); rig.fi = mo.fin.map(n => rig.by[n]); rig.pm = mo.main.indexOf('Pelvis');
+  const pos = {}; rig.bones.forEach((b, i) => { pos[b.name] = rig.bind[i][0]; }); rig.leg = pos.L_Calf.length() + pos.L_Foot.length() + 10.2; rig.pel = rig.bones.findIndex(b => b.name === 'Pelvis'); rig.fix = rig.bind[rig.pel][1].clone().multiply(new THREE.Quaternion(0.5, 0.5, 0.5, 0.5).invert());   // บางโมเดลเก็บแกนคนละแบบ → หมุนให้ยืนตรงก่อน
+  rig.bones.forEach((b, i) => { b.position.copy(rig.bind[i][0]); }); }
+// วางท่าจากคลิป ณ เวลา t (วินาที วนซ้ำ) · w < 1 = ผสมจากท่าปัจจุบัน (ใช้ตอนเปลี่ยนคลิป)
+export function poseClip(rig, mo, name, t, w = 1) {
+  mapRig(rig, mo); const c = mo.clips[name]; if (!c) return; let f = (t / c.dur % 1 + 1) % 1 * c.n; const a = Math.floor(f) % c.n, b = (a + 1) % c.n, u = f - Math.floor(f), A = a * c.mw, B = b * c.mw, M = c.M;
+  for (let i = 0; i < rig.mi.length; i++) { const bn = rig.mi[i]; if (!bn) continue; dq(_q0, M, A + i * 3); _q0.slerp(dq(_q1, M, B + i * 3), u); if (i === rig.pm) _q0.premultiply(rig.fix); if (w >= 1) bn.quaternion.copy(_q0); else bn.quaternion.slerp(_q0, w); }
+  const g = f / 3, fa = Math.min(c.nfr - 1, Math.floor(g)), fb = (fa + 1) % c.nfr, fu = Math.min(1, g - fa), nf = rig.fi.length;
+  for (let i = 0; i < nf; i++) { const bn = rig.fi[i]; if (!bn) continue; dq(_q0, c.F, (fa * nf + i) * 3); _q0.slerp(dq(_q1, c.F, (fb * nf + i) * 3), fu); if (w >= 1) bn.quaternion.copy(_q0); else bn.quaternion.slerp(_q0, w); }
+  const k = rig.leg / c.leg / 200, o = c.mw - 3, P = rig.bones[rig.pel].position, v = i => (M[A + o + i] * (1 - u) + M[B + o + i] * u) * k; _a.set(v(0), v(1) - rig.leg, v(2)).applyQuaternion(rig.fix).add(rig.bind[rig.pel][0]);
+  if (w >= 1) P.copy(_a); else P.lerp(_a, w);
+}
+// หันศีรษะ/ลำตัวส่วนบนเพิ่มจากท่าในคลิป (แกน +X ของกระดูกคือแนวยาวขึ้นบน)
+export function lookClip(rig, yaw, pitch = 0) { const H = rig.by.Head, N = rig.by.Neck, S = rig.by.Spine2; if (!H) return; _e.set(yaw * 0.5, 0, pitch); H.quaternion.multiply(_q0.setFromEuler(_e)); _e.set(yaw * 0.28, 0, 0); N.quaternion.multiply(_q0.setFromEuler(_e)); if (S) { _e.set(yaw * 0.22, 0, 0); S.quaternion.multiply(_q0.setFromEuler(_e)); } }
+export const bakeClip = (rig, mo, name, t, opt = {}) => bakePose(rig, null, { ...opt, set: () => poseClip(rig, mo, name, t) });

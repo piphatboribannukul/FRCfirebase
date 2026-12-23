@@ -2728,8 +2728,32 @@ function play(opt = {}) {
   const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
   const roomOf = (x, z) => { for (const r of ROOMS) if (/^(dining|pex|ws|aud)$/.test(r.id) && x > X(r.r[0]) && x < X(r.r[2]) && z > Z(r.r[1]) && z < Z(r.r[3])) return r.id; return ''; };
   function guideNear(x, z, R) { if (!YB.guides.length) return null; let best = null, bd = R; for (const g of YB.guides) { if (!g.root.visible) continue; const gp = g.root.position, d = Math.hypot(gp.x - x, gp.z - z); if (d < bd) { bd = d; best = gp; } } return best && roomOf(x, z) === roomOf(best.x, best.z) ? best : null; }
+  // ── คนที่อยู่ใกล้กล้องขยับจริงทั้งตัวด้วยท่าจากคนจริง · คนไกลยังเป็นรูปนิ่งแบบเบา (ท่าเดียวกับจุดเริ่มคลิป จึงสลับกันแล้วไม่เห็นรอยต่อ)
+  const LV = { on: [], pool: new Map(), n: 0, max: MOBILE ? 4 : window.__vt ? 26 : 12, far: window.__vt ? 17 : 12 }, _f3 = new THREE.Vector3();
+  function livePick() {
+    const c = camera.position; camera.getWorldDirection(_f3); const L = [];
+    for (const p of W.realStand) { const I = p.inst; if (!I.clip || !p.g.visible || !I.im.visible) { if (p.live) liveOff(p); continue; }
+      const dx = I.x - c.x, dz = I.z - c.z, d = Math.hypot(dx, dz), a = (dx * _f3.x + dz * _f3.z) / (d || 1); if (d > LV.far + (p.live ? 2 : 0) || Math.abs(c.y) > 9) continue; L.push([d + (a < 0.55 && d > 1.5 ? 9 : 0) - (p.live ? 1.5 : 0), p]); }
+    L.sort((x, y) => x[0] - y[0]); const want = new Set(L.slice(0, LV.max).filter(q => q[0] < LV.far + 2).map(q => q[1]));
+    for (const p of LV.on.slice()) if (!want.has(p)) liveOff(p);
+    let add = 0; for (const p of want) if (!p.live && (add++ < 3 || window.__vt)) liveOn(p);
+  }
+  function liveOn(p) { const I = p.inst, k = I.t.name, L = LV.pool.get(k) || []; LV.pool.set(k, L); let r = L.pop(); if (!r) { r = W.realM.makeRig(I.t, I.im.material.userData.base); r.g = new THREE.Group(); r.g.add(r.root); r.mesh.castShadow = !I.sit; r.g.userData.noBatch = true; if (!window.__vt && I.t.lod) { const q0 = r.mesh.geometry, q1 = new THREE.BufferGeometry(); for (const a in q0.attributes) q1.setAttribute(a, q0.attributes[a]); q1.setIndex(I.t.lod[0]); q1.boundingSphere = q0.boundingSphere; r.mesh.geometry = q1; } I.im.parent.add(r.g); }
+    r.g.visible = true; r.root.position.y = I.dy; p.live = r; r.c = I.clip; r.tt = W.MO.clips[I.clip].dur * 0.3; r.c0 = null; r.f = 1; r.rate = 0.9 + (p.k * 0.137 % 1) * 0.2; I.m.decompose(r.g.position, _lq, r.g.scale); LV.on.push(p); I.im.setMatrixAt(I.i, Z0); I.im.instanceMatrix.needsUpdate = true; }
+  function liveOff(p) { const r = p.live, I = p.inst; if (!r) return; p.live = null; r.g.visible = false; LV.pool.get(I.t.name).push(r); LV.on.splice(LV.on.indexOf(p), 1); p._rv = null; }
+  const liveTo = (r, c, t = 0) => { if (r.c === c) return; r.c0 = r.c; r.t0 = r.tt; r.c = c; r.tt = t; r.f = 0; };
+  function liveStep(dt) {
+    if (LV.n++ % 6 === 0) livePick(); const M = W.realM, MO = W.MO, live = st.walk || st.filmLook;
+    for (const p of LV.on) { const r = p.live, I = p.inst, cl = MO.clips[r.c]; r.tt += dt * r.rate; if (r.f < 1) r.t0 += dt * r.rate;
+      r.g.rotation.y = I.yaw + I.b; const ab = Math.abs(I.b - (r.b0 == null ? I.b : r.b0)) / Math.max(dt, 1e-3); r.b0 = I.b;
+      // ยอดน้ำเดินผ่าน → บางคนโบกมือทักแล้วกลับไปทำท่าเดิม
+      if (!I.sit && !p.phone) { const g = live && guideNear(I.x, I.z, 5.2); if (g && !p.hi) { p.hi = 1; if (p.k % 3 === 0) p.hiT = 0.4 + p.k % 5 * 0.25; } if (!g && p.hi && !guideNear(I.x, I.z, 9)) p.hi = 0;
+        if (p.hiT > 0 && (p.hiT -= dt) <= 0) { liveTo(r, (p.female ? 'f_' : 'm_') + 'wave'); p.hiE = MO.clips[r.c].dur - 0.45; } if (p.hiE > 0 && (p.hiE -= dt * r.rate) <= 0) liveTo(r, I.clip, cl.dur * 0.1); }
+      if (r.f < 1) { r.f = Math.min(1, r.f + dt / 0.55); M.poseClip(r, MO, r.c0, r.t0); M.poseClip(r, MO, r.c, r.tt, r.f * r.f * (3 - 2 * r.f)); } else M.poseClip(r, MO, r.c, r.tt);
+      if (I.w > 0.02) M.lookClip(r, I.h * I.w, 0); }
+  }
   function syncReal(dt = 0.016) {
-    SWAY_T.value = performance.now() / 1000; if (!W.realStand) return; const live = st.walk || st.filmLook;
+    SWAY_T.value = performance.now() / 1000; if (!W.realStand) return; const live = st.walk || st.filmLook; if (W.MO && W.realFlipped) liveStep(dt);
     for (const p of W.realStand) {
       const v = p.g.visible, I = p.inst, yaw0 = I.yaw; let dirty = false;
       if (v) { const g = live && guideNear(I.x, I.z, 7.5); let rel = g ? wrapA(Math.atan2(g.x - I.x, g.z - I.z) - yaw0) : 0;
@@ -2738,13 +2762,13 @@ function play(opt = {}) {
         const db = clamp((bt - I.b) * k, -dt * 1.5, dt * 1.5); if (Math.abs(db) > 1e-5) { I.b += db; dirty = true; }
         const hh = clamp(rel - I.b, -1.05, 1.05) * (g ? 1 : 0); I.h += clamp((hh - I.h) * Math.min(1, dt * 3.4), -dt * 2.4, dt * 2.4); I.w += ((g ? 1 : 0) - I.w) * Math.min(1, dt * 2.5);
         const A = I.im.geometry.attributes.aLook; if (Math.abs(A.getX(I.i) - I.h) > 1e-3 || Math.abs(A.getY(I.i) - I.w) > 2e-3) { A.setXY(I.i, I.h, I.w); A.needsUpdate = true; } }
-      if (v !== p._rv || (v && dirty)) { p._rv = v; if (v) { I.m.decompose(_lv, _lq, _ls); _lq.setFromAxisAngle(UPY, yaw0 + I.b); I.im.setMatrixAt(I.i, _lm.compose(_lv, _lq, _ls)); } else I.im.setMatrixAt(I.i, Z0); I.im.instanceMatrix.needsUpdate = true; }
+      if (!p.live && (v !== p._rv || (v && dirty))) { p._rv = v; if (v) { I.m.decompose(_lv, _lq, _ls); _lq.setFromAxisAngle(UPY, yaw0 + I.b); I.im.setMatrixAt(I.i, _lm.compose(_lv, _lq, _ls)); } else I.im.setMatrixAt(I.i, Z0); I.im.instanceMatrix.needsUpdate = true; }
     }
   }
   // คนยืน/นั่ง (รูปทรงอบนิ่ง) ให้มีชีวิต: หันศีรษะช้า ๆ โยกน้ำหนักตัว หายใจ — คำนวณใน vertex shader (ไม่เพิ่มภาระ CPU)
   const SWAY_T = { value: 0 };
   function swayMat(base, neck) {
-    const m = base.clone();
+    const m = base.clone(); m.userData.base = base;
     m.onBeforeCompile = sh => { sh.uniforms.uT = SWAY_T; sh.uniforms.uNeck = { value: new THREE.Vector2(neck[0], neck[1]) };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 uniform float uT; uniform vec2 uNeck;
@@ -2812,6 +2836,8 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
     const typeOf = p => { const L0 = p.female ? FT : MT, r = (p.k * 37 + 11) % 100, rw = p.mode === 'sit' && p.seat && p.seat[3], want = rw ? (r < 45 ? 'staff' : r < 78 ? 'suit' : 'white') : p.staff ? (r < 75 ? 'staff' : 'suit') : p.female ? (r < 48 ? 'white' : r < 62 ? 'staff' : 'suit') : (r < 50 ? 'white' : r < 68 ? 'yellow' : r < 80 ? 'staff' : 'suit');
       const L = L0.filter(t => t.def.dress === want), U = L.length ? L : L0; return U[(p.k * 7 + 3) % U.length]; };
     const groups = new Map(), sitMax = MOBILE ? 48 : 999; let nSit = 0, sitG = null, parent = null; const fresh = [], flips = [];
+    // ท่าจากคนจริง: เจ้าหน้าที่อธิบาย/ผายมือ · ผู้ชมฟัง มองรอบตัว คุยกัน ดูโทรศัพท์
+    const MO = P.mo, clipOf = p => { if (!MO) return null; const f = p.female, c = p.mode === 'sit' ? (p.seat[3] ? (f ? ['sit1', 'sit1', 'sit3'] : ['sit1', 'sit2', 'sit1', 'sit3'])[p.k % (f ? 3 : 4)] : 'sit3') : p.phone ? 'phone' : p.staff ? ['pres', 'talk1', 'mod', 'talk2'][p.k % 4] : (f ? ['list1', 'idle1', 'talk1', 'look', 'nod', 'talk2'] : ['list1', 'idle1', 'talk2', 'list2', 'nod', 'talk1', 'look'])[p.k % (f ? 6 : 7)]; return (f ? 'f_' : 'm_') + c; };
     const add = (t, pose, p, mtx) => { const rm = roomAt(mtx.elements[12], mtx.elements[14]), k = t.name + '|' + pose + '|' + rm; if (!groups.has(k)) groups.set(k, { t, pose, rm, list: [] }); groups.get(k).list.push([p, mtx]); };
     const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     for (const p of W.people) {
@@ -2821,22 +2847,22 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
       } else if (p.mode === 'stand') {
         parent = parent || p.g.parent; flips.push(() => { if (p.g.parent) p.g.parent.remove(p.g); });
         const pose = p.phone ? 'phone' : p.cup ? 'hold' : ['relax', 'clasp', 'talk', 'cross', 'relax', 'stand', 'hold'][p.k % 7], sc = (p.g.scale.x || 1) * (0.96 + (p.k % 5) * 0.012);
-        add(typeOf(p), pose, p, new THREE.Matrix4().compose(p.g.position, q.setFromAxisAngle(up, p.yw == null ? p.g.rotation.y : p.yw), new THREE.Vector3(sc, sc, sc)));
+        add(typeOf(p), clipOf(p) || pose, p, new THREE.Matrix4().compose(p.g.position, q.setFromAxisAngle(up, p.yw == null ? p.g.rotation.y : p.yw), new THREE.Vector3(sc, sc, sc)));
       } else if (p.mode === 'sit' && p.seat) {
         sitG = p.g; if (nSit++ >= sitMax) continue;
         const yaw = p.seat[3] || 0;   // เก้าอี้ห้อง Workshop หันได้ทุกทิศ (Auditorium หันทิศเดียว)
-        add(typeOf(p), 'sit', { sitP: true, yaw, g: { visible: true } }, new THREE.Matrix4().compose(new THREE.Vector3(p.seat[0] - Math.sin(yaw) * 0.1, p.seat[1] + 0.62, p.seat[2] - Math.cos(yaw) * 0.1), q.setFromAxisAngle(up, yaw), new THREE.Vector3(1, 1, 1)));
+        add(typeOf(p), clipOf(p) || 'sit', { sitP: true, k: p.k, female: p.female, yaw, g: { visible: true } }, new THREE.Matrix4().compose(new THREE.Vector3(p.seat[0] - Math.sin(yaw) * 0.1, p.seat[1] + 0.62, p.seat[2] - Math.cos(yaw) * 0.1), q.setFromAxisAngle(up, yaw), new THREE.Vector3(1, 1, 1)));
       }
     }
     parent = parent || W.interior; W.realStand = [];
     const full = !!window.__vt, baked = new Map();
     for (const { t, pose, rm, list } of groups.values()) {
-      const lv = pose === 'sit' && rm === 'aud' ? 1 : 0, bk = t.name + '|' + pose; let g0 = baked.get(bk); if (!g0) baked.set(bk, g0 = m.bakePose(m.makeRig(t, P.mat), m.POSES[pose], pose === 'sit' ? { seat: true } : {}));
+      const isSit = /sit/.test(pose), clip = MO && MO.clips[pose], lv = isSit && rm === 'aud' ? 1 : 0, bk = t.name + '|' + pose; let g0 = baked.get(bk); if (!g0) baked.set(bk, g0 = clip ? m.bakeClip(m.makeRig(t, P.mat), MO, pose, clip.dur * 0.3, { seat: isSit }) : m.bakePose(m.makeRig(t, P.mat), m.POSES[pose], isSit ? { seat: true } : {}));
       const geo = new THREE.BufferGeometry(); for (const k in g0.attributes) geo.setAttribute(k, g0.attributes[k]); geo.setIndex(full && !lv || !t.lod ? g0.index : t.lod[lv]); geo.userData = g0.userData; geo.boundingSphere = g0.boundingSphere;
-      const im = new THREE.InstancedMesh(geo, swayMat(P.mat, geo.userData.neck || [1.5, 0]), list.length); im.castShadow = pose !== 'sit'; im.userData.noBatch = true; im.userData.room = rm; PPL.push(im);
+      const im = new THREE.InstancedMesh(geo, swayMat(P.mat, geo.userData.neck || [1.5, 0]), list.length); im.castShadow = !isSit; im.userData.noBatch = true; im.userData.room = rm; PPL.push(im);
       list.forEach(([p, mtx], i) => im.setMatrixAt(i, mtx)); im.computeBoundingSphere();   // ขอบเขตจากตำแหน่งจริงก่อน (ถ้าคิดตอนซ่อนอยู่ ขอบเขต = 0 → ถูกตัดทิ้งไม่วาด)
       geo.setAttribute('aLook', new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2).setUsage(THREE.DynamicDrawUsage));
-      list.forEach(([p, mtx], i) => { if (p) { if (!p.g.visible) im.setMatrixAt(i, Z0); p.inst = { im, i, m: mtx, x: mtx.elements[12], z: mtx.elements[14], yaw: p.sitP ? p.yaw : p.yw == null ? p.g.rotation.y : p.yw, sit: !!p.sitP, b: 0, h: 0, w: 0, lag: 1.4 + (i * 0.37) % 1.4 }; p._rv = p.g.visible; W.realStand.push(p); } });
+      list.forEach(([p, mtx], i) => { if (p) { if (!p.g.visible) im.setMatrixAt(i, Z0); p.inst = { im, i, m: mtx, x: mtx.elements[12], z: mtx.elements[14], yaw: p.sitP ? p.yaw : p.yw == null ? p.g.rotation.y : p.yw, sit: !!p.sitP, t, clip: clip ? pose : null, dy: geo.userData.dy || 0, b: 0, h: 0, w: 0, lag: 1.4 + (i * 0.37) % 1.4 }; p._rv = p.g.visible; W.realStand.push(p); } });
       im.visible = false; parent.add(im); fresh.push(im);
     }
     flips.push(() => { if (sitG && sitG.parent) sitG.parent.remove(sitG); fresh.forEach(o => { if (o.isInstancedMesh) o.visible = true; }); });
@@ -2849,7 +2875,7 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
   }
   if (!/[?&]lowpeople\b/.test(location.search)) {
     W.realP = W.realP || import('./stakeholder_people.js').then(m => (W.realM = m, m.loadPeople(ASSET_BASE + 'stakeholder_people.bin', ASSET_BASE + 'stakeholder_people.webp', { maxTex: MOBILE ? 2048 : 0 })));
-    W.realP.then(P => swapPeople(W.realM, P)).catch(e => console.warn('[f5] real people failed, keeping simple ones', e));
+    W.realP.then(P => W.realM.loadMotion(ASSET_BASE + 'stakeholder_motion.bin').catch(e => (console.warn('[f5] motion', e), null)).then(MO => { P.mo = MO; W.MO = MO; swapPeople(W.realM, P); })).catch(e => console.warn('[f5] real people failed, keeping simple ones', e));
   }
 
   // ── พี่ยอดน้ำ + น้องสายน้ำ: เดินนำชมคู่กัน (โหมดเดินชม) · ทีมต้อนรับหลายตัวที่โต๊ะลงทะเบียน ──────────
@@ -2991,7 +3017,7 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
     if (ok) { const bw = c.bw || 220, bh = c.bh || 60, lx = Math.round(clamp(x - 28, 8, w - bw - 8)), by = Math.round(Math.max(70 + bh, y - 14)); el.style.transform = `translate(${lx}px,${by}px) translateY(-100%)`; }   // ขนาดกล่องวัดครั้งเดียวตอนเริ่มพูด (ไม่วัดทุกเฟรม)
   }
   const LINES = {
-    greet: Object.assign([[0, 'สวัสดีครับ ผม<b>ยอดน้ำ</b>', 'wave', 'happy'], [1, '<b>สายน้ำ</b>ค่ะ เดี๋ยวพาเดินดูงานนะคะ', 'wave', 'happy']], { at: 2 }),
+    greet: Object.assign([[0, 'สวัสดีครับ ผม<b>ยอดน้ำ</b>', 'wai', 'happy'], [1, '<b>สายน้ำ</b>ค่ะ เดี๋ยวพาเดินดูงานนะคะ', 'wave', 'happy']], { at: 2 }),
     award: [[0, 'รางวัลที่ กปน. ได้รับครับ', 'present', 'normal']],
     reg: [[1, 'ลงทะเบียนที่โต๊ะนี้ก่อนนะคะ', 'present', 'normal']],
     wari: [[0, '<b>วารีกุญชร</b> เรือสำรวจคลองส่งน้ำดิบครับ', 'point', 'sparkle']],
@@ -3003,7 +3029,7 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
     ws: [[0, '<b>Convention Hall</b> ใช้จัด Workshop ครับ', 'present', 'normal']],
     north: [[1, 'ดูคุณภาพน้ำแบบออนไลน์ได้ที่บูธ TWQ ค่ะ', 'present', 'normal']],
     aud: [[0, 'ห้อง Auditorium ครับ เชิญด้านในเลย', 'present', 'normal']],
-    end: [[1, 'ขอบคุณค่ะ', 'wave', 'happy'], [0, 'แล้วพบกันในงานครับ', 'wave', 'happy']] };
+    end: [[1, 'ขอบคุณค่ะ', 'wai', 'happy'], [0, 'แล้วพบกันในงานครับ', 'wave', 'happy']] };
   // เคลื่อนที่แบบสปริงหน่วงวิกฤต (เหมือน SmoothDamp): ความเร็วต่อเนื่อง ไม่กระโดด ไม่วาบ · จำกัดความเร็วสูงสุด
   function spring(g, tx, tz, dt) {
     const p = g.root.position; g.v = g.v || [0, 0];
@@ -3086,7 +3112,7 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
       const cur = YB.cur && YB.cur.o, fwd = Math.atan2(tx, tz), toC = Math.atan2(cp.x - x, cp.z - z), turnK = Math.max(cur === g ? 0.8 : 0, 0.74 * ease((Math.sin(YB.tt * 0.62 + j * Math.PI) - 0.1) * 2.2)), k2 = Math.max(1 - ease((ds - 0.1) / 0.6), turnK * (1 - ease((ds - 2.1) / 0.8)));
       const d0 = angN(toC - fwd), want2 = fwd + d0 * k2 * (k2 > 0.9 ? 0.9 : 1); g.ty = g.ty == null || jump ? toC : g.ty + clamp(angN(want2 - g.ty) * dt * 4, -dt * 3.6, dt * 3.6); g.root.rotation.y = g.ty;
       const look = cur && cur !== g && cur.role === 'g' ? clamp(angN(Math.atan2(cur.root.position.x - x, cur.root.position.z - z) - g.ty), -0.8, 0.8) * 0.7 : clamp(angN(toC - g.ty), -0.9, 0.9) * 0.8;
-      g.update(dt, { speed: ds, act: ds > 0.7 && /hop|cheer/.test(g.act || '') ? 'talk' : g.act, face: g.face, talk: cur === g, look }); if (g.blob) g.blob.position.y = 0.03 / (g.root.scale.y || 1); placeBubble(g); });
+      g.update(dt, { speed: ds, act: ds > 0.7 && /hop|cheer|wai/.test(g.act || '') ? 'talk' : g.act, face: g.face, talk: cur === g, look }); if (g.blob) g.blob.position.y = 0.03 / (g.root.scale.y || 1); placeBubble(g); });
     for (const q of RAIL.stops) { const L = LINES[q.k]; if (!L || YB.said[q.k]) continue; if (S > q.s - (L.at == null ? 1.2 : L.at) && S < q.s + 1.5) { YB.said[q.k] = 1; say(L.map(([k, h, a, f]) => [G[k], h, a, F[f || 'normal']])); } else if (S > q.s + 1.5) YB.said[q.k] = 1; }
   }
   const v3b = new THREE.Vector3();
@@ -3122,7 +3148,11 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
         p.eL.rotation.x = -0.28 - 0.22 * Math.max(0, -Math.sin(ph)); p.eR.rotation.x = -0.28 - 0.22 * Math.max(0, Math.sin(ph));   // งอศอกตอนแขนแกว่งไปหน้า
         if (p.doc) p.eR.rotation.x = -0.9; if (p.bag && p.female) p.eL.rotation.x = -0.15;
         p.body.position.y = Math.abs(c) * 0.028; p.body.rotation.y = Math.sin(ph) * 0.07; p.body.rotation.z = Math.sin(ph) * 0.02;
-        if (p.real && p.g.visible) { const sp = W.realM.walkSpec(ph, { doc: p.doc, bagL: p.bag && p.female }), gn = (st.walk || st.filmLook) && guideNear(px, pz, 6.5), ra = gn ? wrapA(Math.atan2(gn.x - px, gn.z - pz) - p.g.rotation.y) : 0; p.hy = (p.hy || 0) + ((Math.abs(ra) < 1.9 ? clamp(ra, -1, 1) : 0) - (p.hy || 0)) * Math.min(1, dt * 3); sp.rot = { Spine1: [0.03, p.hy * 0.25, 0], Head: [0.02, p.hy * 0.7, 0] }; W.realM.poseRig(p.real, sp); p.real.root.position.y = Math.abs(c) * 0.018; p.real.root.rotation.y = Math.sin(ph) * 0.05; }
+        if (p.real && W.MO) { const lx = p.wx == null ? px : p.wx, lz = p.wz == null ? pz : p.wz, mv = Math.hypot(px - lx, pz - lz); p.wx = px; p.wz = pz; const c = p.wc || (p.wc = (p.female ? 'f_walk' : 'm_walk') + (p.v > 1.02 ? 1 : 2 + p.k % 2)), C = W.MO.clips[c], sc = (p.g.scale.x || 1) * (p.real.leg || C.leg) / C.leg;
+          if (mv < 0.6) p.wt = (p.wt == null ? p.k * 0.37 : p.wt) + mv / (C.sp * sc); const vv = mv / Math.max(dt, 1e-3); p.wv = p.wv == null ? 1 : p.wv + (clamp((vv - 0.05) / 0.35, 0, 1) - p.wv) * Math.min(1, dt * 5);
+          if (p.g.visible) { const gn = (st.walk || st.filmLook) && guideNear(px, pz, 6.5), ra = gn ? wrapA(Math.atan2(gn.x - px, gn.z - pz) - p.g.rotation.y) : 0; p.hy = (p.hy || 0) + ((Math.abs(ra) < 1.9 ? clamp(ra, -1, 1) : 0) - (p.hy || 0)) * Math.min(1, dt * 3);
+            W.realM.poseClip(p.real, W.MO, c, p.wt); if (p.wv < 0.98) W.realM.poseClip(p.real, W.MO, p.female ? 'f_idle1' : 'm_idle1', st.simT + p.k, 1 - p.wv); W.realM.lookClip(p.real, p.hy, 0); } }
+        else if (p.real && p.g.visible) { const sp = W.realM.walkSpec(ph, { doc: p.doc, bagL: p.bag && p.female }), gn = (st.walk || st.filmLook) && guideNear(px, pz, 6.5), ra = gn ? wrapA(Math.atan2(gn.x - px, gn.z - pz) - p.g.rotation.y) : 0; p.hy = (p.hy || 0) + ((Math.abs(ra) < 1.9 ? clamp(ra, -1, 1) : 0) - (p.hy || 0)) * Math.min(1, dt * 3); sp.rot = { Spine1: [0.03, p.hy * 0.25, 0], Head: [0.02, p.hy * 0.7, 0] }; W.realM.poseRig(p.real, sp); p.real.root.position.y = Math.abs(c) * 0.018; p.real.root.rotation.y = Math.sin(ph) * 0.05; }
       } else if (p.mode === 'stand') { if (p.yw == null) p.yw = p.g.rotation.y; if (!W.realFlipped) p.g.rotation.y = p.yw + Math.sin(now / 1700 + p.ph) * 0.08; }
     }
   }

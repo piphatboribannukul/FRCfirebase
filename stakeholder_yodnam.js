@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 export const FACE = { normal: 0, happy: 1, wink: 2, sparkle: 3 };
 const DEFS = {
   yod: { W: 725, H: 975, C0: 362, Y1: 973, PROF: [[196,391,553],[204,373,553],[212,357,552],[220,341,548],[228,327,541],[236,313,527],[244,300,531],[252,287,534],[260,274,538],[268,262,542],[276,251,546],[284,240,550],[292,229,555],[300,218,559],[308,208,564],[316,198,569],[324,189,573],[332,180,578],[340,171,583],[348,162,588],[356,154,593],[364,146,598],[372,138,603],[380,131,608],[388,124,613],[396,117,618],[404,110,623],[412,103,627],[420,97,632],[428,91,637],[436,85,642],[444,80,646],[452,74,651],[460,69,655],[468,64,660],[476,60,664],[484,55,668],[492,51,672],[500,46,676],[508,43,680],[516,39,684],[524,35,687],[532,32,691],[540,29,694],[548,25,697],[556,23,700],[564,20,703],[572,17,706],[580,15,708],[588,13,711],[596,11,713],[604,9,715],[612,8,717],[620,6,718],[628,5,720],[636,3,721],[644,2,722],[652,2,723],[660,1,723],[668,0,724],[676,0,724],[684,0,724],[692,0,724],[700,0,723],[708,1,722],[716,1,721],[724,2,720],[732,3,719],[740,4,717],[748,6,715],[756,7,713],[764,9,711],[772,12,708],[780,14,705],[788,17,702],[796,20,698],[804,23,694],[812,27,690],[820,32,685],[828,36,680],[836,41,675],[844,47,669],[852,53,663],[860,59,656],[868,67,648],[876,74,640],[884,83,631],[892,92,622],[900,102,611],[908,114,600],[916,126,587],[924,140,573],[932,155,557],[940,173,539],[948,194,518],[956,220,492],[964,253,459],[970,291,420],[972,311,400]], blue: '#0657a8', line: '#032a52', scarf: '#8ad3f1', nose: [255, 742], tap: -0.45, girl: false },
@@ -30,17 +31,24 @@ function headGeo(D, K, DZ = 0.9, SEG = 64) {
   return { g, tip: [(rows[0][1] - D.C0) * K, (D.Y1 - rows[0][0]) * K], surf, h: (D.Y1 - rows[0][0]) * K };
 }
 
+// ตำแหน่งตา/ปากในภาพหน้าต้นฉบับ (สัดส่วน 0–1 จากมุมบนซ้าย): ใช้บีบตาให้กะพริบและขยับปากตอนพูด โดยไม่วาดหน้าใหม่
+const WARP = {
+  yod: { eyeL: [127 / 500, 485 / 672, 33.5 / 500, 66 / 672], eyeR: [357 / 500, 485 / 672, 40 / 500, 66 / 672], mo: [174 / 500, 560.5 / 672, 314 / 500, 546 / 672], mb: 648 / 672 },
+  sai: { eyeL: [131 / 500, 500 / 668, 42 / 500, 69 / 668], eyeR: [358 / 500, 500 / 668, 44 / 500, 69 / 668], mo: [184 / 500, 574.5 / 668, 308 / 500, 562 / 668], mb: 655 / 668 } };
 const MATS = {};
 function mats(kind, faceTex) {
   const key = kind; if (MATS[key]) return MATS[key]; const D = DEFS[kind];
   const head = new THREE.MeshPhysicalMaterial({ color: D.blue, roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.22, metalness: 0, envMapIntensity: 0.55 });
-  head.userData.off = { value: new THREE.Vector2(0, 0.5) };
+  head.userData.off = { value: new THREE.Vector2(0, 0.5) }; head.userData.an = { value: new THREE.Vector4(0, 1, 1, 1) };
   head.onBeforeCompile = sh => {
-    sh.uniforms.faceMap = { value: faceTex }; sh.uniforms.faceOff = head.userData.off;
+    sh.uniforms.faceMap = { value: faceTex }; sh.uniforms.faceOff = head.userData.off; sh.uniforms.fAn = head.userData.an; sh.uniforms.eyeL = { value: new THREE.Vector4(...WARP[kind].eyeL) }; sh.uniforms.eyeR = { value: new THREE.Vector4(...WARP[kind].eyeR) }; sh.uniforms.mo = { value: new THREE.Vector4(...WARP[kind].mo) }; sh.uniforms.mb = { value: WARP[kind].mb };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 faceUv; attribute float front; varying vec2 vFUv; varying float vFront;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFUv = faceUv; vFront = front;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D faceMap; uniform vec2 faceOff; varying vec2 vFUv; varying float vFront;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\nvec4 fcF = texture2D(faceMap, faceOff + vFUv * 0.5); float faA = fcF.a * vFront; diffuseColor.rgb = mix(diffuseColor.rgb, pow(fcF.rgb, vec3(2.2)), faA);')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D faceMap; uniform vec2 faceOff; uniform vec4 fAn, eyeL, eyeR, mo; uniform float mb; varying vec2 vFUv; varying float vFront;
+vec2 eyeW(vec2 p, vec4 e, float k) { if (abs(p.x - e.x) > e.z || abs(p.y - e.y) > e.w) return p; p.y = clamp(e.y + 0.012 * (1.0 - k) + (p.y - e.y - 0.024 * (1.0 - k)) / k, e.y - e.w, e.y + e.w); return p; }
+vec2 faceWarp(vec2 q) { vec2 p = vec2(q.x, 1.0 - q.y); if (fAn.z > 0.5) { float k = 1.0 - 0.9 * fAn.x; p = eyeW(eyeW(p, eyeL, k), eyeR, k); }
+  if (fAn.w > 0.5 && p.x > mo.x && p.x < mo.z) { float t = mix(mo.y, mo.w, (p.x - mo.x) / (mo.z - mo.x)); if (p.y > t && p.y < mb) p.y = min(t + (p.y - t) / fAn.y, mb); } return vec2(p.x, 1.0 - p.y); }`)
+      .replace('#include <map_fragment>', '#include <map_fragment>\nvec4 fcF = textureGrad(faceMap, faceOff + faceWarp(vFUv) * 0.5, dFdx(vFUv) * 0.5, dFdy(vFUv) * 0.5); float faA = fcF.a * vFront; diffuseColor.rgb = mix(diffuseColor.rgb, pow(fcF.rgb, vec3(2.2)), faA);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, faA);');
   };
   head.customProgramCacheKey = () => 'mascot-head';
@@ -71,12 +79,14 @@ export function makeMascot(kind, faceTex, size = 1.4, opt = {}) {
   const sc = new THREE.TorusGeometry(0.082, 0.026, 10, 28); place(sc, 0, 0.315, 0, 1, 0.95, 0.75, Math.PI / 2); torsoParts.push([sc, D.scarf]);
   const kn = SPH(0.034, 14); place(kn, 0.035, 0.3, 0.075, 1.3, 0.8, 0.6, 0, 0, 0.4); torsoParts.push([kn, D.scarf]);
   add(body, M(torsoParts), MT.body);
-  const legs = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.055, 0.17, 0); body.add(p);
-    const l = CAP(D.girl ? 0.045 : 0.052, 0.07); place(l, 0, -0.075, 0); const f = SPH(0.064); place(f, sx * 0.008, -0.135, 0.03, 0.95, 0.62, 1.35);
-    add(p, M([[l, B], [f, B]]), MT.body); return p; });
-  const arms = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.1, 0.28, 0); body.add(p); const a = new THREE.Group(); p.add(a);
-    const u = CAP(0.036, 0.08); place(u, 0, -0.06, 0); const h = SPH(0.048); place(h, 0, -0.125, 0, 1, 1.05, 0.85); const th = SPH(0.02, 10); place(th, -sx * 0.035, -0.105, 0.025, 1, 1.4, 1);
-    add(a, M([[u, B], [h, B], [th, B]]), MT.body); return { p, a, sx }; });
+  // ขา: ข้อสะโพก + ข้อเท้า · แขน: หัวไหล่ + ข้อศอก + มือ
+  const legs = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.058, 0.17, 0); body.add(p);
+    const l = CAP(D.girl ? 0.045 : 0.052, 0.06); place(l, 0, -0.07, 0); add(p, M([[l, B]]), MT.body);
+    const a = new THREE.Group(); a.position.set(sx * 0.008, -0.118, 0); p.add(a); const f = SPH(0.064); place(f, 0, -0.017, 0.03, 0.95, 0.62, 1.35); add(a, M([[f, B]]), MT.body); return { p, a, sx }; });
+  const L1 = 0.098, L2 = 0.086, arms = [-1, 1].map(sx => { const p = new THREE.Group(); p.position.set(sx * 0.098, 0.275, 0.004); body.add(p); const a = new THREE.Group(); p.add(a);
+    const u = CAP(0.034, L1 - 0.01); place(u, 0, -L1 / 2, 0); add(a, M([[u, B]]), MT.body); const e = new THREE.Group(); e.position.y = -L1; a.add(e);
+    const fo = CAP(0.032, L2 - 0.02); place(fo, 0, -L2 / 2, 0); const h = SPH(0.047); place(h, 0, -L2 - 0.012, 0, 1, 1.08, 0.8); const th = SPH(0.02, 10); place(th, -sx * 0.034, -L2 + 0.004, 0.024, 1, 1.4, 1);
+    add(e, M([[fo, B], [h, B], [th, B]]), MT.body); return { a, e, sx }; });
   const HG = headGeo(D, K), head = new THREE.Group(); head.position.y = 0.3; body.add(head);
   const hs = new THREE.Group(); head.add(hs);                      // ชั้นย่อยไว้ยืด/หด (squash & stretch)
   add(hs, HG.g, MT.head);
@@ -94,38 +104,69 @@ export function makeMascot(kind, faceTex, size = 1.4, opt = {}) {
   const st = { ph: 0, blink: 2 + Math.random() * 3, face: -1, w: {}, hop: 0, t: Math.random() * 10 };
   const setFace = f => { const c = f % 2, r = Math.floor(f / 2); MT.head.userData.off.value.set(c * 0.5, 0.5 - r * 0.5); };
   // หมายเหตุ: วัสดุศีรษะใช้ร่วมกันทั้งชนิด → อารมณ์หน้าจึงต่อชนิด (ตัวหลัก) · ตัวอื่นของชนิดเดียวกันใช้สำเนา
-  const myHead = MT.head.clone(); myHead.userData.off = { value: new THREE.Vector2(0, 0.5) }; myHead.onBeforeCompile = sh => { MT.head.onBeforeCompile(sh); sh.uniforms.faceOff = myHead.userData.off; }; myHead.customProgramCacheKey = MT.head.customProgramCacheKey;
+  const myHead = MT.head.clone(); myHead.userData.off = { value: new THREE.Vector2(0, 0.5) }; myHead.userData.an = { value: new THREE.Vector4(0, 1, 1, 1) }; myHead.onBeforeCompile = sh => { MT.head.onBeforeCompile(sh); sh.uniforms.faceOff = myHead.userData.off; sh.uniforms.fAn = myHead.userData.an; }; myHead.customProgramCacheKey = MT.head.customProgramCacheKey;
   hs.children[0].material = myHead;
   const setF = f => { const c = f % 2, r = Math.floor(f / 2); myHead.userData.off.value.set(c * 0.5, 0.5 - r * 0.5); };
-  const W8 = (k, on, dt, sp = 6) => { st.w[k] = (st.w[k] || 0) + ((on ? 1 : 0) - (st.w[k] || 0)) * Math.min(1, dt * sp); return st.w[k]; };
-  // s = { walk 0..1, act: 'wave'|'cheer'|'present'|'point'|'hop'|'talk'|null, sit, look (หันศีรษะ เรเดียน), face }
+  // ทุกข้อต่อวิ่งเข้าหาท่าด้วยสปริง (มีแรงส่ง เลยเป้าเล็กน้อยแล้วค่อยนิ่ง) → ไม่มีท่าไหนเริ่มหรือหยุดกึก
+  const SP = {}, spr = (k, to, dt, f = 3, z = 0.6) => { const q = SP[k] || (SP[k] = [to, 0]), w = f * 6.2832, n = Math.max(1, Math.ceil(dt * w / 0.35)), h = dt / n; for (let i = 0; i < n; i++) { q[1] += ((to - q[0]) * w * w - 2 * z * w * q[1]) * h; q[0] += q[1] * h; } return q[0]; };
+  const kick = (k, v) => { if (SP[k]) SP[k][1] += v; };
+  const ns = (t, s) => (Math.sin(t * 1.0 + s) + Math.sin(t * 1.73 + s * 2.1) * 0.6 + Math.sin(t * 0.61 + s * 3.7) * 0.8) / 2.4;   // คลื่นไม่ซ้ำจังหวะ (−1..1)
+  const ST = Math.random() * 20, girl = !!D.girl, ONE = girl ? 0 : 1, OS = girl ? -1 : 1;   // ท่ามือเดียวใช้แขนด้านนอกของคู่ (ไม่โดนอีกตัวบัง)
+  // ท่าแขน: [ไหล่หน้า/หลัง (ลบ = ไปหน้า), ไหล่กางออก, ศอกงอหน้า, ศอกกางขึ้น, ยืดแขน]
+  function armPose(i, act, t, beat, A) {
+    const w9 = Math.sin(t * 10.5);
+    if (act === 'wave') return i === ONE ? [-0.3, 1.74, -0.1, 0.62 + 0.5 * w9, 1.68] : A;
+    if (act === 'wai') return [-0.95, -0.12, -0.75, -0.95, 1.22];
+    if (act === 'cheer') return [-0.35, 1.95 + 0.12 * w9, -0.1, 0.45 + 0.2 * w9, 1.4];
+    if (act === 'present') return i === ONE ? [-0.5, 1.28 + 0.07 * ns(t * 1.5, 3), -0.25, 0.3 + 0.1 * beat, 1.38] : [-0.2, 0.5, -0.8, -0.35, 1.05];
+    if (act === 'point') return i === ONE ? [-0.95, 0.95 + 0.05 * beat, -0.12, 0.12, 1.42] : [0.1, 0.55, -0.5, -0.2, 1];
+    if (act === 'talk') return [-0.42 - 0.25 * beat * (i ? 1 : 0.4) + 0.12 * ns(t * 2.1, i * 5), 0.62 + 0.16 * ns(t * 1.7, i * 4 + 1), -0.95 - 0.45 * beat * (i ? 0.7 : 1), 0.12 + 0.25 * ns(t * 2.6, i * 7), 1.16];
+    return A;
+  }
+  // s = { speed ม./วินาที หรือ walk 0..1, act: 'wave'|'wai'|'cheer'|'present'|'point'|'hop'|'talk'|null, sit, talk (กำลังพูด), look (หันศีรษะ เรเดียน), face }
   function update(dt, s = {}) {
-    st.t += dt; const t = st.t;
-    // จังหวะก้าวผูกกับความเร็วจริง (ก้าวละ ~0.3 ม.) และเกลี่ยความเร็วให้นุ่ม → ขาไม่สั่น ไม่ไถล
-    const spd = s.speed != null ? s.speed : (s.walk || 0) * 1.6; st.spd = (st.spd || 0) + (spd - (st.spd || 0)) * Math.min(1, dt * 5);
-    const w = Math.min(1, st.spd / 0.9); st.ph += Math.min(st.spd / (0.3 * S) * Math.PI, 12) * dt; if (w < 0.02) st.ph += (Math.round(st.ph / Math.PI) * Math.PI - st.ph) * Math.min(1, dt * 4);
-    const wv = W8('wave', s.act === 'wave', dt), ch = W8('cheer', s.act === 'cheer', dt), pr = W8('present', s.act === 'present', dt), pt = W8('point', s.act === 'point', dt), tk = W8('talk', s.act === 'talk' || s.talk, dt, 4), si = W8('sit', s.sit, dt);
-    if (s.act === 'hop' && st.hop <= 0) st.hop = 0.75;
-    const sw = Math.sin(st.ph) * 0.55 * w;
-    legs[0].rotation.x = sw * (1 - si) - 1.45 * si; legs[1].rotation.x = -sw * (1 - si) - 1.45 * si;
-    let by = Math.abs(Math.sin(st.ph)) * 0.03 * w + Math.sin(t * 2.1) * 0.004, sq = 1;
-    if (st.hop > 0) { const u = 1 - st.hop / 0.75; st.hop -= dt;            // ย่อ → กระโดด → ลงยุบ
-      if (u < 0.18) sq = 1 - 0.12 * Math.sin(u / 0.18 * Math.PI); else if (u < 0.78) { const v = (u - 0.18) / 0.6; by += Math.sin(v * Math.PI) * 0.2; sq = 1 + 0.07 * Math.sin(v * Math.PI); } else sq = 1 - 0.1 * Math.sin((u - 0.78) / 0.22 * Math.PI); }
-    by += ch * Math.abs(Math.sin(t * 8)) * 0.035;
-    body.position.y = by * S; hs.scale.set(1 + (1 - sq) * 0.6, sq, 1 + (1 - sq) * 0.6);
-    arms.forEach(({ a, sx }, i) => {
-      let rx = (i ? sw : -sw) * 0.9, rz = sx * (0.55 + 0.05 * Math.sin(t * 1.7 + i));
-      rx += tk * Math.sin(t * 3.2 + i * 2) * 0.35 * (1 - wv); rz += tk * sx * 0.25;
-      if (i === 1) { rz += (sx * (2.5 + Math.sin(t * 9) * 0.32) - rz) * wv; rx *= 1 - wv; rx += (-1.35 - rx) * pt; rz += (sx * 0.28 - rz) * pt; }
-      rx += (-2.2 - rx) * ch; rz += (sx * (0.25 + Math.sin(t * 8) * 0.08) - rz) * ch;
-      rx += (-0.45 - rx) * pr; rz += (sx * 1.35 - rz) * pr;
-      if (st.hop > 0) rz += sx * 1.4 * Math.sin((1 - st.hop / 0.75) * Math.PI);
-      a.rotation.x = rx; a.rotation.z = rz; });
-    head.rotation.z = Math.sin(st.ph) * 0.05 * w + tk * Math.sin(t * 5.3) * 0.04 + ch * Math.sin(t * 8) * 0.07 + pr * 0.1;
-    head.rotation.x = tk * Math.sin(t * 3.1) * 0.03 - ch * 0.08; head.rotation.y += ((s.look || 0) - head.rotation.y) * Math.min(1, dt * 4);
-    body.rotation.x = pt * 0.06 + w * 0.05;
-    st.blink -= dt; let f = s.face != null ? s.face : FACE.normal; if (st.blink < 0.13 && f === FACE.normal) f = FACE.happy; if (st.blink < 0) st.blink = 2.5 + Math.random() * 3.5;
-    if (f !== st.face) { st.face = f; setF(f); }
+    st.t += dt; const t = st.t, tt = t + ST, act = s.act === 'hop' ? null : s.act || (s.talk ? 'talk' : null), talk = !!s.talk || act === 'talk';
+    const spd = s.speed != null ? s.speed : (s.walk || 0) * 1.6, sp0 = st.spd || 0; st.spd = sp0 + (spd - sp0) * Math.min(1, dt * 5); const acc = clampN((st.spd - sp0) / Math.max(dt, 1e-3), -5, 5);
+    const w = Math.min(1, st.spd / 0.8), run = clampN((st.spd - 1.6) / 1.6, 0, 1), si = spr('sit', s.sit ? 1 : 0, dt, 1.5, 1);
+    // ก้าว: ระยะก้าวผูกกับความเร็วจริง เท้าไม่ไถล · หยุดแล้วเท้ากลับมาวางคู่กัน
+    st.ph += Math.min(st.spd / ((0.27 + 0.1 * run) * S) * Math.PI, 13) * dt; if (w < 0.05) st.ph += (Math.round(st.ph / Math.PI) * Math.PI - st.ph) * Math.min(1, dt * 5);
+    const ph = st.ph, sn = Math.sin(ph), cs = Math.cos(ph), g = w * (1 - si);
+    // น้ำหนักตัวตอนยืน: ย้ายลงขาซ้าย/ขวาทุก 3–6 วินาที
+    st.shT = (st.shT == null ? 1 + Math.random() * 3 : st.shT) - dt; if (st.shT < 0) { st.shT = 3 + Math.random() * 3.5; st.sh = -(st.sh || (Math.random() < 0.5 ? 1 : -1)); }
+    const sh = spr('sh', (st.sh || 0) * (1 - g) * (1 - si), dt, 0.55, 0.9), br = Math.sin(tt * 2.0);
+    // กระโดด: ย่อ → ลอย → ลงแล้วยวบ
+    if (s.act === 'hop' && !st.hop0) st.hop = 0.85; st.hop0 = s.act === 'hop'; let hy = 0, hsq = 0, air = 0;
+    if (st.hop > 0) { const u = 1 - st.hop / 0.85, p0 = st.hop; st.hop -= dt; if (u < 0.28) hsq = -0.14 * Math.sin(u / 0.28 * Math.PI / 2); else if (u < 0.75) { const v = (u - 0.28) / 0.47; hy = 4 * v * (1 - v) * 0.17; hsq = 0.09 * (1 - v); air = Math.sin(v * Math.PI); } else if (1 - p0 / 0.85 < 0.75 + dt * 1.3) { kick('sq', -2.6); kick('hx', 1.6); } }
+    const cheer = act === 'cheer' ? 1 : 0, cb = cheer * Math.abs(Math.sin(t * 5.2));
+    // ลำตัว: เอนรับขาที่ลงน้ำหนัก สูงสุดตอนขาผ่านกัน ต่ำสุดตอนเท้าแตะ · บิดสวนกับแขน
+    const roll = spr('roll', (cs > 0 ? 1 : -1) * Math.min(1, Math.abs(cs) * 1.6) * -0.085 * g + sh * 0.045 + OS * (act === 'present' ? 0.07 : act === 'wave' ? 0.06 : 0), dt, 3.4, 0.62);
+    const contact = Math.abs(sn) ** 3 * g, sq = 1 + spr('sq', hsq + -0.03 * contact - (acc < -2 ? 0.02 : 0) + br * 0.006 + cb * 0.03, dt, 3.6, 0.42);
+    const lean = spr('lean', g * (0.05 + 0.1 * run) + clampN(acc * 0.03, -0.09, 0.1) + (act === 'wai' ? 0.24 : act === 'point' ? 0.08 : talk ? 0.035 : 0), dt, 2.2, 0.55);
+    body.position.set((-cs * 0.016 * g + sh * 0.016) * S, (Math.abs(cs) * 0.024 * g - 0.012 * g + hy + cb * 0.05) * S, 0);
+    body.rotation.set(lean, sn * 0.13 * g + spr('twist', act === 'present' || act === 'point' ? 0.22 * OS : act === 'wave' ? 0.08 * OS : ns(tt * 0.5, 2) * 0.05, dt, 2, 0.65), roll);
+    body.scale.set(S * (1 + (1 - sq) * 0.45), S * sq, S * (1 + (1 - sq) * 0.45));
+    // ขา + ข้อเท้า: ยกเท้าตอนก้าว ส้นลงก่อน ปลายเท้าดันออก
+    legs.forEach(({ p, a, sx }, i) => { const q = i ? -1 : 1, sw = sn * q, up = Math.max(0, cs * q), amp = (0.5 + 0.22 * run) * g;
+      p.rotation.x = (-sw * amp) * (1 - si) - 1.45 * si + air * 0.35 * (i ? 1 : -0.6); p.rotation.z = -roll * 0.85 + sx * (0.05 + air * 0.18) * (1 - g * 0.6);
+      p.position.y = 0.17 + up * 0.034 * g; a.rotation.x = g * (sw > 0 ? -0.28 * sw : -0.55 * sw * (cs * q < 0 ? 1 : 0.5)) + air * 0.5 - (p.rotation.x + lean) * 0.35 * (1 - si); });
+    // แขน: แกว่งสวนกับขา ปลายแขนตามหลังต้นแขน · ท่าต่าง ๆ ผ่านสปริงคนละความหน่วง
+    const beat = Math.max(0, ns(t * 3.4, 1)) * (talk ? 1 : 0.3), lag = Math.sin(ph - 0.55);
+    arms.forEach(({ a, e, sx }, i) => { const q = i ? 1 : -1, rest = [-sn * q * -0.62 * g + 0.04 + ns(tt * 0.8, i * 3) * 0.05 * (1 - g), 0.4 + 0.07 * br * (1 - g) + 0.08 * g + air * 1.1 + ns(tt * 0.45, i * 6) * 0.05, -0.38 - (0.25 + 0.3 * run) * g - Math.max(0, lag * -q) * 0.45 * g, -0.12, 1];
+      const P = armPose(i, act, t, beat, rest), n = 'a' + i, y = act === 'wave' || act === 'cheer' ? [4.6, 0.6] : [2.5 + i * 0.15, 0.58];
+      a.rotation.x = spr(n + 'x', P[0], dt, act ? y[0] : 5, y[1]); a.rotation.z = sx * spr(n + 'z', P[1], dt, y[0], y[1]);
+      e.rotation.x = spr(n + 'e', P[2], dt, act ? y[0] * 0.86 : 4.4, 0.52); e.rotation.z = sx * spr(n + 'f', P[3], dt, y[0] * 0.9, 0.5);
+      const k = spr(n + 's', P[4], dt, 3, 0.7); a.scale.y = k; e.scale.y = 1 / k * (1 + (k - 1) * 0.6); });
+    // ศีรษะ: ใหญ่และหนัก จึงตามลำตัวช้ากว่า ส่ายเกินนิดหนึ่งแล้วค่อยนิ่ง
+    const look = s.look || 0, hy2 = spr('hy', look + ns(tt * 0.55, 9) * 0.1 * (1 - g) * (talk ? 0.5 : 1), dt, 1.5, 0.75);
+    head.rotation.y = hy2 - sn * 0.1 * g;
+    head.rotation.z = spr('hz', -roll * 1.25 + SP.hy[1] * -0.035 + ns(tt * 0.7, 4) * 0.035 + (talk ? ns(t * 2.7, 6) * 0.06 : 0) + OS * (act === 'present' ? -0.1 : act === 'wave' ? -0.09 : 0) + cheer * Math.sin(t * 5.2) * 0.08 + (girl ? 0.025 : -0.015), dt, 1.9, 0.36);
+    head.rotation.x = spr('hx', -lean * 0.7 + clampN(-acc * 0.03, -0.1, 0.12) + (act === 'wai' ? 0.2 : 0) + (talk ? 0.035 + beat * 0.09 : 0) - cheer * 0.08 + br * 0.008, dt, 2.1, 0.38);
+    const hq = spr('hq', (sq - 1) * 0.8, dt, 3.0, 0.36); hs.scale.set(1 - hq * 0.5, 1 + hq, 1 - hq * 0.5);
+    // กะพริบตา: หลับเร็ว ลืมช้ากว่า บางครั้งกะพริบสองที · ปากขยับเป็นพยางค์ตอนพูด
+    st.blink -= dt; if (st.blink < -0.2) st.blink = Math.random() < 0.2 ? 0.12 : 1.8 + Math.random() * 3.6; const b = -st.blink, bl = b <= 0 ? 0 : b < 0.07 ? b / 0.07 : Math.max(0, 1 - (b - 0.07) / 0.12);
+    const f = s.face != null ? s.face : FACE.normal, syl = s.talk ? clampN(0.62 + 0.42 * Math.sin(t * 17 + Math.sin(t * 5.1) * 1.6) * (0.65 + 0.35 * Math.sin(t * 3.3)), 0.2, 1.06) : 0.92 + 0.05 * br; const mo = spr('mo', syl, dt, 9, 0.8);
+    myHead.userData.an.value.set(bl, clampN(mo, 0.16, 1.1), f === FACE.normal ? 1 : 0, f === FACE.normal || f === FACE.happy ? 1 : 0);
+    if (f !== st.face) { if (st.face >= 0) kick('hq', 0.5); st.face = f; setF(f); }
   }
   return { root, update, head, size, kind, top: top * S };
 }

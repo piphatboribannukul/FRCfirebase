@@ -1,0 +1,4 @@
+import * as THREE from 'three'; import { FBXLoader } from 'three/addons/loaders/FBXLoader.js'; import fs from 'fs';
+globalThis.window ??= globalThis; globalThis.document ??= { createElementNS: () => ({ addEventListener() {}, removeEventListener() {}, style: {} }) };
+export function load(f) { const b = fs.readFileSync(f); return new FBXLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), ''); }
+if (process.argv[2]) { const o = load(process.argv[2]); const names = []; o.traverse(x => names.push(x.name + ':' + x.type)); console.log(names.length, names.slice(0, 12).join(' '), names.filter(n => /Finger|Hand/.test(n)).slice(0, 8)); for (const a of o.animations) console.log(a.name, a.duration, a.tracks.length, a.tracks.slice(0, 3).map(t => t.name + ' ' + t.times.length)); console.log(o.scale, o.rotation.toArray()); }
