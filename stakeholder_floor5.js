@@ -583,14 +583,14 @@ function backdropTex() {
   g.font = `500 46px ${F_BODY}`; g.globalAlpha = .85; g.fillText('ต้นน้ำ  →  ผลิต  →  ส่งจ่าย  →  ถึงก๊อก', W / 2, 720);
   return canvasTex(c, 8);
 }
-function screenTex(title, sub, accent) {
-  const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+function screenTex(title, sub, accent, wide) {             // wide = จอยาว 10.4 × 3 ม. (อักษรไม่ยืด)
+  const W = wide ? 2080 : 1600, H = wide ? 600 : 900, kY = H / 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#061a33'); gr.addColorStop(1, '#0d3f73'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.globalAlpha = .28; g.strokeStyle = accent || '#4fd0ff'; g.lineWidth = 4;
-  for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = 650 + k * 30 + Math.sin(x / 140 + k) * 22; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = 650 * kY + k * 30 * kY + Math.sin(x / 140 + k) * 22; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  fitText(g, title, 700, 190, F_HEAD, W * 0.86); g.fillText(title, W / 2, 360);
-  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, 510);
+  fitText(g, title, 700, 176, F_HEAD, W * 0.86); g.fillText(title, W / 2, 385 * kY);
+  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, (wide ? 590 : 510) * kY);
   return canvasTex(c, 8);
 }
 
@@ -1819,7 +1819,7 @@ function buildWorld(ctx) {
     // เวที + จอ + แท่นพูด
     const sTop = pitY + 0.8;
     add('aud', box(ax1 - ax0 - 0.4, 0.8, az1 - stageZ - 0.2), M.stage, (ax0 + ax1) / 2, pitY + 0.4, (stageZ + az1) / 2 - 0.1);
-    const sm2 = ZM.reg('aud', new THREE.MeshStandardMaterial({ map: screenTex('MWA Innovation Day 2027', 'การประปานครหลวง · Metropolitan Waterworks Authority'), emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4 }));
+    const sm2 = ZM.reg('aud', new THREE.MeshStandardMaterial({ map: screenTex('MWA Innovation Day 2027', 'การประปานครหลวง · Metropolitan Waterworks Authority', '', true), emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4 }));
     sm2.emissiveMap = sm2.map;
     const scY = AUD_H - 0.42 - 1.65;                        // ยกจอสูง: ขอบบนชิดใต้ราวไฟเพดาน ให้แถวหลังเห็นเต็มจอ ไม่ถูกคนบนเวทีบัง
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 3.0), sm2); scr.position.set((ax0 + ax1) / 2, scY, az1 - 0.29); scr.rotation.y = Math.PI; zg('aud').add(scr);
