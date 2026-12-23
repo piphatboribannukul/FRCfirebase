@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   stakeholder_floor5.js — Stakeholder Day · ชั้น 5 อาคารสุทธิอุทกากร กปน.
+   stakeholder_floor5.js — MWA Innovation Day 2027 · ชั้น 5 อาคารสุทธิอุทกากร กปน.
    ─ ฉาก 3 มิติคุณภาพสูง (three.js r160 + GTAO) แยกจากแผนที่: อาคารสุทธิอุทกากร 12 ชั้น แยกชั้น → ชั้น 5
    ─ ผังตามภาพร่าง (11.5 px ≈ 1 ม.) · บูธ กปน. ผ้าตึง 3 ม. · บูธเอกชน 2 × 1 ม. · ทัวร์ทีละส่วน (ส่วนอื่นจางลง)
    ใช้:  window.MWA_FLOOR5.play({ onDone })   ·  .stop()  ·  .isOn()
@@ -254,7 +254,7 @@ function boothGraphic(b) {
   // แถบล่าง
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, H - 120, W, 120);
   g.fillStyle = '#ffffff'; g.font = `700 52px ${F_HEAD}`; g.textBaseline = 'middle'; g.fillText(b.code, 70, H - 60);
-  g.font = `500 38px ${F_BODY}`; g.textAlign = 'right'; g.fillText('Stakeholder Day · ชั้น 5', W - 60, H - 60);
+  g.font = `500 38px ${F_BODY}`; g.textAlign = 'right'; g.fillText('MWA Innovation Day 2027 · ชั้น 5', W - 60, H - 60);
   if (b.tbc) { g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 46px ${F_BODY}`; g.fillText('(รอยืนยัน)', W / 2, 640); }
   return canvasTex(c, 8);
 }
@@ -268,16 +268,11 @@ function counterGraphic(b) {
   return canvasTex(c, 8);
 }
 // ── กราฟิกบูธ กปน. แบบผ้าตึง 3 × 2.4 ม. (ตามภาพงานจริง) ──
-function drop(g, x, y, s, flip) {                          // มาสคอตหยดน้ำ (วาดแบบเรียบ)
-  g.save(); g.translate(x, y); g.scale(flip ? -s : s, s);
-  const gr = g.createLinearGradient(0, -120, 0, 110); gr.addColorStop(0, '#7fd0ff'); gr.addColorStop(1, '#1f7fe0');
-  g.fillStyle = gr; g.strokeStyle = '#0d4f9e'; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(0, -125); g.bezierCurveTo(45, -60, 90, -10, 90, 35); g.arc(0, 35, 90, 0, Math.PI); g.bezierCurveTo(-90, -10, -45, -60, 0, -125); g.fill(); g.stroke();
-  g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-30, 20, 22, 28, 0, 0, 7); g.ellipse(30, 20, 22, 28, 0, 0, 7); g.fill();
-  g.fillStyle = '#0b2f5c'; g.beginPath(); g.arc(-26, 26, 11, 0, 7); g.arc(34, 26, 11, 0, 7); g.fill();
-  g.strokeStyle = '#0b2f5c'; g.lineWidth = 7; g.beginPath(); g.arc(4, 58, 26, 0.25, Math.PI - 0.25); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-42, -30, 12, 24, 0.5, 0, 7); g.fill();
-  g.restore();
+const ART = ['yodnam', 'sainam'].map(k => { try { const i = new Image(); i.src = `${ASSET_BASE}stakeholder_${k}_art.webp`; return i; } catch (e) { return null; } });   // ภาพยอดน้ำ · สายน้ำ (โหลดล่วงหน้า)
+const imgOK = i => !!(i && i.complete && i.naturalWidth);
+function mascot(g, x, y, s, k = 0) {                       // ยอดน้ำ (0) · สายน้ำ (1) บนป้าย: กึ่งกลางที่ x,y · สูง 270·s
+  const i = ART[k]; if (!imgOK(i)) return;
+  const h = 270 * s, w = h * i.naturalWidth / i.naturalHeight; g.drawImage(i, x - w / 2, y - h / 2, w, h);
 }
 function waves(g, W, H, y0, a) { g.save(); g.globalAlpha = a; for (let k = 0; k < 5; k++) { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#4fb4ff'); gr.addColorStop(1, '#1d5fc0'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, H);
   for (let x = 0; x <= W; x += 12) g.lineTo(x, y0 + k * 26 + Math.sin(x / 160 + k) * 24); g.lineTo(W, H); g.fill(); } g.restore(); }
@@ -293,7 +288,7 @@ function mwaBoothCanvas(kind, b) {
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1f4fb8'); gr.addColorStop(1, '#0b2f86'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(120,190,255,.35)'; for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) if ((i * 3 + j * 5) % 4) g.fillRect(40 + i * 16, 330 + j * 16, 9, 9);
     const hb = g.createLinearGradient(0, 0, W, 0); hb.addColorStop(0, '#3d9cf0'); hb.addColorStop(1, '#2b7fe0'); g.fillStyle = hb; g.beginPath(); g.roundRect(60, 50, 1230, 170, 40); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.beginPath(); g.arc(160, 135, 62, 0.5, Math.PI * 2 - 0.5); g.stroke(); drop(g, 160, 140, 0.32);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.beginPath(); g.arc(160, 135, 62, 0.5, Math.PI * 2 - 0.5); g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(160, 98); g.bezierCurveTo(174, 120, 189, 136, 189, 152); g.arc(160, 152, 29, 0, Math.PI); g.bezierCurveTo(131, 136, 146, 120, 160, 98); g.fill();   // หยดน้ำในตัว C ของโลโก้
     g.fillStyle = '#ffffff'; g.font = `700 58px ${F_HEAD}`; g.fillText('HLORINE', 225, 120); g.fillText('ARE', 225, 190);
     fitText(g, 'ระบบเติมคลอรีนอัตโนมัติ', 700, 104, F_HEAD, 720); g.fillText('ระบบเติมคลอรีนอัตโนมัติ', 520, 172);
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W - 105, 135, 92, 0, 7); g.fill(); emblem(g, W - 105, 135, 84);
@@ -347,7 +342,7 @@ function mwaBoothCanvas(kind, b) {
     for (let i = 0; i < 8; i++) { const x = 110 + (i % 4) * 330, y = 320 + Math.floor(i / 4) * 330; g.fillStyle = '#ffffff'; g.fillRect(x - 8, y - 8, 286, 236); g.fillStyle = cols[i]; g.fillRect(x, y, 270, 170);
       g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(x, y + 170); g.lineTo(x + 90, y + 90); g.lineTo(x + 160, y + 140); g.lineTo(x + 270, y + 60); g.lineTo(x + 270, y + 170); g.fill();
       g.fillStyle = '#1d4f9e'; g.font = `600 30px ${F_BODY}`; g.fillText(lbl[i], x + 6, y + 210); }
-    drop(g, 1290, 900, 0.75);
+    mascot(g, 1300, 960, 1.1);
   } else if (kind === 'clinic') {
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#d9efff'); gr.addColorStop(1, '#8cc8f5'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 30; i++) { g.beginPath(); g.arc((i * 337) % W, (i * 211) % 700, 14 + (i % 5) * 9, 0, 7); g.fill(); }
@@ -356,7 +351,7 @@ function mwaBoothCanvas(kind, b) {
     g.fillStyle = '#0d3f86'; g.font = `800 130px ${F_HEAD}`; g.fillText('MWA', 110, 410);
     g.fillStyle = '#2d6ab8'; g.font = `500 52px ${F_BODY}`; g.fillText('Clean Water Clinic', 110, 480);
     g.fillStyle = '#1d5fc0'; g.beginPath(); g.roundRect(110, 530, 520, 70, 35); g.fill(); g.fillStyle = '#fff'; g.font = `600 34px ${F_BODY}`; g.fillText('MWACleanwaterclinic', 150, 578);
-    drop(g, 1000, 470, 1.25); drop(g, 1270, 520, 1.05, true);
+    mascot(g, 960, 480, 1.45); mascot(g, 1270, 500, 1.35, 1);
   } else if (kind === 'twq') {
     // ตามป้ายจริง: แถบหัวฟ้า · แผนที่เขตบริการ (ฟ้าอ่อน) + หมุดค่าคลอรีน · URL + มาสคอต · ภาพหอถัง/อาคารเดิม/อาคารใหม่ด้านล่าง
     const hg = g.createLinearGradient(0, 0, 0, 230); hg.addColorStop(0, '#3a9ae8'); hg.addColorStop(1, '#2b86dc'); g.fillStyle = hg; g.fillRect(0, 0, W, 230);
@@ -377,7 +372,7 @@ function mwaBoothCanvas(kind, b) {
     for (let i = 0; i < 58; i++) { const x = 300 + R() * 920, y = 340 + R() * 620; pin(x, y, (0.27 + R() * 1.38).toFixed(2), '#7fbf6a'); }
     pin(1060, 560, '0.00', '#e05a5a'); g.fillStyle = '#8a929b'; g.beginPath(); g.arc(1030, 610, 22, 0, 7); g.arc(1110, 660, 22, 0, 7); g.fill();
     g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(420, 270, 560, 70, 35); g.fill(); g.strokeStyle = '#c9d6e2'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#1b2633'; g.font = `600 40px ${F_BODY}`; g.fillText('https://twqonline.mwa.co.th', 452, 320);
-    g.fillStyle = '#3b4a5a'; g.beginPath(); g.roundRect(1000, 262, 52, 90, 8); g.fill(); g.fillStyle = '#7fbf6a'; g.fillRect(1006, 272, 40, 70); drop(g, 1110, 300, 0.42);
+    g.fillStyle = '#3b4a5a'; g.beginPath(); g.roundRect(1000, 262, 52, 90, 8); g.fill(); g.fillStyle = '#7fbf6a'; g.fillRect(1006, 272, 40, 70); mascot(g, 1130, 312, 0.55);
     // ภาพอาคารด้านล่าง
     g.fillStyle = '#2b86dc'; g.fillRect(0, 1100, W, 100); g.fillStyle = '#7fbfee'; g.fillRect(0, 1088, W, 14);
     g.fillStyle = '#e9edf1'; g.fillRect(70, 700, 200, 400); g.fillStyle = '#d3d9df'; g.fillRect(70, 700, 200, 24); g.fillRect(70, 1060, 200, 40); emblem(g, 170, 830, 80);         // หอถังสูง
@@ -495,24 +490,24 @@ function counterPrintName(b) {                               // หน้าเ�
   g.fillStyle = '#2d6ab8'; fitText(g, b.sub, 500, 54, F_BODY, 1000); g.fillText(b.sub, 80, 380);
   return canvasTex(c, 8);
 }
-function counterPrint(kind) {                                // ผ้าพิมพ์หน้าเคาน์เตอร์ (แบบเดียวกับภาพงาน)
+function counterPrintCanvas(kind) {                                // ผ้าพิมพ์หน้าเคาน์เตอร์ (แบบเดียวกับภาพงาน)
   const c = document.createElement('canvas'); c.width = 1200; c.height = 700; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 700); gr.addColorStop(0, '#e8f4ff'); gr.addColorStop(1, '#b9dcf8'); g.fillStyle = gr; g.fillRect(0, 0, 1200, 700);
   waves(g, 1200, 700, 560, 0.55);
   g.fillStyle = '#1d5fc0'; fitText(g, 'คลินิกน้ำสะอาด', 700, 120, F_HEAD, 700); g.fillText('คลินิกน้ำสะอาด', 80, 210);
   g.fillStyle = '#0d3f86'; g.font = `800 120px ${F_HEAD}`; g.fillText('MWA', 80, 340); g.fillStyle = '#2d6ab8'; g.font = `500 44px ${F_BODY}`; g.fillText('Clean Water Clinic', 80, 400);
-  drop(g, 930, 300, 0.9); g.fillStyle = '#0d3f86'; g.font = `700 46px ${F_HEAD}`; g.fillText('☎ 1125', 80, 650);
-  return canvasTex(c, 8);
+  mascot(g, 930, 430, 1.35); g.fillStyle = '#0d3f86'; g.font = `700 46px ${F_HEAD}`; g.fillText('☎ 1125', 80, 650);
+  return c;
 }
-function standeeTex() {
+function standeeTexCanvas() {
   const c = document.createElement('canvas'); c.width = 600; c.height = 900; const g = c.getContext('2d');
   g.clearRect(0, 0, 600, 900);
   g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(40, 30, 520, 300, 40); g.fill();
   g.fillStyle = '#1d5fc0'; g.font = `700 66px ${F_HEAD}`; g.fillText('อยากรู้', 70, 110, 460); fitText(g, 'คุณภาพน้ำ สแกนเลย', 700, 50, F_HEAD, 420); g.fillText('คุณภาพน้ำ สแกนเลย', 70, 175, 460);
   g.fillStyle = '#0b2f5c'; for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i * 7 + j * 3) % 4 < 2 || i % 8 === 0 || j % 8 === 0) g.fillRect(420 + i * 13, 190 + j * 13, 12, 12);
-  drop(g, 290, 600, 2.1);
+  mascot(g, 300, 552, 1.52);
   g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(70, 760, 460, 120, 30); g.fill(); g.fillStyle = '#1d5fc0'; g.font = `700 64px ${F_HEAD}`; g.textAlign = 'center'; g.fillText('น้ำประปาดื่มได้', 300, 845, 420);
-  return canvasTex(c, 8);
+  return c;
 }
 function regWallCanvas() {                                      // ผนังลงทะเบียน (แบบงาน IWA)
   const W = 2400, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
@@ -523,7 +518,7 @@ function regWallCanvas() {                                      // ผนัง�
   emblem(g, W / 2, 125, 92);
   g.fillStyle = '#fff'; g.textAlign = 'center'; const MW = W * 0.86;
   g.font = `600 60px ${F_HEAD}`; g.fillText('ยินดีต้อนรับ · WELCOME', W / 2, 270, MW);
-  g.font = `700 150px ${F_HEAD}`; g.fillText('Stakeholder Day', W / 2, 410, MW);
+  fitText(g, 'MWA Innovation Day 2027', 700, 150, F_HEAD, MW); g.fillText('MWA Innovation Day 2027', W / 2, 410, MW);
   g.font = `600 58px ${F_HEAD}`; g.fillText('การประปานครหลวง · Metropolitan Waterworks Authority', W / 2, 495, MW);
   g.font = `500 50px ${F_BODY}`; g.globalAlpha = .92; g.fillText('“ประปาคุณภาพ เพื่อชีวิตที่ดี”', W / 2, 900, MW);
   return c;
@@ -532,7 +527,7 @@ function totemCanvas(t1, t2) {
   const c = document.createElement('canvas'); c.width = 400; c.height = 1200; const g = c.getContext('2d');
   g.fillStyle = '#123f86'; g.fillRect(0, 0, 400, 1200); waves(g, 400, 1200, 1050, 0.45);
   emblem(g, 200, 150, 90); g.fillStyle = '#fff'; g.textAlign = 'center';
-  g.font = `600 40px ${F_BODY}`; g.fillText('Stakeholder Day', 200, 310, 330);
+  g.font = `600 40px ${F_BODY}`; g.fillText('MWA', 200, 296, 330); g.fillText('Innovation Day 2027', 200, 344, 344);
   fitText(g, t1, 700, 66, F_HEAD, 320); g.fillText(t1, 200, 620, 344); g.fillStyle = '#bfe3ff'; fitText(g, t2, 500, 40, F_BODY, 320); g.fillText(t2, 200, 690, 344);
   return c;
 }
@@ -558,13 +553,13 @@ function wsScreenTex() {
   const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0d3f86'); gr.addColorStop(1, '#2f8fe8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   waves(g, W, H, 760, 0.35); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `700 170px ${F_HEAD}`; g.fillText('Stakeholder Day', W / 2, 370, W * 0.9);
+  fitText(g, 'MWA Innovation Day 2027', 700, 170, F_HEAD, W * 0.86); g.fillText('MWA Innovation Day 2027', W / 2, 370, W * 0.9);
   g.font = `600 78px ${F_HEAD}`; g.fillText('การประปานครหลวง', W / 2, 540);
   return canvasTex(c, 8);
 }
 function withLogo(make, aniso) {                            // วาดใหม่เมื่อภาพตรา กปน. โหลดเสร็จ
   const t = canvasTex(make(), aniso);
-  if (LOGO_IMG && !(LOGO_IMG.complete && LOGO_IMG.naturalWidth)) LOGO_IMG.addEventListener('load', () => { t.image = make(); t.needsUpdate = true; }, { once: true });
+  for (const i of [LOGO_IMG, ...ART]) if (i && !imgOK(i)) i.addEventListener('load', () => { t.image = make(); t.needsUpdate = true; }, { once: true });
   return t;
 }
 const mwaBoothGraphic = (kind, b) => withLogo(() => mwaBoothCanvas(kind, b), 12);
@@ -584,18 +579,18 @@ function backdropTex() {
   for (let i = 0; i < 70; i++) { g.beginPath(); g.arc(R() * W, R() * H, 6 + R() * 50, 0, 7); g.fill(); } g.globalAlpha = 1;
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = `700 230px ${F_HEAD}`; g.fillText('เส้นทางน้ำ', W / 2, 430);
-  g.font = `500 70px ${F_BODY}`; g.fillText('Stakeholder Day · การประปานครหลวง', W / 2, 610);
+  g.font = `500 70px ${F_BODY}`; g.fillText('MWA Innovation Day 2027 · การประปานครหลวง', W / 2, 610);
   g.font = `500 46px ${F_BODY}`; g.globalAlpha = .85; g.fillText('ต้นน้ำ  →  ผลิต  →  ส่งจ่าย  →  ถึงก๊อก', W / 2, 720);
   return canvasTex(c, 8);
 }
-function screenTex(title, sub, accent) {
-  const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+function screenTex(title, sub, accent, wide) {             // wide = จอยาว 10.4 × 3 ม. (อักษรไม่ยืด)
+  const W = wide ? 2080 : 1600, H = wide ? 600 : 900, kY = H / 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#061a33'); gr.addColorStop(1, '#0d3f73'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.globalAlpha = .28; g.strokeStyle = accent || '#4fd0ff'; g.lineWidth = 4;
-  for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = 650 + k * 30 + Math.sin(x / 140 + k) * 22; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = 650 * kY + k * 30 * kY + Math.sin(x / 140 + k) * 22; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  fitText(g, title, 700, 190, F_HEAD, W * 0.86); g.fillText(title, W / 2, 360);
-  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, 510);
+  fitText(g, title, 700, 176, F_HEAD, W * 0.86); g.fillText(title, W / 2, 385 * kY);
+  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, (wide ? 590 : 510) * kY);
   return canvasTex(c, 8);
 }
 
@@ -784,7 +779,7 @@ function build(opt) {
   root.innerHTML = `
 <canvas class="gl" tabindex="0"></canvas>
 <div class="ui top card hide-intro">
-  <div class="brand"><div class="logo"><img src="${ASSET_BASE}mwa_logo.png" alt=""></div><div><b>Stakeholder Day</b><small>ชั้น 5 อาคารสุทธิอุทกากร · ผังการจัดงาน (ร่าง)</small></div></div>
+  <div class="brand"><div class="logo"><img src="${ASSET_BASE}mwa_logo.png" alt=""></div><div><b>MWA Innovation Day 2027</b><small>ชั้น 5 อาคารสุทธิอุทกากร · ผังการจัดงาน (ร่าง)</small></div></div>
   <div class="search"><span style="color:#8a97a6;display:grid">${ui('search')}</span><input id="f5q" placeholder="ค้นหาบูธ บริษัท หรือโซน" aria-label="ค้นหาบูธ"></div>
   <div class="sp"></div>
   <div class="chip"><div class="dot">F5</div><div><b>กปน. 10 บูธ · พันธมิตร 12 บูธ</b></div></div>
@@ -807,7 +802,7 @@ function build(opt) {
   <div class="tour"><div class="n" id="f5n">1 / 10</div><div class="tx"><h4 id="f5t"></h4><p id="f5d"></p></div>
     <div class="ctl"><button class="btn" data-k="prev" title="ก่อนหน้า (←)" aria-label="ก่อนหน้า">${ui('prev')}</button><button class="btn" data-k="next" title="ถัดไป (→)" aria-label="ถัดไป">${ui('next')}</button><button class="btn" data-k="auto" id="f5auto" title="เดินชมตามเส้นทาง จากลิฟต์ถึงห้องประชุม (Space)">${ui('walk')}เดินชม</button></div></div>
 </div>
-<div class="ttl" id="f5ttl"><h1>Stakeholder Day</h1><p>การประปานครหลวง · ชั้น 5 อาคารสุทธิอุทกากร</p></div>
+<div class="ttl" id="f5ttl"><h1>MWA Innovation Day 2027</h1><p>การประปานครหลวง · ชั้น 5 อาคารสุทธิอุทกากร</p></div>
 <button class="ui btn skip" data-k="skip">ข้าม${ui('next')}</button>
 <div class="f5fade" id="f5fade"></div><div id="f5lbl"></div><div id="f5dim"></div><div id="f5xl"></div><div class="xp" id="f5xp"><span>แยกชั้น</span><input type="range" min="0" max="100" value="43" aria-label="ระยะแยกชั้น"><button class="btn pri" data-k="xgo">เข้าชั้น 5${ui('next')}</button></div>
 <div class="credit">ภาพจำลองแนวคิด · ขนาดโดยประมาณจากผังร่าง</div>`;
@@ -1175,7 +1170,7 @@ function buildWorld(ctx) {
     spec('award:flowers', 'lobby', xc, cz + CD / 2 + 0.3, 0, CW - 0.15, 0.3, 0.7); spec('award:gecc', 'lobby', xc + CW / 2 + 0.28, cz + 0.2, 0, 0.62, 0.3, 1.9);
   }
   // ── โต๊ะลงทะเบียน: ฝั่งตรงข้ามผนังรางวัล ชิดผนังด้านเหนือของก้อนข้างลิฟต์ หันหน้าเข้าหาผนังรางวัล (ทิศเหนือ)
-  //    ฉากต้อนรับ Stakeholder Day ติดผนังด้านหลังโต๊ะ · ป้ายตั้ง 3 ป้าย · เสากั้นแถว (ทุกชิ้นวางในกลุ่มที่หมุน 180°: แกน +z ของกลุ่ม = ทิศเหนือ)
+  //    ฉากต้อนรับ MWA Innovation Day 2027 ติดผนังด้านหลังโต๊ะ · ป้ายตั้ง 3 ป้าย · เสากั้นแถว (ทุกชิ้นวางในกลุ่มที่หมุน 180°: แกน +z ของกลุ่ม = ทิศเหนือ)
   {
     const RG = new THREE.Group(); RG.position.set(X(884), 0, Z(765)); RG.rotation.y = Math.PI; zg('lobby').add(RG);
     const zw = 0, xc = 0, WW = 6.2, WH = 3.0, o = { parent: RG };
@@ -1189,7 +1184,7 @@ function buildWorld(ctx) {
     specL('reg:desk', 'lobby', RG, xc, dz, DW + 0.06, 0.72, 1.04); specL('reg:desk:front', 'lobby', RG, xc, dz + 0.327, DW - 0.06, 0.02, 0.94, 0.03); specL('reg:desk:top', 'lobby', RG, xc, dz, DW + 0.06, 0.72, 0.04, 1.0);
     [-2.75, 2.75, 3.6].forEach((dx, i) => specL('reg:totem' + (i + 1), 'lobby', RG, xc + dx, dz + 0.15, 0.62, 0.08, 1.9, 0.02));
     specL('reg:posts', 'lobby', RG, xc - 0.05, dz + 1.3, 4.22, 0.32, 0.95);
-    const fm = ZM.reg('lobby', new THREE.MeshStandardMaterial({ map: signCanvas([['ลงทะเบียน · Registration', 700, 110, 150], ['Stakeholder Day · การประปานครหลวง', 500, 56, 248, '#bfe3ff', F_BODY]], '#123f86', '#fff', 1600, 340), roughness: 0.5 }));
+    const fm = ZM.reg('lobby', new THREE.MeshStandardMaterial({ map: signCanvas([['ลงทะเบียน · Registration', 700, 110, 150], ['MWA Innovation Day 2027 · การประปานครหลวง', 500, 56, 248, '#bfe3ff', F_BODY]], '#123f86', '#fff', 1600, 340), roughness: 0.5 }));
     add('lobby', new RoundedBoxGeometry(DW, 1.0, 0.65, 3, 0.04), M.white, xc, 0.5, dz, o);
     const fp = new THREE.Mesh(new THREE.PlaneGeometry(DW - 0.06, 0.94), fm); fp.position.set(xc, 0.5, dz + 0.327); RG.add(fp);
     add('lobby', box(DW + 0.06, 0.04, 0.72), M.wood, xc, 1.02, dz, o);
@@ -1415,7 +1410,7 @@ function buildWorld(ctx) {
       tube([[t2 + 0.02, 0.6, 0.1], [t2 - 0.1, 0.8, 0.2], [t2 + 0.05, 0.94, 0.13]]); tube([[t2 + 0.16, 0.94, 0.05], [t2 + 0.4, 1.1, 0.0], [t2 + 0.55, 0.8, -0.2]]); tube([[cx + 0.37, 1.2, 0.05], [t2 - 0.3, 0.9, 0.25], [t2 - 0.12, 0.95, 0.05]]);
     } else if (kind === 'clinic') {
       // โพเดียมกลมพิมพ์ลาย + ชั้นวางโบรชัวร์
-      const cm = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: counterPrint('clinic'), roughness: 0.5 }));
+      const cm = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: withLogo(() => counterPrintCanvas('clinic'), 8), roughness: 0.5 }));
       A(new THREE.CylinderGeometry(0.62, 0.62, 0.98, 36, 1, false, -Math.PI / 2.6, Math.PI / 1.3), cm, 0, 0.49, -0.05);
       A(new THREE.CylinderGeometry(0.64, 0.64, 0.04, 36, 1, false, -Math.PI / 2.6, Math.PI / 1.3), M.white, 0, 1.0, -0.05);
       A(box(0.26, 0.3, 0.12), M.white, -0.2, 1.17, 0.25, { cast: false }); A(box(0.22, 0.24, 0.02), top, -0.2, 1.2, 0.31, { cast: false });
@@ -1432,7 +1427,7 @@ function buildWorld(ctx) {
       const sc = new THREE.Mesh(new THREE.PlaneGeometry(1.19, 0.67), scrM); sc.position.set(TX, TH + 0.43, 0.006); inner.add(sc);
       { let acc = 0; live.push((dt, t, cam) => { if (Math.hypot(cam.x - b.x, cam.z - b.z) > 30) return; acc += dt; if (acc < 0.34) return; acc = 0; drawTWQ(t); twqScreen.needsUpdate = true; }); }
       A(box(0.18, 0.02, 0.05), M.dark, TX - 0.3, TH + 0.025, 0.25, { cast: false });
-      const sm = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: standeeTex(), transparent: true, alphaTest: 0.5, roughness: 0.6 }));
+      const sm = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: withLogo(standeeTexCanvas, 8), transparent: true, alphaTest: 0.5, roughness: 0.6 }));
       const sd = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.2), sm); sd.position.set(1.62, 0.6, 0.35); sd.rotation.y = -0.4; sd.castShadow = true; inner.add(sd);
     } else if (kind === 'wari') {
       // แท่นกลม + หุ่นยนต์สำรวจคลอง (เรือสองท้อง แผงโซลาร์ กล่องอุปกรณ์ ใบพัดท้าย)
@@ -1547,7 +1542,7 @@ function buildWorld(ctx) {
       const cube = mkTex(512, 512, (g, w, h) => { g.fillStyle = '#2a4fd0'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = `800 56px ${F_HEAD}`; ['MWA', 'WATER', 'EXCELLENCE', 'CENTER'].forEach((t, i) => g.fillText(t, 256, 170 + i * 72)); });
       const cubeM = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: cube, roughness: 0.5 }));
       A(box(0.5, 0.5, 0.5), cubeM, 1.15, 0.25, 0.3);
-      const masc = mkTex(400, 560, (g, w, h) => { g.clearRect(0, 0, w, h); drop(g, 200, 250, 1.35); g.fillStyle = '#5ea8f0'; g.beginPath(); g.roundRect(120, 380, 160, 150, 40); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(305, 420, 32, 0, 7); g.fill(); });
+      const masc = withLogo(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 560; mascot(c.getContext('2d'), 200, 280, 2.0); return c; }, 8);
       const mm = ZM.reg(zone, new THREE.MeshStandardMaterial({ map: masc, transparent: true, alphaTest: 0.4, roughness: 0.6, side: THREE.DoubleSide }));
       const mp = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.98), mm); mp.position.set(1.15, 0.99, 0.3); mp.rotation.y = -0.3; mp.castShadow = true; inner.add(mp);
       // เคาน์เตอร์ + โน้ตบุ๊ก CIA System + มือถือแอป
@@ -1725,12 +1720,12 @@ function buildWorld(ctx) {
     [[905, 440], [1440, 392], [1500, 392], [1100, 365], [770, 740], [880, 362], [760, 700], [893, 700], [1366, 427]].forEach(([px, py], i) => plantAt('other', X(px), Z(py), i % 3 ? 1 : 1.25));
     spec('plant1', 'other', X(905), Z(440), 0, 0.6, 0.6, 1.95);
   }
-  // ── โรลอัพ Stakeholder Day ตามจุดเลี้ยว
+  // ── โรลอัพ MWA Innovation Day 2027 ตามจุดเลี้ยว
   {
     const c = document.createElement('canvas'); c.width = 400; c.height = 1000; const g = c.getContext('2d');
     const gr = g.createLinearGradient(0, 0, 0, 1000); gr.addColorStop(0, '#0f3f86'); gr.addColorStop(0.6, '#1d5fc0'); gr.addColorStop(1, '#3fb0e6'); g.fillStyle = gr; g.fillRect(0, 0, 400, 1000);
     g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(60 + (i * 97) % 340, 620 + (i * 53) % 330, 18 + (i % 4) * 14, 0, 7); g.fill(); }
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `700 64px ${F_HEAD}`; g.fillText('Stakeholder', 200, 380); g.fillText('Day', 200, 452);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `700 64px ${F_HEAD}`; g.fillText('MWA', 200, 366); g.font = `700 50px ${F_HEAD}`; g.fillText('Innovation Day', 200, 426, 360); g.fillText('2027', 200, 482);
     g.font = `500 30px ${F_BODY}`; g.fillText('การประปานครหลวง', 200, 520); g.fillStyle = '#9fe0ff'; g.fillRect(120, 548, 160, 5);
     g.font = `500 26px ${F_BODY}`; g.fillStyle = '#e8f4ff'; g.fillText('น้ำประปาสะอาด ปลอดภัย', 200, 600); g.fillText('เพื่อคุณภาพชีวิตที่ดี', 200, 640);
     const tex = withLogo(() => { const c2 = document.createElement('canvas'); c2.width = 400; c2.height = 1000; const g2 = c2.getContext('2d'); g2.drawImage(c, 0, 0); if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth) { g2.fillStyle = '#fff'; g2.beginPath(); g2.arc(200, 190, 105, 0, 7); g2.fill(); g2.drawImage(LOGO_IMG, 105, 95, 190, 190); } return c2; }, 8);
@@ -1824,9 +1819,9 @@ function buildWorld(ctx) {
     // เวที + จอ + แท่นพูด
     const sTop = pitY + 0.8;
     add('aud', box(ax1 - ax0 - 0.4, 0.8, az1 - stageZ - 0.2), M.stage, (ax0 + ax1) / 2, pitY + 0.4, (stageZ + az1) / 2 - 0.1);
-    const sm2 = ZM.reg('aud', new THREE.MeshStandardMaterial({ map: screenTex('Stakeholder Day', 'การประปานครหลวง · Metropolitan Waterworks Authority'), emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4 }));
+    const sm2 = ZM.reg('aud', new THREE.MeshStandardMaterial({ map: screenTex('MWA Innovation Day 2027', 'การประปานครหลวง · Metropolitan Waterworks Authority', '', true), emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4 }));
     sm2.emissiveMap = sm2.map;
-    const scY = sTop + 1.25 + 1.5;
+    const scY = AUD_H - 0.42 - 1.65;                        // ยกจอสูง: ขอบบนชิดใต้ราวไฟเพดาน ให้แถวหลังเห็นเต็มจอ ไม่ถูกคนบนเวทีบัง
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 3.0), sm2); scr.position.set((ax0 + ax1) / 2, scY, az1 - 0.29); scr.rotation.y = Math.PI; zg('aud').add(scr);
     add('aud', box(10.8, 3.3, 0.16), M.dark, (ax0 + ax1) / 2, scY, az1 - 0.18);
     add('aud', new RoundedBoxGeometry(0.7, 1.15, 0.5, 2, 0.05), M.wood, (ax0 + ax1) / 2 + 6.5, sTop + 0.57, stageZ + 1.2);   // แท่นพูด
@@ -2394,7 +2389,7 @@ function play(opt = {}) {
       const p = it.parts[0], D = dimOf(p, specT(p));
       h += `<div class="it${SPECUI.cur && SPECUI.cur.it === it ? ' on' : ''}" data-spec="${esc(it.id)}"><div class="sw" style="background:${swOf(it)}">${esc(shortId(it.id))}</div><div class="mid"><b>${esc(it.name)}</b><small>${D ? dimTxt(D) : '–'}${it.parts.length > 1 ? ' · ' + it.parts.length + ' ชิ้นส่วน' : ''}</small></div><span class="st ${it.tbc ? 'tbc' : 'ok'}">${esc(it.st || '—')}</span></div>`;
     }
-    return (h || '<div class="sp-empty">ไม่พบรายการ</div>') + `<div class="sp-acts"><a class="btn" href="${ASSET_BASE}stakeholder_specs.csv" download="Stakeholder_Day_specs.csv">ดาวน์โหลดตาราง (Excel)</a><button class="btn" data-k="specprint">พิมพ์สเปกทั้งหมด</button></div>`;
+    return (h || '<div class="sp-empty">ไม่พบรายการ</div>') + `<div class="sp-acts"><a class="btn" href="${ASSET_BASE}stakeholder_specs.csv" download="MWA_Innovation_Day_2027_specs.csv">ดาวน์โหลดตาราง (Excel)</a><button class="btn" data-k="specprint">พิมพ์สเปกทั้งหมด</button></div>`;
   }
   function selectSpec(id, pi = 0, fly = true) {
     const it = SPECUI.data && SPECUI.data.find(x => x.id === id);
@@ -2410,7 +2405,7 @@ function play(opt = {}) {
       ${p.colors.length ? `<div class="sp-kv"><span>สี</span></div><div class="sp-cols">${p.colors.map(c => `<span>${c.hex ? `<i style="background:${c.hex}"></i>` : ''}${esc(c.name || c.hex)}${c.hex ? ` <code>${c.hex}</code>` : ''}</span>`).join('')}</div>` : ''}
       ${kv('วัสดุ / งานพิมพ์', p.mat)}${kv('รายละเอียด', p.note)}${T ? '' : '<div class="sp-kv"><p style="color:#b26a00">ยังไม่ได้ระบุจุดในฉาก (คอลัมน์ "จุดในฉาก")</p></div>'}
       ${it.parts.length > 1 ? `<div class="sp-parts"><span>ชิ้นส่วน (กดเพื่อดูขนาดในฉาก)</span>${it.parts.map((x, i) => { const d2 = dimOf(x, specT(x)); return `<button class="sp-pt${i === pi ? ' on' : ''}" data-spi="${i}"><b>${esc(x.part)}</b><small>${d2 ? dimTxt(d2) : ''}</small></button>`; }).join('')}</div>` : ''}
-      <div class="nav"><a class="btn" href="${ASSET_BASE}stakeholder_specs.csv" download="Stakeholder_Day_specs.csv" style="text-decoration:none">ตาราง (Excel)</a><button class="btn" data-k="specprint">พิมพ์สเปก</button></div>`;
+      <div class="nav"><a class="btn" href="${ASSET_BASE}stakeholder_specs.csv" download="MWA_Innovation_Day_2027_specs.csv" style="text-decoration:none">ตาราง (Excel)</a><button class="btn" data-k="specprint">พิมพ์สเปก</button></div>`;
     det.classList.add('on', 'spec'); root.classList.add('specmode');
     if (T) { showDims(T, D); if (fly) { if (st.walk) { const p0 = camera.position.clone(), t0 = controls.target.clone(); railOff(); camera.position.copy(p0); controls.target.copy(t0); } flySpec(T, D); } }
     renderList();
@@ -2466,9 +2461,9 @@ function play(opt = {}) {
       let cat = null, rows = '';
       for (const it of list) { if (it.cat !== cat) { cat = it.cat; rows += `<tr class="c"><td colspan="8">${esc(cat)}</td></tr>`; }
         it.parts.forEach((p, i) => { const D = dimOf(p, specT(p)); rows += `<tr${i ? '' : ' class="f"'}><td>${i ? '' : esc(it.id)}</td><td>${i ? '' : '<b>' + esc(it.name) + '</b>'}<div>${esc(p.part)}</div></td><td class="n">${esc(p.qty || '')}</td><td class="n">${D ? n0(D.w) : ''}</td><td class="n">${D ? n0(D.d) : ''}</td><td class="n">${D ? n0(D.h) : ''}</td><td>${p.colors.map(c => `<span>${sw(c)}${esc(c.name || '')} ${c.hex ? '<code>' + c.hex + '</code>' : ''}</span>`).join('')}</td><td>${esc(p.mat)}${p.note ? `<div class="m">${esc(p.note)}</div>` : ''}${p.st && /รอ/.test(p.st) ? '<div class="t">รอยืนยัน</div>' : ''}</td></tr>`; }); }
-      const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>สเปกจัดงาน Stakeholder Day</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Bai+Jamjuree:wght@600;700&display=swap" rel="stylesheet">
+      const html = `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>สเปกจัดงาน MWA Innovation Day 2027</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Bai+Jamjuree:wght@600;700&display=swap" rel="stylesheet">
 <style>body{font:12px/1.45 'IBM Plex Sans Thai',sans-serif;color:#1f2d3d;margin:18px}h1{font:700 22px 'Bai Jamjuree',sans-serif;margin:0}p.s{margin:2px 0 14px;color:#6b7a8c}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e3e8ee;padding:5px 6px;vertical-align:top;text-align:left}th{font:600 11px 'Bai Jamjuree',sans-serif;color:#6b7a8c;background:#f6f8fa}td.n,th.n{text-align:right;white-space:nowrap}tr.c td{font:700 13px 'Bai Jamjuree',sans-serif;background:#eef4fb;color:#1d5fc0;padding-top:9px}tr.f td{border-top:1px solid #c9d3de}td span{display:inline-flex;align-items:center;gap:4px;margin:0 8px 2px 0}td i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}code{font-size:10px;color:#7b8898}.m{color:#5b6b7c}.t{color:#b26a00;font-weight:600}@media print{body{margin:8mm}tr{break-inside:avoid}}</style></head>
-<body><h1>สเปกจัดงาน · Stakeholder Day</h1><p class="s">การประปานครหลวง · ชั้น 5 อาคารสุทธิอุทกากร · ขนาดเป็นเซนติเมตร (กว้าง × ลึก × สูง) · พิมพ์เมื่อ ${d8}</p>
+<body><h1>สเปกจัดงาน · MWA Innovation Day 2027</h1><p class="s">การประปานครหลวง · ชั้น 5 อาคารสุทธิอุทกากร · ขนาดเป็นเซนติเมตร (กว้าง × ลึก × สูง) · พิมพ์เมื่อ ${d8}</p>
 <table><thead><tr><th>รหัส</th><th>รายการ / ชิ้นส่วน</th><th class="n">จำนวน</th><th class="n">กว้าง</th><th class="n">ลึก</th><th class="n">สูง</th><th>สี</th><th>วัสดุ / งานพิมพ์ · รายละเอียด</th></tr></thead><tbody>${rows}</tbody></table>
 <script>document.fonts && document.fonts.ready.then(()=>setTimeout(()=>print(),300));<\/script></body></html>`;
       const wnd = window.open('', '_blank'); if (!wnd) { alert('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง'); return; } wnd.document.write(html); wnd.document.close();
@@ -2624,7 +2619,7 @@ function play(opt = {}) {
     const mk = (txt, cls, g, f) => { const e = document.createElement('div'); e.className = 'xf ' + cls; e.innerHTML = '<b>' + txt + '</b>'; xl.appendChild(e);
       g.updateMatrixWorld(true); xBox.setFromObject(g); const p0 = g.position.clone(); xLabels.push({ e, g, f, lo: xBox.min.clone().sub(p0), hi: xBox.max.clone().sub(p0) }); };
     for (const F of W.floors) if (F && F.f > F5) mk('ชั้น ' + (F.f + 1), '', F.g, F.f);
-    mk(innerWidth < 600 ? 'ชั้น 5 · งานนี้' : 'ชั้น 5 · Stakeholder Day', 'f5', W.f5shell.g, F5);
+    mk(innerWidth < 600 ? 'ชั้น 5 · งานนี้' : 'ชั้น 5 · MWA Innovation Day 2027', 'f5', W.f5shell.g, F5);
     xp.querySelector('input').addEventListener('input', e => { st.xE = 0.35 + (+e.target.value / 100) * 1.5; st.xUser = true; st.xLast = performance.now(); });
   }
   const xRelease = () => { st.xHolding = false; st.xDone = true; xp.classList.remove('on'); };
@@ -3064,7 +3059,7 @@ float headAng(float y) { float ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3
     // ── ทีมต้อนรับ: ทำท่าสลับกันเรื่อย ๆ · กล้องเข้าใกล้ (นอกโหมดเดินชม) → ทักทาย
     if (YB.recep.length) {
       const d = camera.position.distanceTo(YB.recep[0].root.position), near = !st.introOn && (d < 9 || (STEPS[st.step] && STEPS[st.step].j === 0 && st.step > 0 && !w));
-      if (near && !YB.rNear && !w) { const [a, b2] = YB.recep; say([[a, 'ยินดีต้อนรับสู่ <b>Stakeholder Day</b> ครับ!', 'wave', F.happy, 2.6], [b2, 'ลงทะเบียนที่นี่ได้เลยค่ะ', 'present', F.normal, 2.4]], false); }
+      if (near && !YB.rNear && !w) { const [a, b2] = YB.recep; say([[a, 'ยินดีต้อนรับสู่ <b>MWA Innovation Day 2027</b> ครับ!', 'wave', F.happy, 2.6], [b2, 'ลงทะเบียนที่นี่ได้เลยค่ะ', 'present', F.normal, 2.4]], false); }
       YB.rNear = near;
       for (const o of YB.recep) {
         if (!(YB.cur && YB.cur.o === o)) { o.next -= dt; if (o.next < 0) { const pool = o.sit ? ['wave', 'cheer', 'present', 'talk'] : ['wave', 'hop', 'cheer', 'present', 'wave']; o.act = near || Math.random() < 0.5 ? pool[Math.floor(Math.random() * pool.length)] : null; o.face = o.act ? [F.happy, F.normal, F.sparkle][Math.floor(Math.random() * 3)] : null; o.actT = 1.2 + Math.random() * 1.4; o.next = o.actT + 2 + Math.random() * 4; }
