@@ -288,7 +288,7 @@ function mwaBoothCanvas(kind, b) {
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1f4fb8'); gr.addColorStop(1, '#0b2f86'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(120,190,255,.35)'; for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) if ((i * 3 + j * 5) % 4) g.fillRect(40 + i * 16, 330 + j * 16, 9, 9);
     const hb = g.createLinearGradient(0, 0, W, 0); hb.addColorStop(0, '#3d9cf0'); hb.addColorStop(1, '#2b7fe0'); g.fillStyle = hb; g.beginPath(); g.roundRect(60, 50, 1230, 170, 40); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.beginPath(); g.arc(160, 135, 62, 0.5, Math.PI * 2 - 0.5); g.stroke(); drop(g, 160, 140, 0.32);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.beginPath(); g.arc(160, 135, 62, 0.5, Math.PI * 2 - 0.5); g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(160, 98); g.bezierCurveTo(174, 120, 189, 136, 189, 152); g.arc(160, 152, 29, 0, Math.PI); g.bezierCurveTo(131, 136, 146, 120, 160, 98); g.fill();   // หยดน้ำในตัว C ของโลโก้
     g.fillStyle = '#ffffff'; g.font = `700 58px ${F_HEAD}`; g.fillText('HLORINE', 225, 120); g.fillText('ARE', 225, 190);
     fitText(g, 'ระบบเติมคลอรีนอัตโนมัติ', 700, 104, F_HEAD, 720); g.fillText('ระบบเติมคลอรีนอัตโนมัติ', 520, 172);
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(W - 105, 135, 92, 0, 7); g.fill(); emblem(g, W - 105, 135, 84);
