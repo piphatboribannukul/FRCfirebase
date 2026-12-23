@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   stakeholder3d.js — Stakeholder Day: แผนที่ 3 มิติ อาคารสำนักงานใหญ่ กปน. (แยกจาก frc3d.js ของ FRCContour)          [ทดลอง · 17 ต.ค. 2569]
+   stakeholder3d.js — MWA Innovation Day 2027: แผนที่ 3 มิติ อาคารสำนักงานใหญ่ กปน. (แยกจาก frc3d.js ของ FRCContour)          [ทดลอง · 17 ต.ค. 2569]
    ─ แผนที่: MapLibre GL 4.7.1 + OpenFreeMap (ข้อมูล OpenStreetMap, ฟรี ไม่ต้องมีคีย์)
    ─ เมืองมีสีรอบสถานี (รัศมี 550 ม.): สร้างจากข้อมูล OSM ผ่าน Overpass API — ผนังสีตามประเภท, หน้าต่าง,
      หลังคาจั่ว/ปั้นหยา/เรียบ, วัดหลังคาทรงไทย, ต้นไม้ (จุด/แนว/สวน/ริมถนน), ถังน้ำบนหลังคา · นอกรัศมี = กล่องของแผนที่ฐาน
@@ -2291,7 +2291,7 @@
     wrap.innerHTML =
       '<div id="frc3d-map"></div>' +
       '<div id="frc3d-bar">' +
-        '<div class="frc3d-title">' + esc(st.name || 'สถานี') + '<span class="rm">' + (st.hq ? 'Stakeholder Day · ภาพจำลองการจัดงานชั้น 5' : 'ภาพจำลองจุดติดตั้งสถานีตรวจวัดคุณภาพน้ำประปาออนไลน์') + '</span><small>มุมมอง 3 มิติ · ' + st.lat.toFixed(5) + ', ' + st.lon.toFixed(5) + (st.note ? ' · ' + esc(st.note) : st.sample ? ' · ค่าตัวอย่าง' : '') + '</small></div>' +
+        '<div class="frc3d-title">' + esc(st.name || 'สถานี') + '<span class="rm">' + (st.hq ? 'MWA Innovation Day 2027 · ภาพจำลองการจัดงานชั้น 5' : 'ภาพจำลองจุดติดตั้งสถานีตรวจวัดคุณภาพน้ำประปาออนไลน์') + '</span><small>มุมมอง 3 มิติ · ' + st.lat.toFixed(5) + ', ' + st.lon.toFixed(5) + (st.note ? ' · ' + esc(st.note) : st.sample ? ' · ค่าตัวอย่าง' : '') + '</small></div>' +
         '<div class="frc3d-sp"></div>' +
         '<button class="frc3d-btn" data-a="replay" title="บินใหม่">' + ui('play') + '<span class="tx">บินใหม่</span></button>' +
         '<button class="frc3d-btn" data-a="orbit" title="หมุนรอบ">' + ui('orbit') + '<span class="tx">หมุนรอบ</span></button>' +
@@ -2331,7 +2331,7 @@
       const c = frcHex(st.frc), el = document.createElement('div');
       el.className = 'frc3d-card'; el.style.setProperty('--c', st.hq ? '#1d5fc0' : c);
       if (st.hq) { el.dataset.a = 'inside'; el.style.cursor = 'pointer'; el.title = 'ดูชั้น 5'; }
-      el.innerHTML = st.hq ? ('<div class="n">' + esc(st.name) + '</div><div class="v"><b style="color:#1d5fc0">ชั้น 5</b><span>Stakeholder Day · บูธ 22 บูธ</span></div><div class="s">แตะเพื่อดูผังการจัดงาน ▸</div>') : '<div class="n">' + esc(st.name || '') + '</div>' +
+      el.innerHTML = st.hq ? ('<div class="n">' + esc(st.name) + '</div><div class="v"><b style="color:#1d5fc0">ชั้น 5</b><span>MWA Innovation Day 2027 · บูธ 22 บูธ</span></div><div class="s">แตะเพื่อดูผังการจัดงาน ▸</div>') : '<div class="n">' + esc(st.name || '') + '</div>' +
         '<div class="v"><b>' + (st.frc != null ? Number(st.frc).toFixed(2) : '—') + '</b><span>mg/L คลอรีนอิสระ · ' + frcText(st.frc) + '</span></div>' +
         (st.ec != null ? '<div class="s">ความนำไฟฟ้า ' + Math.round(st.ec) + ' µS/cm</div>' : '') +
         (tsTxt ? '<div class="s">' + tsTxt + '</div>' : '');
