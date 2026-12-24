@@ -583,14 +583,14 @@ function backdropTex() {
   g.font = `500 46px ${F_BODY}`; g.globalAlpha = .85; g.fillText('ต้นน้ำ  →  ผลิต  →  ส่งจ่าย  →  ถึงก๊อก', W / 2, 720);
   return canvasTex(c, 8);
 }
-function screenTex(title, sub, accent, wide) {             // wide = จอยาว 10.4 × 3 ม. (อักษรไม่ยืด)
-  const W = wide ? 2080 : 1600, H = wide ? 600 : 900, kY = H / 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+function screenTex(title, sub, accent, wide) {             // wide = จอ Auditorium 11.1 × 5 ม. (อักษรไม่ยืด)
+  const W = wide ? 1998 : 1600, H = 900, kY = H / 900, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#061a33'); gr.addColorStop(1, '#0d3f73'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.globalAlpha = .28; g.strokeStyle = accent || '#4fd0ff'; g.lineWidth = 4;
   for (let k = 0; k < 6; k++) { g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = 650 * kY + k * 30 * kY + Math.sin(x / 140 + k) * 22; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
   g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  fitText(g, title, 700, 176, F_HEAD, W * 0.86); g.fillText(title, W / 2, 385 * kY);
-  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, (wide ? 590 : 510) * kY);
+  fitText(g, title, 700, wide ? 210 : 176, F_HEAD, W * 0.86); g.fillText(title, W / 2, (wide ? 370 : 385) * kY);
+  g.fillStyle = '#8fe0ff'; fitText(g, sub, 500, 76, F_BODY, W * 0.86); g.fillText(sub, W / 2, (wide ? 545 : 510) * kY);
   return canvasTex(c, 8);
 }
 
@@ -1231,7 +1231,7 @@ function buildWorld(ctx) {
   // ── ลำแสงไฟส่อง: กรวยโปร่งแสงแบบบวกแสง สว่างที่โคมแล้วจางลงสู่พื้น · วัสดุเดียวกันทั้งชั้น → รวม draw call ได้
   const beamTex = mkTex(4, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   const beamMat = (col, op, normal) => new THREE.MeshBasicMaterial({ color: col, map: beamTex, transparent: true, opacity: op, blending: normal ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-  const BEAM_W = beamMat('#fff1d6', 0.13), BEAM_B = beamMat('#5aa9ff', 0.16), STAGE_W = beamMat('#fff4dc', 0.3), STAGE_B = beamMat('#3d8bff', 0.38), SCAN_B = beamMat('#2f80ff', 0.24, true);   // บนพื้นสว่าง แสงแบบบวกมองไม่เห็น → ใช้สีโปร่งแสงปกติ
+  const BEAM_W = beamMat('#fff1d6', 0.13), BEAM_B = beamMat('#5aa9ff', 0.16), STAGE_W = beamMat('#fff4dc', 0.15), STAGE_B = beamMat('#3d8bff', 0.2), SCAN_B = beamMat('#2f80ff', 0.24, true);   // บนพื้นสว่าง แสงแบบบวกมองไม่เห็น → ใช้สีโปร่งแสงปกติ
   const _up = new THREE.Vector3(0, 1, 0), _bv = new THREE.Vector3();
   function beam(parent, from, to, r0, r1, mat) {                 // from = โคม (บน), to = จุดที่ส่อง
     _bv.set(from[0] - to[0], from[1] - to[1], from[2] - to[2]); const len = _bv.length(); _bv.normalize();
@@ -1821,12 +1821,12 @@ function buildWorld(ctx) {
     add('aud', box(ax1 - ax0 - 0.4, 0.8, az1 - stageZ - 0.2), M.stage, (ax0 + ax1) / 2, pitY + 0.4, (stageZ + az1) / 2 - 0.1);
     const sm2 = ZM.reg('aud', new THREE.MeshStandardMaterial({ map: screenTex('MWA Innovation Day 2027', 'การประปานครหลวง · Metropolitan Waterworks Authority', '', true), emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.4 }));
     sm2.emissiveMap = sm2.map;
-    const scY = AUD_H - 0.42 - 1.65;                        // ยกจอสูง: ขอบบนชิดใต้ราวไฟเพดาน ให้แถวหลังเห็นเต็มจอ ไม่ถูกคนบนเวทีบัง
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 3.0), sm2); scr.position.set((ax0 + ax1) / 2, scY, az1 - 0.29); scr.rotation.y = Math.PI; zg('aud').add(scr);
-    add('aud', box(10.8, 3.3, 0.16), M.dark, (ax0 + ax1) / 2, scY, az1 - 0.18);
+    const scW = 11.1, scH = 5.0, scY = AUD_H - 0.42 - (scH + 0.3) / 2;   // จอใหญ่เต็มช่องระหว่างม่าน: ขอบบนชิดใต้ราวไฟเพดาน ขอบล่างสูงจากพื้นเวทีราว 1.1 ม.
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(scW, scH), sm2); scr.position.set((ax0 + ax1) / 2, scY, az1 - 0.29); scr.rotation.y = Math.PI; zg('aud').add(scr);
+    add('aud', box(scW + 0.3, scH + 0.3, 0.16), M.dark, (ax0 + ax1) / 2, scY, az1 - 0.18);
     add('aud', new RoundedBoxGeometry(0.7, 1.15, 0.5, 2, 0.05), M.wood, (ax0 + ax1) / 2 + 6.5, sTop + 0.57, stageZ + 1.2);   // แท่นพูด
     spec('aud:stage', 'aud', (ax0 + ax1) / 2, (stageZ + az1) / 2 - 0.1, Math.PI, ax1 - ax0 - 0.4, az1 - stageZ - 0.2, 0.8, pitY);
-    spec('aud:screen', 'aud', (ax0 + ax1) / 2, az1 - 0.06, Math.PI, 10.8, 0.1, 3.3, scY - 1.65); spec('aud:podium', 'aud', (ax0 + ax1) / 2 + 6.5, stageZ + 1.2, Math.PI, 0.7, 0.5, 1.15, sTop);
+    spec('aud:screen', 'aud', (ax0 + ax1) / 2, az1 - 0.06, Math.PI, scW + 0.3, 0.1, scH + 0.3, scY - (scH + 0.3) / 2); spec('aud:podium', 'aud', (ax0 + ax1) / 2 + 6.5, stageZ + 1.2, Math.PI, 0.7, 0.5, 1.15, sTop);
     { // ไฟเวที: ลำแสงจากราวไฟเพดานลงเวที กวาดช้า ๆ (ขาว 2 ดวงกลาง · น้ำเงิน 4 ดวงข้าง)
       const cx = (ax0 + ax1) / 2, tz = stageZ + 1.4, truss = new THREE.Group(); zg('aud').add(truss);
       live.push((dt, t, cam) => { truss.visible = Math.hypot(cam.x - cx, cam.z - stageZ) < 42; });   // วาดเฉพาะตอนกล้องอยู่ใกล้ห้อง
