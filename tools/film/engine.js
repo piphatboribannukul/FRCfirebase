@@ -13,6 +13,7 @@ async function open({ w = 1920, h = 1080, dpr = 1, intro = false, log = true } =
   // the landing page's hero video/mascots and the outdoor map are not filmed
   await page.route(/stakeholder_hero_mascots\.js|stakeholder_hero.*\.mp4|unpkg\.com|cdnjs\.cloudflare\.com|openfreemap|tiles\./, r => r.abort());
   await page.addInitScript({ path: path.join(__dirname, 'vt.js') });
+  await page.addInitScript(() => { window.F5_LW = [160.47377951579574, 165.52284036532336]; });   // background walkers keep the timing of the parts already filmed
   await page.goto(SITE, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => window.MWA_FLOOR5, null, { timeout: 180000 });
