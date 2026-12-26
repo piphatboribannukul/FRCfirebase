@@ -6,7 +6,7 @@ const DS = 0.05;
 function gauss(a, sig) { const r = Math.ceil(sig * 3), w = []; let t = 0; for (let i = -r; i <= r; i++) { const v = Math.exp(-i * i / (2 * sig * sig)); w.push(v); t += v; }
   const n = a.length, o = new Float64Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let k = -r; k <= r; k++) s += w[k + r] * a[i + k < 0 ? 0 : i + k >= n ? n - 1 : i + k]; o[i] = s / t; } return o; }
 
-const PATH = [[823, 884], [803, 884], [803, 716], [932, 712], [932, 396], [900, 396], [900, 311], [976, 311], [976, 176], [1068, 176], [1068, 300], [1039, 300], [1039, 386], [1131, 388], [1131, 290], [1140, 284], [1320, 284], [1330, 332], [1355, 346], [1355, 390], [1320, 392], [1310, 418], [1310, 446], [1244, 447], [1244, 650], [1256, 672], [1286, 676]];
+const PATH = [[823, 884], [803, 884], [803, 716], [932, 712], [932, 396], [900, 396], [900, 311], [976, 311], [976, 176], [1068, 176], [1068, 300], [1039, 300], [1039, 386], [1131, 388], [1131, 290], [1140, 284], [1320, 284], [1330, 332], [1355, 346], [1355, 390], [1341, 400], [1337, 418], [1337, 449], [1174, 449], [1174, 477], [1220, 477], [1220, 660], [1240, 678], [1286, 680]];
 // จุดชม: p = จุดหยุด · l = จุดที่มอง [x, y, สูง ม.] · v = ความเร็วต่ำสุดตอนเดินผ่าน · half = ระยะชะลอ (ม.) · w = น้ำหนักการหันมอง · g = ระยะที่ยอดน้ำ/สายน้ำยืนรอข้างหน้า
 export const STOPS = [
   { k: 'greet', p: [812, 884], l: null, v: 0.25, half: 1.9, g: 3.6, j: 0 },
@@ -23,8 +23,8 @@ export const STOPS = [
   { k: 'ws', p: [1156, 284], l: [1390, 243, 2.1], v: 0.55, half: 3.2, w: 0.96, g: 4.6, j: 3, from: 60 },
   { k: 'ws2', p: [1288, 284], l: [1390, 236, 2.4], v: 0.75, half: 3.4, w: 0.92, g: 4.4, j: 3, from: 60 },
   { k: 'north', p: [1346, 390], l: [1262, 361, 1.3], v: 0.5, half: 2.0, w: 0.9, g: 3.4, j: 3, from: 100 },
-  { k: 'aud', p: [1284, 447], l: [1339, 742, -0.4], v: 0.6, half: 2.6, w: 0.95, g: 5.4, j: 5, from: 110 },
-  { k: 'end', p: [1284, 676], l: [1339, 742, -0.3], v: 0.2, half: 2.5, w: 1, g: 4.4, j: 5, from: 120 },
+  { k: 'aud', p: [1200, 477], l: [1339, 742, 1.85], v: 0.6, half: 2.6, w: 0.95, g: 5.4, j: 5, from: 110 },
+  { k: 'end', p: [1284, 680], l: [1339, 742, 1.95], v: 0.2, half: 2.5, w: 1, g: 4.4, j: 5, from: 120 },
 ];
 
 export function makeRail({ X, Z, floorY }) {
@@ -38,14 +38,14 @@ export function makeRail({ X, Z, floorY }) {
   const at = s => [smp(x, s), smp(z, s)];
   const near = (px, pz, from = 0, to = 1e9) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const s = i * DS; if (s < from || s > to) continue; const d = Math.hypot(x[i] - px, z[i] - pz); if (d < bd) { bd = d; b = s; } } return b; };
   const stops = STOPS.map(q => Object.assign({}, q, { s: near(X(q.p[0]), Z(q.p[1]), q.from || 0, q.k === 'reg' ? 40 : 1e9) }));
-  const zn = { hallIn: near(X(940), Z(311)), hallOut: near(X(1039), Z(350), 50), wsIn: near(X(1131), Z(350), 60), wsOut: near(X(1355), Z(350), 90), aud: near(X(1310), Z(435), 100) };
+  const zn = { hallIn: near(X(940), Z(311)), hallOut: near(X(1039), Z(350), 50), wsIn: near(X(1131), Z(350), 60), wsOut: near(X(1355), Z(350), 90), aud: near(X(1337), Z(435), 100) };
   const band = (s, a, b, e) => ease((s - a + e) / (2 * e)) * (1 - ease((s - b + e) / (2 * e)));
   const yaw = [], pit = [], y = [], fov = [], v0 = []; let prev = null;
   for (let i = 0; i < N; i++) { const s = i * DS, cx = x[i], cz = z[i], ey = floorY(cx, cz) + 1.6 + 0.3 * band(s, zn.hallIn, zn.hallOut, 2.5) + 0.5 * band(s, zn.wsIn + 5, zn.wsOut - 5, 3); y.push(ey);
     const [ax, az] = at(Math.min(L, s + 3.4)); let dx = ax - cx, dz = az - cz, dl = Math.hypot(dx, dz); if (dl < 1.2) { const a = at(L - 1), b = at(L); dx = b[0] - a[0]; dz = b[1] - a[1]; dl = Math.hypot(dx, dz) || 1; } dx /= dl; dz /= dl;
     let ly = -0.09; const mix = (q, k) => { const ex = X(q[0]) - cx, ez = Z(q[1]) - cz, el = Math.hypot(ex, ez); dx = lerp(dx, ex / el, k); dz = lerp(dz, ez / el, k); ly = lerp(ly, (q[2] - ey) / el, k); };
     for (const q of stops) { if (!q.l || q.k === 'aud' || q.k === 'end') continue; const u = Math.abs(s - q.s) / (q.half * 1.25); if (u < 1) mix(q.l, (1 - ease(u)) * q.w); }
-    { const k = 0.85 * ease((s - (zn.aud + 0.4)) / 3.2) * (1 - 0.3 * band(s, zn.aud + 9, L - 8, 3)) + 0.15 * ease((s - (L - 5)) / 4); if (k > 0) mix([1339, 742, -0.4], Math.min(1, k)); }
+    { const a2 = near(X(1174), Z(470), 130); const k = 0.85 * ease((s - (a2 + 0.4)) / 3.2) * (1 - 0.3 * band(s, zn.aud + 9, L - 8, 3)) + 0.15 * ease((s - (L - 5)) / 4); if (k > 0) mix([1339, 742, 1.85], Math.min(1, k)); }
     let a = Math.atan2(dx, dz); if (prev != null) { while (a - prev > Math.PI) a -= 2 * Math.PI; while (a - prev < -Math.PI) a += 2 * Math.PI; } prev = a; yaw.push(a); pit.push(ly);
     fov.push(60 + 5 * band(s, zn.hallIn, zn.hallOut, 3) + 4 * band(s, zn.wsIn, zn.wsOut, 3));
     let v = 1.95 + 0.35 * band(s, zn.hallIn + 8, zn.hallOut, 2) - 0.7 * band(s, zn.aud + 1, L + 99, 1.5); for (const q of stops) { const d = Math.abs(s - q.s) / q.half; if (d < 1) v = Math.min(v, lerp(q.v, v, ease(d))); } v0.push(v); }
@@ -63,5 +63,5 @@ export function makeRail({ X, Z, floorY }) {
     v: (s, go) => Math.max(0.12, smp(go ? vGo : vAuto, s)),
     pose: (s, o = {}) => { o.x = smp(Px, s); o.y = smp(H, s); o.z = smp(Pz, s); o.yaw = smp(Y, s); o.pit = smp(P, s); o.fov = smp(F, s); return o; },
     // ต่อจากปลายราง: จุดยืนของยอดน้ำ/สายน้ำหน้าเวที
-    beyond: s => { if (s <= L) return at(s); const a = at(L), dx = X(1322) - a[0], dz = Z(694) - a[1], l = Math.hypot(dx, dz); return [a[0] + dx / l * (s - L), a[1] + dz / l * (s - L)]; } };
+    beyond: s => { if (s <= L) return at(s); const a = at(L), dx = X(1322) - a[0], dz = Z(698) - a[1], l = Math.hypot(dx, dz); return [a[0] + dx / l * (s - L), a[1] + dz / l * (s - L)]; } };
 }
